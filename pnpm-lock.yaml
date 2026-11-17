@@ -50,6 +50,9 @@ importers:
       iconify-icon:
         specifier: ^3.0.2
         version: 3.0.2
+      ngx-sonner:
+        specifier: ^3.1.0
+        version: 3.1.0(@angular/common@21.2.16(@angular/core@21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2))
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
@@ -7152,6 +7155,12 @@ packages:
     peerDependenciesMeta:
       '@iconify/types':
         optional: true
+
+  ngx-sonner@3.1.0:
+    resolution: {integrity: sha512-hN5GolhBeVs0gzPNZi2VPnbv/sM+3+aMGCvIjH33MC8LHz+QIiOUWGw3AbnCH/hQxy08AGwkWHVYy1acvXByQQ==}
+    peerDependencies:
+      '@angular/common': '>=19.0.0'
+      '@angular/core': '>=19.0.0'
 
   ngx-theme-stack@3.9.4:
     resolution: {integrity: sha512-ubjAO7LHLOaJlheEzvBaFE/heR/YII2zGzFUcnlK18uh67oFI/ctUpuiBkyH//M2UhSeo/oSBJtPIC3u58iDEA==}
@@ -18156,6 +18165,12 @@ snapshots:
       tslib: 2.8.1
     optionalDependencies:
       '@iconify/types': 2.0.0
+
+  ngx-sonner@3.1.0(@angular/common@21.2.16(@angular/core@21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2)):
+    dependencies:
+      '@angular/common': 21.2.16(@angular/core@21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core': 21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2)
+      tslib: 2.8.1
 
   ngx-theme-stack@3.9.4(@angular/common@21.2.16(@angular/core@21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.16(@angular/compiler@21.2.16)(rxjs@7.8.2)):
     dependencies:

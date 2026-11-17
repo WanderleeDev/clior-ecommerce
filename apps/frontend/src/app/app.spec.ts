@@ -37,4 +37,16 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Clior');
   });
+
+  it('mounts exactly one toaster in the shell and renders no toast on boot (US-002)', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelectorAll('ngx-sonner-toaster')).toHaveLength(1);
+    // Prerender containment: the toaster may exist, but no toast is built until
+    // a browser interaction asks for one (upstream ngx-sonner #39).
+    expect(compiled.querySelectorAll('app-toast-card')).toHaveLength(0);
+  });
 });
