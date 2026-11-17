@@ -13,7 +13,7 @@ This catalog is the backlog index. Full product intent per story lives in `docs/
 | ID | Story | Route | Priority | Story status | Impl. status |
 | --- | --- | --- | --- | --- | --- |
 | [US-001](user-histories/US-001-login.md) | Iniciar sesión | `/ingresar` | Must | Done | Real |
-| [US-002](user-histories/US-002-logout.md) | Cerrar sesión | `/cuenta` (action) | Must | Ready | Partial |
+| [US-002](user-histories/US-002-logout.md) | Cerrar sesión | `/cuenta` (action) | Must | Done | Real |
 | [US-003](user-histories/US-003-register.md) | Registrarse | `/registro`, `/verificar?token=` | Must | Done | Real |
 | [US-004](user-histories/US-004-password-recovery.md) | Recuperar acceso | `/recuperar`, `/restablecer?token=` | Must | Draft | Mock |
 
@@ -72,18 +72,17 @@ US-018 is tracked as an enabler, not a user story. It was delivered as US-001's 
 
 Matches `ROADMAP.md` §9. Each row is one story branch cut from `dev`.
 
-1. **US-002** — logout real (US-001 login is Done/Real; the US-018 HTTP foundation and the D-11 proxy/TLS cookie fix landed with it). Resolve D-08 idempotency and the failure path.
-2. **US-004** — password recovery landing `/restablecer?token=` (backend already done).
-3. **US-005 → US-006 → US-007** — catalog end-to-end (UI exists, only data wiring + DTO gap).
-4. **US-008** — real cart (decide D1 first; recommendation: client-side).
-5. **US-013 → US-009** — addresses then checkout (orders module is new backend work).
-6. **US-010** — payments (decide D4 first).
-7. **US-011, US-012** — order history and profile.
-8. **US-014** — reviews (decide D5 first).
-9. **US-015 → US-016 → US-017** — admin.
-10. **US-019** — contact submit, anytime after mail transport exists.
+1. **US-004** — password recovery landing `/restablecer?token=` (backend already done; US-002 logout is Done/Real).
+2. **US-005 → US-006 → US-007** — catalog end-to-end (UI exists, only data wiring + DTO gap).
+3. **US-008** — real cart (decide D1 first; recommendation: client-side).
+4. **US-013 → US-009** — addresses then checkout (orders module is new backend work).
+5. **US-010** — payments (decide D4 first).
+6. **US-011, US-012** — order history and profile.
+7. **US-014** — reviews (decide D5 first).
+8. **US-015 → US-016 → US-017** — admin.
+9. **US-019** — contact submit, anytime after mail transport exists.
 
-US-003 (register) and US-001 (login) are closed and merged to `dev`. Cut the next auth branch (US-002) from `dev`.
+US-003 (register), US-001 (login) and US-002 (logout) are closed on their own branches. Cut the next story branch (US-004) from `dev`.
 
 ---
 

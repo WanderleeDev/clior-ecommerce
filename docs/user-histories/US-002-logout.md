@@ -4,8 +4,8 @@
 | --- | --- |
 | ID | `US-002` |
 | Priority | Must |
-| Story status | Ready |
-| Implementation status | Mock |
+| Story status | Done |
+| Implementation status | Real |
 | Route | `/cuenta` (action, no dedicated route) |
 | Endpoint | `POST /api/auth/logout` |
 | Depends on | US-001 (there is an active session) |
@@ -62,7 +62,7 @@ Then the API returns `401` and, because the token was already revoked, the sessi
 **AC-002-05 — Logout is idempotent**
 Given no `refresh_token` cookie (expired, already cleared, or another tab already logged out),
 When the client calls logout,
-Then the API should still answer `200` and the client still clears its state. *(Today: `401` — see D-08.)*
+Then the API still answers `200`, the cookie is cleared, and the client still clears its state.
 
 **AC-002-06 — Failure does not trap the customer**
 Given the logout request fails (offline, 5xx),
@@ -91,27 +91,34 @@ Then the client still clears the local session and redirects, and shows a non-bl
 - Session list / device management.
 - Automatic logout on inactivity (session expiry is time-based, not idle-based).
 
-## 9. Open product decisions
+## 9. Product decisions
 
-- **D-05** — Do we expose "cerrar sesión en todos los dispositivos"? It would call a future `POST /api/auth/logout-all`.
-- **D-08** — Make logout idempotent (`200` without a cookie) instead of `401`.
-- Should logout show a toast like `Sesión cerrada. ¡Vuelve pronto!`?
+- **D-05 (open)** — "Cerrar sesión en todos los dispositivos" stays out of scope; it would call a future `POST /api/auth/logout-all`.
+- **D-08 (resolved, US-002)** — Logout is idempotent: no cookie answers `200` and the cookie is cleared anyway. There is nothing left to revoke; only a genuinely failed revocation (`5xx`) is an error.
+- **Success toast (resolved, US-002)** — No toast on success: the redirect to `/` and the header losing the account link already communicate it. Only the server-failure case shows a non-blocking notice.
 
 ## 10. Current state and gaps
 
-- `MockAuthAdapter.logout()` only clears the signal; no request leaves the browser.
-- `account-page.ts` calls `auth.logout()` then `store.clear()` and navigates to `/`.
-- Backend logout requires the refresh cookie (`readRefreshToken` throws `InvalidRefreshTokenError` when missing) and only revokes the presented token, not its family.
-- No logout-all endpoint, no toast, no session list.
+- `HttpAuthAdapter.logout()` fires the real `POST /api/auth/logout` with credentials and clears the in-memory access token in `finalize` (success or failure).
+- `AccountPage.onLogout()` clears `AuthStore` and redirects to `/` on **both** outcomes; only a server failure adds a warning toast (`AC-002-06`). Its copy states that the server session could not be closed, instead of implying it ended, because the `HttpOnly` cookie survives a failed call.
+- Backend: `POST /api/auth/logout` revokes the presented token, clears the cookie, and answers `200` with no cookie at all (`D-08`).
+- Failure observability: the logout error is forwarded to `ErrorHandler` (`provideBrowserGlobalErrorListeners` in `app.config.ts`), so a systematic outage is still reported while the customer is logged out locally. Only the domain error travels; no token or cookie value is logged or reported.
+- `AC-002-05` tolerance is pinned where it lives: `prisma-refresh-session.repository.spec.ts` asserts that `revoke()` resolves for an already-revoked and for an unknown token, so the guaranteed `200` does not rest only on the controller stub.
+- Toasts: `Toaster` (`shared/notifications/toaster.ts`) renders `ToastCard` through `toast.custom` with the project tokens, mounted once as `<ngx-sonner-toaster>` in `app.html`.
+- Known upstream risk: `ngx-sonner` 3.1.0 stopped at Angular 19, and its open issue #39 affects *rendering a toast* during SSR/prerender. The production build prerenders 11 routes with the toaster mounted; `app.spec.ts` pins exactly one toaster in the shell and zero `app-toast-card` on boot, so the risk stays contained while toasts are only created from browser interactions.
+- No logout-all endpoint and no session list.
 
 ## 11. Traceability
 
 | Layer | Path |
 | --- | --- |
 | UI | `apps/frontend/src/app/account/account-page.ts` |
-| Mock adapter | `apps/frontend/src/app/auth/infrastructure/adapters/mock-auth.adapter.ts` |
+| Toast service | `apps/frontend/src/app/shared/notifications/toaster.ts` |
+| Toast card (design tokens) | `apps/frontend/src/app/shared/components/toast-card.ts` |
+| Toaster mount | `apps/frontend/src/app/app.html` + `app.ts` |
+| HTTP adapter | `apps/frontend/src/app/auth/infrastructure/adapters/http-auth.adapter.ts` |
 | API controller | `apps/backend/src/modules/auth/infrastructure/adapters/in/http/auth.controller.ts` |
 | Use case | `apps/backend/src/modules/auth/application/use-cases/logout.use-case.ts` |
 | Session revocation | `apps/backend/src/modules/auth/infrastructure/adapters/out/persistence/prisma-refresh-session.repository.ts` |
-| Tests | `auth.controller.spec.ts`, `prisma-refresh-session.repository.spec.ts` |
+| Tests | `account-page.spec.ts`, `http-auth.adapter.spec.ts`, `auth.controller.spec.ts`, `prisma-refresh-session.repository.spec.ts`, `toaster.spec.ts`, `toast-card.spec.ts` |
 | Roadmap | P1-3, P3-1, P3-5 |

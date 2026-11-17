@@ -47,7 +47,7 @@ Implementation status per story: `Mock` (UI only) · `Partial` (some real calls)
 | ID | Story | Route | API | Priority | Story status | Impl. status |
 | --- | --- | --- | --- | --- | --- | --- |
 | [US-001](US-001-login.md) | Iniciar sesión | `/ingresar` | `POST /api/auth/login` | Must | Done | Real |
-| [US-002](US-002-logout.md) | Cerrar sesión | `/cuenta` (action) | `POST /api/auth/logout` | Must | Ready | Partial |
+| [US-002](US-002-logout.md) | Cerrar sesión | `/cuenta` (action) | `POST /api/auth/logout` | Must | Done | Real |
 | [US-003](US-003-register.md) | Registrarse | `/registro`, `/verificar?token=` | `POST /api/auth/register`, `POST /api/auth/verify-email`, `POST /api/auth/resend-verification` | Must | Done | Real |
 | [US-004](US-004-password-recovery.md) | Recuperar acceso | `/recuperar`, `/restablecer?token=` | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` | Must | Draft | Mock |
 
@@ -125,7 +125,7 @@ A story can be estimated when: the route exists or is specified, the endpoint an
 | D-05 | Offer "cerrar sesión en todos los dispositivos" | Open | Backend can revoke all sessions (`revokeAllForUser`), but logout only revokes the current token. |
 | D-06 | Password policy: 8 chars on register vs 12 on reset | Open (register side implemented) | Register enforces and mirrors client-side the backend `@IsStrongPassword` (8+, lower, upper, number, symbol). The 12-char reset rule still needs one decision in US-004. |
 | D-07 | Session length: 30-day sliding, 90-day absolute | Proposed | Behind the `refresh_token` cookie; confirm it matches customer expectation. |
-| D-08 | Logout without a refresh cookie must be idempotent (200) | Open | Current API answers 401 because the cookie is required. |
+| D-08 | Logout without a refresh cookie must be idempotent (200) | Resolved (US-002) | `POST /api/auth/logout` skips the revocation when no cookie is present and still clears the cookie, answering `200`. A second tab or a browser-blocked cookie no longer surfaces an error. |
 | D-09 | Locked-account status code: `423` vs `401` | Resolved (US-001) | Keep `401` (current API behavior). The UI maps the fixed `Account is temporarily locked` message to Spanish; the ROADMAP P3-4 `423` expectation is superseded. |
 | D-10 | Transactional email transport is configurable per environment | Implemented | `MAIL_TRANSPORT=resend` (default) sends through Resend; `MAIL_TRANSPORT=log` writes the action link to the application log for local development and refuses `NODE_ENV=production`. |
 | D-11 | Login behind a TLS-terminating proxy | Implemented (US-001) | `applyProxyTrust` (`main.ts`) trusts the proxy hop so `request.protocol` resolves `https` behind the Cloudflare tunnel; the refresh-cookie policy then sees same-site and issues the `Lax` cookie. Verified live: login `200` + `Set-Cookie`, unverified `403`, refresh rotation `200`. |
