@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ErrorHandler, computed, inject, signal } from '@angular/core';
 import { NgxIconify } from 'ngx-iconify-stack';
 import { Router, RouterLink } from '@angular/router';
 import { SectionTag } from '../shared/components/section-tag';
 import { CtaButton } from '../shared/components/cta-button';
 import { AuthUsecase } from '../auth/domain/ports/in/auth.usecase';
 import { AuthStore } from '../auth/presentation/state/auth.store';
+import { Toaster } from '../shared/notifications/toaster';
 
 @Component({
   selector: 'app-account-page',
@@ -87,6 +88,8 @@ export class AccountPage {
   private readonly auth = inject(AuthUsecase);
   private readonly store = inject(AuthStore);
   private readonly router = inject(Router);
+  private readonly toaster = inject(Toaster);
+  private readonly errors = inject(ErrorHandler);
 
   protected readonly user = this.store.current;
   protected readonly initials = computed(() =>
@@ -103,9 +106,33 @@ export class AccountPage {
   }
 
   protected onLogout(): void {
-    this.auth.logout().subscribe(() => {
-      this.store.clear();
-      void this.router.navigate(['/']);
+    this.auth.logout().subscribe({
+      next: () => this.finishLogout(),
+      error: (error: unknown) => {
+        this.finishLogout(true);
+        // AC-002-06 clears the local session either way, but the failure must
+        // stay observable: without this, an endpoint failing for every
+        // customer would only exist as per-user toasts. The error is a domain
+        // error and never carries the refresh token.
+        this.errors.handleError(error);
+      },
     });
+  }
+
+  /**
+   * AC-002-02 / AC-002-06: the local session is cleared on both outcomes.
+   * A server failure must never leave the customer half-logged-in; it only
+   * changes the notice, which stays non-blocking because the redirect still
+   * happens and the toast lives in the app shell.
+   */
+  private finishLogout(serverFailed = false): void {
+    this.store.clear();
+    if (serverFailed) {
+      this.toaster.warning(
+        'Tu sesión sigue abierta en el servidor',
+        'Te desconectamos de este dispositivo, pero no pudimos cerrar la sesión en el servidor. Volvé a ingresar cuando quieras.',
+      );
+    }
+    void this.router.navigate(['/']);
   }
 }
