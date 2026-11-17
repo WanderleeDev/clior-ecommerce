@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
@@ -157,21 +158,28 @@ export class VerifyEmailView {
       return;
     }
 
-    this.auth.verifyEmail(token).subscribe({
-      next: () => {
-        this.state.set('verified');
-        this.dropTokenFromUrl();
-      },
-      error: (error: unknown) => {
-        this.error.set(
-          error instanceof AuthError
-            ? error.message
-            : 'No pudimos verificar tu correo. Intenta de nuevo.',
-        );
-        this.state.set('failed');
-        this.dropTokenFromUrl();
-      },
-    });
+    void this.verify(token);
+  }
+
+  /**
+   * Verifying the email is a mutation, so it stays on HttpClient and the
+   * outcome is awaited instead of subscribed: the view only needs to know
+   * whether it worked.
+   */
+  private async verify(token: string): Promise<void> {
+    try {
+      await firstValueFrom(this.auth.verifyEmail(token));
+      this.state.set('verified');
+    } catch (error) {
+      this.error.set(
+        error instanceof AuthError
+          ? error.message
+          : 'No pudimos verificar tu correo. Intenta de nuevo.',
+      );
+      this.state.set('failed');
+    } finally {
+      this.dropTokenFromUrl();
+    }
   }
 
   protected async onResend(event: Event): Promise<void> {
@@ -182,12 +190,7 @@ export class VerifyEmailView {
     this.resendNotice.set(null);
     try {
       const ok = await submit(this.resendForm, async () => {
-        await new Promise<void>((resolve, reject) => {
-          this.auth.resendVerification(this.resendModel().email).subscribe({
-            next: () => resolve(),
-            error: reject,
-          });
-        });
+        await firstValueFrom(this.auth.resendVerification(this.resendModel().email));
       });
       if (ok) {
         this.resendNotice.set('Si el correo está registrado, te enviamos un nuevo enlace.');

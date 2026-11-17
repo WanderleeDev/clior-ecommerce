@@ -101,10 +101,6 @@ export class AccountPage {
       .toUpperCase(),
   );
 
-  constructor() {
-    this.auth.me().subscribe((u) => this.store.set(u));
-  }
-
   protected onLogout(): void {
     this.auth.logout().subscribe({
       next: () => this.finishLogout(),

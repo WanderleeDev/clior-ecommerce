@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormField, email, form, minLength, required, submit, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
@@ -292,9 +293,7 @@ export class RegisterView {
     this.submitting.set(true);
     try {
       const ok = await submit(this.registerForm, async () => {
-        await new Promise<void>((resolve, reject) => {
-          this.auth.register(this.toRegisterData()).subscribe({ next: () => resolve(), error: reject });
-        });
+        await firstValueFrom(this.auth.register(this.toRegisterData()));
       });
       if (ok) {
         this.sentEmail.set(this.model().email.trim());
@@ -320,9 +319,7 @@ export class RegisterView {
     this.resendError.set(null);
     this.resendNotice.set(null);
     try {
-      await new Promise<void>((resolve, reject) => {
-        this.auth.resendVerification(this.sentEmail()).subscribe({ next: () => resolve(), error: reject });
-      });
+      await firstValueFrom(this.auth.resendVerification(this.sentEmail()));
       this.resendNotice.set('Si el correo está registrado, te enviamos un nuevo enlace.');
     } catch (error) {
       this.resendError.set(

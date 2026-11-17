@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthError } from '../../domain/errors/auth.error';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
@@ -138,9 +139,7 @@ export class LoginView {
     this.submitting.set(true);
     try {
       const ok = await submit(this.loginForm, async () => {
-        const user = await new Promise<Parameters<typeof this.store.set>[0]>((resolve, reject) => {
-          this.auth.login(this.model()).subscribe({ next: resolve, error: reject });
-        });
+        const user = await firstValueFrom(this.auth.login(this.model()));
         this.store.set(user);
       });
       if (ok) {
@@ -164,9 +163,7 @@ export class LoginView {
     if (this.resendBusy() || this.cooldown() > 0) return;
     this.resendBusy.set(true);
     try {
-      await new Promise<void>((resolve, reject) => {
-        this.auth.resendVerification(this.model().email.trim()).subscribe({ next: () => resolve(), error: reject });
-      });
+      await firstValueFrom(this.auth.resendVerification(this.model().email.trim()));
       this.error.set('Te enviamos un nuevo enlace de verificación. Revisa tu bandeja.');
     } catch (error) {
       this.error.set(

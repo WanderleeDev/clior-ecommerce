@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
@@ -101,9 +102,7 @@ export class RecoverView {
     this.submitting.set(true);
     try {
       const ok = await submit(this.recoverForm, async () => {
-        await new Promise<void>((resolve, reject) => {
-          this.auth.recover(this.model()).subscribe({ next: () => resolve(), error: reject });
-        });
+        await firstValueFrom(this.auth.recover(this.model()));
       });
       if (ok) {
         this.sent.set(true);

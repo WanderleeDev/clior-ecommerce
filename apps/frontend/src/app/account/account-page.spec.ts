@@ -19,11 +19,11 @@ const baseUser: User = {
 };
 
 class FakeAuth extends AuthUsecase {
-  meResult: User | null = baseUser;
   logoutResult: Observable<void> = of(undefined);
 
   override me(): Observable<User | null> {
-    return of(this.meResult);
+    // The page reads the hydrated store; it must not re-fetch the session.
+    throw new Error('not used');
   }
 
   override login(): Observable<never> {
@@ -53,6 +53,7 @@ class FakeAuth extends AuthUsecase {
 
 describe('AccountPage session display', () => {
   let auth: FakeAuth;
+  let store: InstanceType<typeof AuthStore>;
 
   beforeEach(async () => {
     auth = new FakeAuth();
@@ -64,9 +65,14 @@ describe('AccountPage session display', () => {
         { provide: Toaster, useValue: { info: vi.fn(), warning: vi.fn() } },
       ],
     }).compileComponents();
+
+    // The app hydrates the store before the first navigation
+    // (provideAppInitializer), so the page starts with a session.
+    store = TestBed.inject(AuthStore);
+    store.set(baseUser);
   });
 
-  it('shows the real member-since label derived from the API', async () => {
+  it('shows the member-since label from the hydrated session', async () => {
     const fixture = TestBed.createComponent(AccountPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -75,7 +81,7 @@ describe('AccountPage session display', () => {
   });
 
   it('shows the pet label when the customer chose one', async () => {
-    auth.meResult = { ...baseUser, petType: 'cat', pet: 'Gato' };
+    store.set({ ...baseUser, petType: 'cat', pet: 'Gato' });
     const fixture = TestBed.createComponent(AccountPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -124,6 +130,7 @@ describe('AccountPage logout (US-002)', () => {
     }).compileComponents();
 
     store = TestBed.inject(AuthStore);
+    store.set(baseUser);
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(AccountPage);
     fixture.detectChanges();
