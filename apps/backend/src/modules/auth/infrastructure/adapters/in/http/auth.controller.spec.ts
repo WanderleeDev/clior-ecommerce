@@ -49,6 +49,7 @@ function buildController(): {
     register: { execute: jest.Mock };
     login: { execute: jest.Mock };
     refresh: { execute: jest.Mock };
+    logout: { execute: jest.Mock };
     verify: { execute: jest.Mock };
     requestVerification: { execute: jest.Mock };
   };
@@ -77,7 +78,7 @@ function buildController(): {
 
   return {
     controller,
-    ports: { register, login, refresh, verify, requestVerification },
+    ports: { register, login, refresh, logout, verify, requestVerification },
   };
 }
 
@@ -277,5 +278,45 @@ describe('AuthController cookie wiring (M14)', () => {
       'refresh-2',
       expect.objectContaining({ sameSite: 'lax', secure: false }),
     );
+  });
+});
+
+describe('logout (US-002)', () => {
+  it('revokes the presented refresh token and clears the cookie', async () => {
+    const { controller, ports } = buildController();
+    const req = request('localhost:3000');
+    req.cookies = { refresh_token: 'raw-1' };
+    const response = { clearCookie: jest.fn() } as unknown as Response;
+
+    await controller.logout(req, response);
+
+    expect(ports.logout.execute).toHaveBeenCalledTimes(1);
+    expect(ports.logout.execute).toHaveBeenCalledWith('raw-1');
+    expect(response.clearCookie).toHaveBeenCalledWith('refresh_token', { path: '/api/auth' });
+  });
+
+  it('answers 200 without a cookie and still clears it (AC-002-05 idempotency)', async () => {
+    const { controller, ports } = buildController();
+    const req = request('localhost:3000');
+    req.cookies = {};
+    const response = { clearCookie: jest.fn() } as unknown as Response;
+
+    await expect(controller.logout(req, response)).resolves.toBeUndefined();
+
+    expect(ports.logout.execute).not.toHaveBeenCalled();
+    expect(response.clearCookie).toHaveBeenCalledWith('refresh_token', { path: '/api/auth' });
+  });
+
+  it('answers 200 when the cookie was already revoked in another tab', async () => {
+    const { controller, ports } = buildController();
+    ports.logout.execute.mockResolvedValue(undefined);
+    const req = request('localhost:3000');
+    req.cookies = { refresh_token: 'already-revoked' };
+    const response = { clearCookie: jest.fn() } as unknown as Response;
+
+    await expect(controller.logout(req, response)).resolves.toBeUndefined();
+
+    expect(ports.logout.execute).toHaveBeenCalledWith('already-revoked');
+    expect(response.clearCookie).toHaveBeenCalledWith('refresh_token', { path: '/api/auth' });
   });
 });

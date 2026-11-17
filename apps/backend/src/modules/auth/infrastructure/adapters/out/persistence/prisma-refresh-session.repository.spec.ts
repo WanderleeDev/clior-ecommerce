@@ -201,6 +201,26 @@ describe('PrismaRefreshSessionRepository', () => {
     });
   });
 
+  describe('revoke() idempotency (D-08 / AC-002-05)', () => {
+    it('resolves for an already revoked token instead of failing the logout', async () => {
+      const { repository, fake } = buildRepository();
+      const created = await repository.create(user.id);
+      await repository.revoke(created.refreshToken);
+
+      await expect(repository.revoke(created.refreshToken)).resolves.toBeUndefined();
+      expect(fake.sessions.every((row) => row.revokedAt !== null)).toBe(true);
+    });
+
+    it('resolves for an unknown token and revokes nothing', async () => {
+      const { repository, fake } = buildRepository();
+      await repository.create(user.id);
+      await repository.create(user.id);
+
+      await expect(repository.revoke('never-issued-token')).resolves.toBeUndefined();
+      expect(fake.sessions.filter((row) => row.revokedAt !== null)).toHaveLength(0);
+    });
+  });
+
   describe('access token payload (L16)', () => {
     it('signs only the subject claim — no email PII, no dead role claim', async () => {
       const { repository, signSpy } = buildRepository();

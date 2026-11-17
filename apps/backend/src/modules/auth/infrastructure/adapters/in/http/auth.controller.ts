@@ -210,9 +210,14 @@ export class AuthController {
   @HttpCode(200)
   @ApiCookieAuth(REFRESH_COOKIE_NAME)
   @ApiOperation({ summary: 'Revoke a refresh token' })
-  @ApiResponse({ status: 200, description: 'Session revoked' })
+  @ApiResponse({ status: 200, description: 'Session revoked (idempotent: also 200 without a cookie)' })
   async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<void> {
-    await this.logoutUser.execute(readRefreshToken(request));
+    // Logout is idempotent (D-08, AC-002-05): a missing, expired or already
+    // cleared cookie is a success, not an error. Another tab may have revoked
+    // it already, and there is nothing left to revoke, but the browser still
+    // needs the cookie removed.
+    const token = request.cookies?.[REFRESH_COOKIE_NAME];
+    if (token) await this.logoutUser.execute(token);
     response.clearCookie(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
   }
 
