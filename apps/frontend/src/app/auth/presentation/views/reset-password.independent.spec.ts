@@ -9,7 +9,6 @@ import { Observable, of, throwError } from 'rxjs';
 import { appRoutes } from '../../../app.routes';
 import { serverRoutes } from '../../../app.routes.server';
 import { AuthUseCase } from '../../application/auth.use-case';
-import { AuthError } from '../../domain/errors/auth.error';
 import type { RegisterResult } from '../../domain/models/auth.model';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
 import { AuthRepositoryPort } from '../../domain/ports/out/auth-repository.port';
@@ -74,7 +73,8 @@ describe('US-004 independent regression probes', () => {
 
   it('S1: restablecer route registered + client-rendered + token consumed from query', async () => {
     expect(appRoutes.find((r) => r.path === 'restablecer')).toBeDefined();
-    expect(serverRoutes.find((r) => r.path === 'restablecer')!.renderMode).toBe(RenderMode.Client);
+    const resetRoute = serverRoutes.find((r) => r.path === 'restablecer');
+    expect(resetRoute?.renderMode).toBe(RenderMode.Client);
     const { fixture } = await render('TK-42');
     await submit(fixture, GOOD);
     expect(auth.calls).toEqual([{ token: 'TK-42', password: GOOD }]);
