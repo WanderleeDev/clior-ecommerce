@@ -4,9 +4,9 @@
 | --- | --- |
 | ID | `US-004` |
 | Priority | Must |
-| Story status | Draft |
-| Implementation status | Mock |
-| Routes | `/recuperar` (request), `/restablecer?token=` (consume — missing) |
+| Story status | Done |
+| Implementation status | Real |
+| Routes | `/recuperar` (request), `/restablecer?token=` (consume, client-rendered) |
 | Endpoints | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
 | Depends on | US-003 (account exists) |
 | Related | US-001 (login with the new password) |
@@ -139,10 +139,9 @@ And any previously issued refresh cookie no longer refreshes.
 
 ## 10. Current state and gaps
 
-- `MockAuthAdapter.recover()` returns `undefined` immediately; no request, no email.
-- `recover.view.ts` implements the form and the `Revisa tu correo` confirmation state with client-side email validation only.
-- The reset screen, its route and the token handling do not exist (ROADMAP lists "password reset with token" as a missing route).
-- No success confirmation after reset, no expired-token state, no resend cooldown.
+- `recover.view.ts` posts to `POST /api/auth/forgot-password` through `HttpAuthAdapter` and shows `Revisa tu correo`; the response never reveals whether the account exists.
+- `reset-password.view.ts` is the `/restablecer?token=` landing (client-rendered): validates the 12-character policy with lower/upper/number/symbol and matching confirmation in Spanish, posts `{ token, password }` to `POST /api/auth/reset-password`, and removes the token from the URL with `replaceUrl`.
+- Success shows `Contraseña actualizada` with a login link; an invalid/expired token shows `El enlace no es válido o ya venció. Pide uno nuevo.` with `Pedir un nuevo enlace`; a link without a token never submits.
 - Backend side is complete: no-enumeration `200`, previous-token revocation, 1-hour one-time tokens, 12-character policy, lockout reset, revoke-all sessions.
 
 ## 11. Traceability

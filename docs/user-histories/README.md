@@ -49,7 +49,7 @@ Implementation status per story: `Mock` (UI only) · `Partial` (some real calls)
 | [US-001](US-001-login.md) | Iniciar sesión | `/ingresar` | `POST /api/auth/login` | Must | Done | Real |
 | [US-002](US-002-logout.md) | Cerrar sesión | `/cuenta` (action) | `POST /api/auth/logout` | Must | Done | Real |
 | [US-003](US-003-register.md) | Registrarse | `/registro`, `/verificar?token=` | `POST /api/auth/register`, `POST /api/auth/verify-email`, `POST /api/auth/resend-verification` | Must | Done | Real |
-| [US-004](US-004-password-recovery.md) | Recuperar acceso | `/recuperar`, `/restablecer?token=` | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` | Must | Draft | Mock |
+| [US-004](US-004-password-recovery.md) | Recuperar acceso | `/recuperar`, `/restablecer?token=` | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` | Must | Done | Real |
 
 Next candidates: see the full backlog catalog in [`docs/USER-STORIES.md`](../USER-STORIES.md) (US-005 onward: catalog, product detail, brands, cart, checkout, payments, orders, profile, addresses, reviews, admin, contact).
 
@@ -120,10 +120,10 @@ A story can be estimated when: the route exists or is specified, the endpoint an
 | --- | --- | --- | --- |
 | D-01 | Map backend English messages to Spanish UI copy in one client-side mapping layer | Implemented (US-003 + US-001) | `auth-error.mapper.ts` translates status + message into typed `AuthError`s (incl. login `invalid_credentials` / `locked` / `unverified`); the API stays English and no view sees raw text. |
 | D-02 | Registration does not auto-login; the user must verify email first | Implemented | `/registro` shows the `Revisa tu correo` panel instead of redirecting; matches backend `EmailNotVerifiedError`. |
-| D-03 | Email link routes: `/verificar?token=` and `/restablecer?token=` | Implemented for verification | `email-links.ts` builds both; `/verificar` is client-rendered (RenderMode.Client) so the single-use token is never spent by SSR/prerender. `/restablecer` landing is US-004. |
+| D-03 | Email link routes: `/verificar?token=` and `/restablecer?token=` | Implemented | `email-links.ts` builds both; `/verificar` and `/restablecer` are client-rendered (RenderMode.Client) so a single-use token is never spent by SSR/prerender. |
 | D-04 | Collect `Tu mascota` at registration? | Implemented | Optional provided select (`dog` / `cat` / `small_pet`, default `Prefiero no decir`). Persisted as `User.petType` (nullable) and used for catalog personalization; free text is rejected by `@IsIn`. |
 | D-05 | Offer "cerrar sesión en todos los dispositivos" | Open | Backend can revoke all sessions (`revokeAllForUser`), but logout only revokes the current token. |
-| D-06 | Password policy: 8 chars on register vs 12 on reset | Open (register side implemented) | Register enforces and mirrors client-side the backend `@IsStrongPassword` (8+, lower, upper, number, symbol). The 12-char reset rule still needs one decision in US-004. |
+| D-06 | Password policy: 8 chars on register vs 12 on reset | Resolved (US-004) | Register mirrors the 8+ `@IsStrongPassword` rule; `reset-password.view.ts` mirrors the 12+ reset rule with the same Spanish per-rule messages and a confirmation field. |
 | D-07 | Session length: 30-day sliding, 90-day absolute | Proposed | Behind the `refresh_token` cookie; confirm it matches customer expectation. |
 | D-08 | Logout without a refresh cookie must be idempotent (200) | Resolved (US-002) | `POST /api/auth/logout` skips the revocation when no cookie is present and still clears the cookie, answering `200`. A second tab or a browser-blocked cookie no longer surfaces an error. |
 | D-09 | Locked-account status code: `423` vs `401` | Resolved (US-001) | Keep `401` (current API behavior). The UI maps the fixed `Account is temporarily locked` message to Spanish; the ROADMAP P3-4 `423` expectation is superseded. |
