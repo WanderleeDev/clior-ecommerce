@@ -11,6 +11,7 @@ import type { LoginCredentials, RecoverData, User } from '../../models/auth.mode
 export abstract class AuthRepositoryPort {
   abstract login(credentials: LoginCredentials): Observable<User>;
   abstract recover(data: RecoverData): Observable<void>;
+  abstract resetPassword(token: string, password: string): Observable<void>;
   abstract currentUser(): Observable<User | null>;
   abstract logout(): Observable<void>;
 }

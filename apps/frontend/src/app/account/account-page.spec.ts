@@ -46,6 +46,10 @@ class FakeAuth extends AuthUsecase {
     return of(undefined);
   }
 
+  override resetPassword(): Observable<void> {
+    return of(undefined);
+  }
+
   override logout(): Observable<void> {
     return this.logoutResult;
   }
