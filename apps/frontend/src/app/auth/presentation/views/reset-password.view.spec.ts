@@ -6,10 +6,12 @@ import { Observable, of, throwError } from 'rxjs';
 import { AuthError } from '../../domain/errors/auth.error';
 import type { RegisterResult } from '../../domain/models/auth.model';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
+import { AuthStore } from '../state/auth.store';
 import { ResetPasswordView } from './reset-password.view';
 
 class FakeAuth extends AuthUsecase {
   readonly resets: Array<{ token: string; password: string }> = [];
+  readonly logouts: string[] = [];
   failure: AuthError | null = null;
 
   override resetPassword(token: string, password: string): Observable<void> {
@@ -42,6 +44,7 @@ class FakeAuth extends AuthUsecase {
   }
 
   override logout(): Observable<void> {
+    this.logouts.push('called');
     return of(undefined);
   }
 }
@@ -118,6 +121,14 @@ describe('ResetPasswordView', () => {
 
   it('resets the password once and drops the token from the URL', async () => {
     const { element, fixture } = await render({ token: 'one-time-token' });
+    TestBed.inject(AuthStore).set({
+      id: 'user-1',
+      name: 'Maria',
+      email: 'maria@example.com',
+      role: 'customer',
+      petType: null,
+      createdAt: '2024-01-15T12:00:00.000Z',
+    });
 
     await submitPassword(fixture, 'New-secure-password1!');
 
@@ -126,6 +137,8 @@ describe('ResetPasswordView', () => {
     ]);
     expect(element.textContent).toContain('Contraseña actualizada');
     expect(navigate).toHaveBeenCalledWith([], { queryParams: {}, replaceUrl: true });
+    expect(auth.logouts).toHaveLength(1);
+    expect(TestBed.inject(AuthStore).current()).toBeNull();
   });
 
   it('explains an invalid token in Spanish and offers a new link', async () => {

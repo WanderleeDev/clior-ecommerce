@@ -6,6 +6,7 @@ import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
 import { AuthError } from '../../domain/errors/auth.error';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
+import { AuthStore } from '../state/auth.store';
 
 type ResetState = 'form' | 'done' | 'invalid' | 'missing';
 
@@ -138,6 +139,7 @@ export class ResetPasswordView {
   private readonly auth = inject(AuthUsecase);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly store = inject(AuthStore);
 
   protected readonly state = signal<ResetState>('form');
   protected readonly busy = signal(false);
@@ -185,7 +187,18 @@ export class ResetPasswordView {
         requested = true;
         await firstValueFrom(this.auth.resetPassword(this.token, this.model().password));
       });
-      if (ok) this.state.set('done');
+      if (ok) {
+        this.state.set('done');
+        // The backend already revoked every refresh session; logout clears this
+        // browser's cookie and the in-memory access token. A failure here is
+        // harmless because those sessions are gone regardless.
+        try {
+          await firstValueFrom(this.auth.logout());
+        } catch {
+          // Local cleanup still runs below even if the request fails.
+        }
+        this.store.clear();
+      }
     } catch (error) {
       if (error instanceof AuthError && error.code === 'invalid_token') {
         this.error.set(error.message);
