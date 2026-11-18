@@ -15,7 +15,7 @@ This catalog is the backlog index. Full product intent per story lives in `docs/
 | [US-001](user-histories/US-001-login.md) | Iniciar sesión | `/ingresar` | Must | Done | Real |
 | [US-002](user-histories/US-002-logout.md) | Cerrar sesión | `/cuenta` (action) | Must | Done | Real |
 | [US-003](user-histories/US-003-register.md) | Registrarse | `/registro`, `/verificar?token=` | Must | Done | Real |
-| [US-004](user-histories/US-004-password-recovery.md) | Recuperar acceso | `/recuperar`, `/restablecer?token=` | Must | Draft | Mock |
+| [US-004](user-histories/US-004-password-recovery.md) | Recuperar acceso | `/recuperar`, `/restablecer?token=` | Must | Done | Real |
 
 ---
 
@@ -72,7 +72,7 @@ US-018 is tracked as an enabler, not a user story. It was delivered as US-001's 
 
 Matches `ROADMAP.md` §9. Each row is one story branch cut from `dev`.
 
-1. **US-004** — password recovery landing `/restablecer?token=` (backend already done; US-002 logout is Done/Real).
+1. **US-004** — password recovery landing `/restablecer?token=` — Done/Real (backend + reset screen).
 2. **US-005 → US-006 → US-007** — catalog end-to-end (UI exists, only data wiring + DTO gap).
 3. **US-008** — real cart (decide D1 first; recommendation: client-side).
 4. **US-013 → US-009** — addresses then checkout (orders module is new backend work).
@@ -82,7 +82,7 @@ Matches `ROADMAP.md` §9. Each row is one story branch cut from `dev`.
 8. **US-015 → US-016 → US-017** — admin.
 9. **US-019** — contact submit, anytime after mail transport exists.
 
-US-003 (register), US-001 (login) and US-002 (logout) are closed on their own branches. Cut the next story branch (US-004) from `dev`.
+US-001 (login), US-002 (logout), US-003 (register) and US-004 (password recovery) are closed. Cut the next story branch (US-005) from `dev`.
 
 ---
 
