@@ -263,8 +263,14 @@ export class AuthController {
   @ApiOperation({ summary: 'Reset a password with a one-time token' })
   @ApiBody({ type: ResetPasswordDto })
   @ApiResponse({ status: 200, description: 'Password reset' })
-  async reset(@Body() dto: ResetPasswordDto): Promise<void> {
+  async reset(
+    @Body() dto: ResetPasswordDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
     await this.resetPassword.execute(dto.token, dto.password);
+    // The use case already revoked every refresh session; expire the cookie in
+    // this browser too so the next boot cannot even attempt a doomed refresh.
+    response.clearCookie(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
   }
 
   @Get('me')

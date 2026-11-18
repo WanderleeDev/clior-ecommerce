@@ -107,6 +107,20 @@ describe('AuthController refresh over real HTTP', () => {
     expect(refreshExecute).toHaveBeenCalledWith('valid-token');
   });
 
+  it('clears the refresh cookie after a successful password reset', async () => {
+    const response = await fetch(`${base}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: 'one-time-token', password: 'New-secure-password1!' }),
+    });
+
+    expect(response.status).toBe(200);
+    const cookie = response.headers.get('set-cookie');
+    expect(cookie).toContain('refresh_token=;');
+    expect(cookie).toContain('Path=/api/auth');
+    expect(cookie).toMatch(/Max-Age=0|01 Jan 1970/);
+  });
+
   it('answers 401 through the global filter for a present but invalid cookie', async () => {
     refreshExecute.mockReset().mockRejectedValue(new InvalidRefreshTokenError('bad token'));
 
