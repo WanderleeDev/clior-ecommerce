@@ -120,4 +120,35 @@ describe('HttpAuthAdapter', () => {
     request.flush(null);
     expect(completed).toBe(true);
   });
+
+  it('resets the password with the single-use token against the real endpoint', () => {
+    let completed = false;
+    adapter.resetPassword('one-time-token', 'New-secure-password1!').subscribe(() => (completed = true));
+
+    const request = http.expectOne('/api/auth/reset-password');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBe(true);
+    expect(request.request.body).toEqual({
+      token: 'one-time-token',
+      password: 'New-secure-password1!',
+    });
+
+    request.flush(null);
+    expect(completed).toBe(true);
+  });
+
+  it('maps an expired reset token to a typed Spanish AuthError', () => {
+    let caught: unknown;
+    adapter.resetPassword('expired', 'New-secure-password1!').subscribe({
+      error: (error: unknown) => (caught = error),
+    });
+
+    http
+      .expectOne('/api/auth/reset-password')
+      .flush({ message: 'Invalid or expired token' }, { status: 400, statusText: 'Bad Request' });
+
+    expect(caught).toBeInstanceOf(AuthError);
+    expect((caught as AuthError).code).toBe('invalid_token');
+    expect((caught as AuthError).message).toBe('El enlace no es válido o ya venció. Pide uno nuevo.');
+  });
 });

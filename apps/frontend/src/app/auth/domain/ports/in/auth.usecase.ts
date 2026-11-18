@@ -7,6 +7,7 @@ export abstract class AuthUsecase {
   abstract verifyEmail(token: string): Observable<void>;
   abstract resendVerification(email: string): Observable<void>;
   abstract recover(data: RecoverData): Observable<void>;
+  abstract resetPassword(token: string, password: string): Observable<void>;
   abstract me(): Observable<User | null>;
   abstract logout(): Observable<void>;
 }

@@ -71,6 +71,14 @@ export const appRoutes: Route[] = [
     title: 'Clior Pets | Recuperar contraseña',
   },
   {
+    path: 'restablecer',
+    loadComponent: () =>
+      import('./auth/presentation/views/reset-password.view').then(
+        (m) => m.ResetPasswordView,
+      ),
+    title: 'Clior Pets | Restablecer contraseña',
+  },
+  {
     path: 'cuenta',
     loadComponent: () => import('./account/account-page').then((m) => m.AccountPage),
     canActivate: [
