@@ -30,6 +30,10 @@ export class AuthUseCase extends AuthUsecase {
     return this.repo.recover(data);
   }
 
+  override resetPassword(token: string, password: string): Observable<void> {
+    return this.repo.resetPassword(token, password);
+  }
+
   override me(): Observable<User | null> {
     return this.repo.currentUser();
   }

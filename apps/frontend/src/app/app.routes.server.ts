@@ -12,6 +12,12 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    // The reset token is single-use: consuming it during SSR or prerendering
+    // would spend it before the customer's browser submits the new password.
+    path: 'restablecer',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender,
   },

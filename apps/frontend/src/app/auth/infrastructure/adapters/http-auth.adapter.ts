@@ -37,6 +37,12 @@ export class HttpAuthAdapter extends AuthRepositoryPort {
       .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
   }
 
+  override resetPassword(token: string, password: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.baseUrl}/auth/reset-password`, { token, password }, { withCredentials: true })
+      .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
+  }
+
   override currentUser(): Observable<User | null> {
     if (!this.session.token()) return of(null);
     return this.http.get<ApiUser>(`${this.baseUrl}/auth/me`).pipe(
