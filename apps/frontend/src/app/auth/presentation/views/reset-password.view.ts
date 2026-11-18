@@ -179,8 +179,10 @@ export class ResetPasswordView {
     if (this.busy() || this.token.length === 0) return;
     this.busy.set(true);
     this.submitError.set(null);
+    let requested = false;
     try {
       const ok = await submit(this.resetForm, async () => {
+        requested = true;
         await firstValueFrom(this.auth.resetPassword(this.token, this.model().password));
       });
       if (ok) this.state.set('done');
@@ -193,7 +195,9 @@ export class ResetPasswordView {
       }
     } finally {
       this.busy.set(false);
-      this.dropTokenFromUrl();
+      // A client-side validation failure never spends the token: keep it in the
+      // URL so the customer can correct the form and retry the same link.
+      if (requested) this.dropTokenFromUrl();
     }
   }
 

@@ -29,7 +29,7 @@ The request screen already exists with the copy:
 - Confirmation state: `Revisa tu correo` + `Si {email} está registrado, recibirás el enlace en unos minutos.` + `Volver a ingresar`
 - Footer link: `¿Recordaste tu contraseña?` → `Inicia sesión`
 
-The screen that consumes the token (`/restablecer?token=…`) does not exist yet.
+The screen that consumes the token (`/restablecer?token=…`) is `reset-password.view.ts`, client-rendered and wired to `POST /api/auth/reset-password`.
 
 ## 3. Preconditions
 
@@ -149,7 +149,7 @@ And any previously issued refresh cookie no longer refreshes.
 | Layer | Path |
 | --- | --- |
 | UI (request) | `apps/frontend/src/app/auth/presentation/views/recover.view.ts` |
-| Mock adapter | `apps/frontend/src/app/auth/infrastructure/adapters/mock-auth.adapter.ts` |
+| API adapter | `apps/frontend/src/app/auth/infrastructure/adapters/http-auth.adapter.ts` (`resetPassword`) |
 | API controller | `apps/backend/src/modules/auth/infrastructure/adapters/in/http/auth.controller.ts` |
 | DTO | `apps/backend/src/modules/auth/infrastructure/adapters/in/http/auth.dto.ts` (`ResetPasswordDto`) |
 | Use cases | `apps/backend/src/modules/auth/application/use-cases/email-auth.use-cases.ts` |
