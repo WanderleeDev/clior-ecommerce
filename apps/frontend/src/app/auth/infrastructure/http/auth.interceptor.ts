@@ -43,8 +43,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (!canRefresh) return throwError(() => error);
 
       return session.refresh().pipe(
-        switchMap(() =>
-          next(withToken(req.clone({ context: req.context.set(RETRIED, true) }))),
+        switchMap((user) =>
+          user
+            ? next(withToken(req.clone({ context: req.context.set(RETRIED, true) })))
+            : throwError(() => error),
         ),
         catchError(() => throwError(() => error)),
       );

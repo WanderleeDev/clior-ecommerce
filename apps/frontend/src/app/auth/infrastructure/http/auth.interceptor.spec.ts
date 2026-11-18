@@ -144,6 +144,20 @@ describe('authInterceptor (browser)', () => {
     http.expectNone('/api/products');
   });
 
+  it('does not retry when refresh reports no session with 204', () => {
+    session.setToken('expired-access');
+    let caught: unknown;
+    client.get('/api/products').subscribe({ error: (error: unknown) => (caught = error) });
+
+    http
+      .expectOne('/api/products')
+      .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/auth/refresh').flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(caught).toMatchObject({ status: 401 });
+    http.expectNone('/api/products');
+  });
+
   it('never refreshes for the auth endpoints themselves', () => {
     let caught: unknown;
     client

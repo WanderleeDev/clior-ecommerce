@@ -18,7 +18,6 @@ import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
 import type { AuthResult } from '../../../../application/types/auth.types';
 import type { AuthUser } from '../../../../domain/models/auth-user';
-import { InvalidRefreshTokenError } from '../../../../domain/errors/auth-flow.errors';
 
 type PublicUser = Pick<AuthUser, 'id' | 'email' | 'name' | 'role' | 'petType' | 'createdAt'>;
 
@@ -120,12 +119,6 @@ export function buildRefreshCookieOptions(request: Request): CookieOptions {
 type IssuedAuthResult = Pick<AuthResult, 'accessToken' | 'refreshToken' | 'user'>;
 type PublicAuthResult = Pick<IssuedAuthResult, 'accessToken'> & { user: PublicUser };
 
-function readRefreshToken(request: Request): string {
-  const token = request.cookies?.[REFRESH_COOKIE_NAME];
-  if (!token) throw new InvalidRefreshTokenError();
-  return token;
-}
-
 function toPublicUser(user: AuthUser): PublicUser {
   return {
     id: user.id,
@@ -198,11 +191,22 @@ export class AuthController {
   @ApiCookieAuth(REFRESH_COOKIE_NAME)
   @ApiOperation({ summary: 'Rotate a refresh token' })
   @ApiResponse({ status: 200, description: 'Rotated tokens' })
+  @ApiResponse({ status: 204, description: 'No active session (no refresh cookie)' })
   @ApiResponse({ status: 401, description: 'Invalid, expired, or reused refresh token' })
-  async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+  async refresh(@Req() request: Request, @Res() response: Response): Promise<void> {
+    // A guest boot is normal, not an error: an absent cookie means there is no
+    // session to rotate. 204 keeps the browser console clean while a present
+    // but invalid/expired/reused cookie still reports 401 (and revokes the family).
+    // @Res() without passthrough is required here: with passthrough Nest applies
+    // @HttpCode(200) after the handler and re-sends an already-finished 204.
+    const refreshToken = request.cookies?.[REFRESH_COOKIE_NAME];
+    if (!refreshToken) {
+      response.status(204).send();
+      return;
+    }
     const options = buildRefreshCookieOptions(request);
-    const refreshToken = readRefreshToken(request);
-    return setRefreshCookie(response, await this.refreshAuth.execute(refreshToken), options);
+    const result = await this.refreshAuth.execute(refreshToken);
+    response.status(200).json(setRefreshCookie(response, result, options));
   }
 
   @Post('logout')

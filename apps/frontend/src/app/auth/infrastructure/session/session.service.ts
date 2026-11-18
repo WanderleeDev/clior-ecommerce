@@ -22,7 +22,7 @@ export class SessionService {
   private readonly baseUrl = inject(API_BASE_URL);
 
   private accessToken: string | null = null;
-  private inFlight: Observable<User> | null = null;
+  private inFlight: Observable<User | null> | null = null;
 
   token(): string | null {
     return this.accessToken;
@@ -36,13 +36,15 @@ export class SessionService {
     this.accessToken = null;
   }
 
-  refresh(): Observable<User> {
+  /** Emits null for a guest (204 No Content), a User when a session was restored. */
+  refresh(): Observable<User | null> {
     if (this.inFlight) return this.inFlight;
 
     this.inFlight = this.http
-      .post<SessionResponse>(`${this.baseUrl}/auth/refresh`, {}, { withCredentials: true })
+      .post<SessionResponse | null>(`${this.baseUrl}/auth/refresh`, {}, { withCredentials: true })
       .pipe(
         map((response) => {
+          if (!response) return null;
           this.accessToken = response.accessToken;
           return toUser(response.user);
         }),

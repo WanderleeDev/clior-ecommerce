@@ -268,16 +268,50 @@ describe('AuthController cookie wiring (M14)', () => {
     ports.refresh.execute.mockResolvedValue({ accessToken: 'access-2', refreshToken: 'refresh-2', user });
     const req = request('localhost:3000');
     req.cookies = { refresh_token: 'raw-1' };
-    const response = { cookie: jest.fn() } as unknown as Response;
+    const response = {
+      cookie: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn(),
+    } as unknown as Response;
 
     await controller.refresh(req, response);
 
     expect(ports.refresh.execute).toHaveBeenCalledWith('raw-1');
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(response.json).toHaveBeenCalledWith({
+      accessToken: 'access-2',
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        petType: user.petType,
+        createdAt: user.createdAt,
+      },
+    });
     expect(response.cookie).toHaveBeenCalledWith(
       'refresh_token',
       'refresh-2',
       expect.objectContaining({ sameSite: 'lax', secure: false }),
     );
+  });
+
+  it('returns 204 without rotating when the refresh cookie is absent', async () => {
+    delete process.env.APP_URL;
+    process.env.NODE_ENV = 'test';
+    const { controller, ports } = buildController();
+    const response = {
+      cookie: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+      send: jest.fn(),
+    } as unknown as Response;
+
+    await controller.refresh(request('localhost:3000'), response);
+
+    expect(ports.refresh.execute).not.toHaveBeenCalled();
+    expect(response.status).toHaveBeenCalledWith(204);
+    expect(response.send).toHaveBeenCalled();
+    expect(response.cookie).not.toHaveBeenCalled();
   });
 });
 

@@ -58,7 +58,9 @@ export const appConfig: ApplicationConfig = {
       const store = inject(AuthStore);
       return firstValueFrom(
         session.refresh().pipe(
-          tap((user) => store.set(user)),
+          tap((user) => {
+            if (user) store.set(user);
+          }),
           catchError(() => of(null)),
         ),
       );

@@ -37,8 +37,18 @@ describe('SessionService', () => {
     expect(session.token()).toBeNull();
   });
 
+  it('reports no session with null when the backend answers 204', () => {
+    let user: User | null | undefined;
+    session.refresh().subscribe((value) => (user = value));
+
+    http.expectOne('/api/auth/refresh').flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(user).toBeNull();
+    expect(session.token()).toBeNull();
+  });
+
   it('refreshes through the cookie endpoint and stores the rotated token', () => {
-    let user: User | undefined;
+    let user: User | null | undefined;
     session.refresh().subscribe((value) => (user = value));
 
     const request = http.expectOne('/api/auth/refresh');
@@ -51,7 +61,7 @@ describe('SessionService', () => {
   });
 
   it('shares a single refresh request between concurrent callers', () => {
-    const users: User[] = [];
+    const users: Array<User | null> = [];
     session.refresh().subscribe((value) => users.push(value));
     session.refresh().subscribe((value) => users.push(value));
 
