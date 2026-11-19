@@ -31,6 +31,10 @@ import { RegistrationRepositoryPort } from './auth/domain/ports/out/registration
 import { HttpRegistrationAdapter } from './auth/infrastructure/adapters/http-registration.adapter';
 import { ViewProductsUsecase } from './products/domain/ports/in/view-products.usecase';
 import { ViewProductsUseCase } from './products/application/view-products.use-case';
+import { CategoryRepositoryPort } from './products/domain/ports/out/category-repository.port';
+import { HttpCategoryAdapter } from './products/infrastructure/adapters/http-category.adapter';
+import { ViewCategoriesUsecase } from './products/domain/ports/in/view-categories.usecase';
+import { ViewCategoriesUseCase } from './products/application/view-categories.use-case';
 import { ProductDomainService } from './products/domain/services/product-domain.service';
 import { BrandRepositoryPort } from './products/domain/ports/out/brand-repository.port';
 import { HttpBrandAdapter } from './products/infrastructure/adapters/http-brand.adapter';
@@ -55,6 +59,8 @@ export const appConfig: ApplicationConfig = {
     { provide: RegistrationRepositoryPort, useClass: HttpRegistrationAdapter },
     { provide: AuthUsecase, useClass: AuthUseCase },
     { provide: ViewProductsUsecase, useClass: ViewProductsUseCase },
+    { provide: CategoryRepositoryPort, useClass: HttpCategoryAdapter },
+    { provide: ViewCategoriesUsecase, useClass: ViewCategoriesUseCase },
     { provide: BrandRepositoryPort, useClass: HttpBrandAdapter },
     { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
     provideAppInitializer(() => {

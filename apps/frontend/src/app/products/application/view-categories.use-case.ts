@@ -5,12 +5,10 @@ import {
   CategoryRepositoryPort,
   type CategoryOption,
 } from '../domain/ports/out/category-repository.port';
-import { HttpCategoryAdapter } from '../infrastructure/adapters/http-category.adapter';
 
 @Injectable({ providedIn: 'root' })
 export class ViewCategoriesUseCase extends ViewCategoriesUsecase {
-  private readonly repo: CategoryRepositoryPort =
-    inject(CategoryRepositoryPort, { optional: true }) ?? inject(HttpCategoryAdapter);
+  private readonly repo = inject(CategoryRepositoryPort);
 
   list(): Observable<CategoryOption[]> {
     return this.repo.getAll();

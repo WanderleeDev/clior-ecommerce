@@ -7,17 +7,21 @@ import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/route
 import { BehaviorSubject } from 'rxjs';
 import { vi } from 'vitest';
 import { ViewBrandsUseCase } from '../../../application/view-brands.use-case';
+import { ViewCategoriesUseCase } from '../../../application/view-categories.use-case';
 import { ViewProductsUseCase } from '../../../application/view-products.use-case';
 import type { Product } from '../../../domain/models/product.model';
 import { ViewBrandsUsecase } from '../../../domain/ports/in/view-brands.usecase';
+import { ViewCategoriesUsecase } from '../../../domain/ports/in/view-categories.usecase';
 import { ViewProductsUsecase } from '../../../domain/ports/in/view-products.usecase';
 import { BrandRepositoryPort } from '../../../domain/ports/out/brand-repository.port';
+import { CategoryRepositoryPort } from '../../../domain/ports/out/category-repository.port';
 import {
   type ProductPage,
   ProductRepositoryPort,
 } from '../../../domain/ports/out/product-repository.port';
 import { ProductDomainService } from '../../../domain/services/product-domain.service';
 import { HttpBrandAdapter } from '../../../infrastructure/adapters/http-brand.adapter';
+import { HttpCategoryAdapter } from '../../../infrastructure/adapters/http-category.adapter';
 import { HttpProductAdapter } from '../../../infrastructure/adapters/http-product.adapter';
 import { CATALOG_ROW_HEIGHT } from '../../services/catalog.resource';
 import { ProductListView } from './product-list.view';
@@ -97,6 +101,8 @@ describe('ProductListView', () => {
         ProductDomainService,
         { provide: ProductRepositoryPort, useClass: HttpProductAdapter },
         { provide: BrandRepositoryPort, useClass: HttpBrandAdapter },
+        { provide: CategoryRepositoryPort, useClass: HttpCategoryAdapter },
+        { provide: ViewCategoriesUsecase, useClass: ViewCategoriesUseCase },
         { provide: ViewProductsUsecase, useClass: ViewProductsUseCase },
         { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
         { provide: ActivatedRoute, useValue: { queryParamMap: params$ } },
