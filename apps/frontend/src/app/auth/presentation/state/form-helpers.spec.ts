@@ -103,3 +103,12 @@ describe('auth form helpers', () => {
     });
   });
 });
+
+
+describe('viewMessage typed-error boundary', () => {
+  it('uses the translated AuthError message and falls back for a plain Error', () => {
+    expect(viewMessage(new AuthError('unknown', 'Mensaje mapeado'), 'fallback')).toBe('Mensaje mapeado');
+    expect(viewMessage(new Error('raw backend detail'), 'fallback')).toBe('fallback');
+    expect(viewMessage(null, 'fallback')).toBe('fallback');
+  });
+});

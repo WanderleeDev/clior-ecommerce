@@ -29,24 +29,11 @@ export class ShopFilters {
       options: this.catalog.brandOptions().map((option) => option.name),
       selected: this.catalog.brandFilter(),
     },
-    { title: 'Mascota', options: ['Perros', 'Gatos'], selected: null },
     {
       title: 'Categoría',
       options: this.catalog.categoryOptions().map((option) => option.name),
       selected: this.catalog.categoryFilter(),
     },
-    {
-      title: 'Tipo de producto',
-      options: ['Seco', 'Húmedo', 'Premios', 'Accesorios'],
-      selected: null,
-    },
-    { title: 'Edad', options: ['Cachorro', 'Adulto', 'Senior'], selected: null },
-    {
-      title: 'Cuidados específicos',
-      options: ['Piel sensible', 'Control de peso', 'Salud dental'],
-      selected: null,
-    },
-    { title: 'Sabor', options: ['Pollo', 'Carne', 'Pescado', 'Cordero'], selected: null },
   ]);
 
   protected readonly sortLabel = computed(() => {
