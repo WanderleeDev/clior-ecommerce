@@ -11,7 +11,6 @@
     "@angular/language-service": "~21.2.0",
     "@eslint/js": "^9.8.0",
     "@iconify/types": "^2.0.0",
-    "@nestjs/cli": "^12.0.1",
     "@nx/angular": "^22.7.5",
     "@nx/devkit": "22.7.5",
     "@nx/eslint": "22.7.5",
