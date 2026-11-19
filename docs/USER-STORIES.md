@@ -28,7 +28,7 @@ Impl. status: `Mock` (UI only) · `Partial` · `Real` · `Missing` (no UI yet).
 
 | ID | Story | As a… I want… so that… | Routes | Roadmap | Impl. | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| US-005 | Explorar el catálogo | customer, browse products with filters, sort and pagination, find what my pet needs quickly | `/catalogo` | P2-1..P2-4, P2-7, P2-8 | Mock | US-018 (foundation), P0 |
+| [US-005](user-histories/US-005-catalog.md) | Explorar el catálogo | customer, browse products with filters, sort and pagination, find what my pet needs quickly | `/catalogo` | P2-1..P2-4, P2-7, P2-8 | Done | Real |
 | US-006 | Ver detalle de producto | customer, see photos, price, stock and description of one product, decide to buy with confidence | `/producto/:id` | P2-2, P2-9 | Mock | US-005 |
 | [US-007](user-histories/US-007-brands.md) | Explorar marcas | customer, browse the brand directory and jump to its products, trust the brands I know | `/marcas` | P2-1, P2-5 | Done | Real |
 | US-008 | Gestionar mi carrito | customer, add/remove products and change quantities with live totals, prepare my purchase | `/carrito`, navbar badge | P4-1..P4-5 | Mock | US-006, D1 (client cart) |
