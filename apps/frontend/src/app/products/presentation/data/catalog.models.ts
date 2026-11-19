@@ -16,6 +16,9 @@ export interface CatalogFilters {
 export const CATALOG_PAGE_SIZE = 24;
 export const CATALOG_ROW_HEIGHT = 480;
 export const CATALOG_COLUMNS = 3;
+export const CATALOG_COLUMNS_MOBILE = 1;
+export const CATALOG_COLUMNS_TABLET = 2;
+export const CATALOG_GAP = 20;
 
 export const EMPTY_FILTERS: CatalogFilters = {
   search: '',

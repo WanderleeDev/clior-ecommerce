@@ -1,4 +1,6 @@
 import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { map } from 'rxjs';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -12,13 +14,15 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { map } from 'rxjs';
 import { ProductCard } from '../../components/product-card/product-card';
 import { ShopFilters } from '../../components/shop-filters/shop-filters';
 import type { Product } from '../../../domain/models/product.model';
 import {
   CATALOG_COLUMNS,
   CATALOG_ROW_HEIGHT,
+  CATALOG_COLUMNS_MOBILE,
+  CATALOG_COLUMNS_TABLET,
+  CATALOG_GAP,
   CatalogResource,
 } from '../../services/catalog.resource';
 
@@ -35,9 +39,14 @@ import {
       content: '';
       position: absolute;
       inset: auto 0 0;
-      height: 56px;
-      background: linear-gradient(to bottom, transparent, var(--color-background, #fff));
+      height: 96px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--color-background, #fff) 72%);
       pointer-events: none;
+      z-index: 2;
+    }
+    :host-context(.dark) .catalog-wrap::after,
+    :host(.dark) .catalog-wrap::after {
+      background: linear-gradient(to bottom, rgba(17, 24, 24, 0), var(--color-background, #111818) 72%);
     }
     .catalog-viewport {
       scroll-behavior: auto;
@@ -86,12 +95,14 @@ import {
           <cdk-virtual-scroll-viewport
             class="catalog-viewport w-full"
             style="height: 640px"
-            [itemSize]="rowHeight"
+            [itemSize]="rowHeight()"
           >
             <div
               *cdkVirtualFor="let row of rows(); trackBy: trackRow"
               [style.height.px]="rowHeight"
-              class="catalog-row grid grid-cols-3 items-start gap-5 px-1 py-2"
+              [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'"
+              [style.gap.px]="gap"
+              class="catalog-row grid items-start px-1 py-2"
             >
               @for (product of row; track product.id) {
                 <app-product-card [product]="product" />
@@ -118,7 +129,26 @@ import {
 })
 export class ProductListView implements AfterViewInit {
   readonly catalog = inject(CatalogResource);
-  protected readonly rowHeight = CATALOG_ROW_HEIGHT;
+  private readonly breakpoints = inject(BreakpointObserver);
+  protected readonly columns = toSignal(
+    this.breakpoints
+      .observe(['(max-width: 639px)', '(max-width: 1023px)'])
+      .pipe(
+        map((state) =>
+          state.breakpoints['(max-width: 639px)']
+            ? CATALOG_COLUMNS_MOBILE
+            : state.breakpoints['(max-width: 1023px)']
+              ? CATALOG_COLUMNS_TABLET
+              : CATALOG_COLUMNS,
+        ),
+      ),
+    { initialValue: CATALOG_COLUMNS },
+  );
+
+  protected readonly gap = CATALOG_GAP;
+  protected readonly rowHeight = computed(() =>
+    this.columns() === CATALOG_COLUMNS_MOBILE ? 520 : this.columns() === CATALOG_COLUMNS_TABLET ? 500 : CATALOG_ROW_HEIGHT,
+  );
 
   private readonly viewport = viewChild.required(CdkVirtualScrollViewport);
   private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
@@ -132,8 +162,9 @@ export class ProductListView implements AfterViewInit {
   readonly rows = computed<Product[][]>(() => {
     const items = this.catalog.items();
     const rows: Product[][] = [];
-    for (let index = 0; index < items.length; index += CATALOG_COLUMNS) {
-      rows.push(items.slice(index, index + CATALOG_COLUMNS));
+    const columns = this.columns();
+    for (let index = 0; index < items.length; index += columns) {
+      rows.push(items.slice(index, index + columns));
     }
     return rows;
   });

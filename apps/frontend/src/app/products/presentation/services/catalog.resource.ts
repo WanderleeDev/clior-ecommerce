@@ -5,6 +5,9 @@ import { ProductsResource } from '../resources/products.resource';
 
 export {
   CATALOG_COLUMNS,
+  CATALOG_COLUMNS_MOBILE,
+  CATALOG_COLUMNS_TABLET,
+  CATALOG_GAP,
   CATALOG_PAGE_SIZE,
   CATALOG_ROW_HEIGHT,
 } from '../data/catalog.models';
