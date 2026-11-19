@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { debounce, FormField, form } from '@angular/forms/signals';
 import { NgxIconify } from 'ngx-iconify-stack';
 import { CatalogResource } from '../../services/catalog.resource';
 
@@ -11,13 +12,18 @@ interface FilterGroup {
 @Component({
   selector: 'app-shop-filters',
   standalone: true,
-  imports: [NgxIconify],
+  imports: [FormField, NgxIconify],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shop-filters.html',
   styleUrl: './shop-filters.css',
 })
 export class ShopFilters {
   private readonly catalog = inject(CatalogResource);
+
+  private readonly searchModel = signal({ search: '' });
+  protected readonly searchForm = form(this.searchModel, (path) => {
+    debounce(path.search, 300);
+  });
 
   protected readonly groups = computed<FilterGroup[]>(() => [
     {
@@ -54,8 +60,8 @@ export class ShopFilters {
     return sort ? labels[sort] ?? 'Más vendidos' : 'Más vendidos';
   });
 
-  protected onSearch(event: Event): void {
-    this.catalog.setSearch((event.target as HTMLInputElement).value);
+  constructor() {
+    effect(() => this.catalog.setSearch(this.searchModel().search));
   }
 
   protected onSort(event: Event): void {

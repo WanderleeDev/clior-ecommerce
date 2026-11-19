@@ -6,7 +6,7 @@
         type="search"
         placeholder="Buscar…"
         aria-label="Buscar productos"
-        (input)="onSearch($event)"
+        [formField]="searchForm.search"
         class="w-full bg-transparent text-sm outline-none placeholder:text-muted"
       />
     </label>
