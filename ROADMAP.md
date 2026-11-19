@@ -241,11 +241,11 @@ If front and API are on different hostnames, the refresh cookie becomes cross-si
 
 ### Phase 3 — Auth end-to-end
 
-- [ ] **P3-1** `HttpAuthAdapter` for login/register/forgot/reset/verify/resend/me/logout. *(US-001: login/forgot/me/logout + refresh; US-003: register/verify/resend via `HttpRegistrationAdapter`. `reset` pending US-004.)*
+- [x] **P3-1** `HttpAuthAdapter` for login/register/forgot/reset/verify/resend/me/logout. *(US-001, US-003, US-004.)*
 - [x] **P3-2** Remove `MOCK_SESSION`; hydrate `AuthStore` from the refresh cookie; guard redirects correctly. *(US-001.)*
 - [ ] **P3-3** New pages: `/verificar?token=`, `/restablecer?token=` and their success/error states.
 - [x] **P3-4** Handle 403 unverified email with a resend CTA, plus lockout (`401` per D-09) and throttling (429) messaging. *(US-001 login + US-003 register/verify.)*
-- [ ] **P3-5** Logout calls the API (clears the cookie) and clears in-memory state.
+- [x] **P3-5** Logout calls the API (clears the cookie) and clears in-memory state. *(US-002.)*
 - [x] **P3-6** Real user in navbar/account; remove hardcoded "Mariana Torres". *(US-001: navbar shows the signed-in name, `/cuenta` renders the real user. The product-catalog mock's demo review author is a separate concern — US-005+.)*
 - [ ] **P3-7** Switch `/cuenta` to `RenderMode.Server` and never fetch auth data during prerender.
 - **AC**: register → verify email → login → refresh (reload keeps session) → logout works end-to-end against the API.

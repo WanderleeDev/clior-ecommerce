@@ -1,4 +1,3 @@
-// Independent verifier regression probes for US-004 (S1-S5).
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';

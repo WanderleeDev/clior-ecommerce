@@ -194,11 +194,6 @@ export class AuthController {
   @ApiResponse({ status: 204, description: 'No active session (no refresh cookie)' })
   @ApiResponse({ status: 401, description: 'Invalid, expired, or reused refresh token' })
   async refresh(@Req() request: Request, @Res() response: Response): Promise<void> {
-    // A guest boot is normal, not an error: an absent cookie means there is no
-    // session to rotate. 204 keeps the browser console clean while a present
-    // but invalid/expired/reused cookie still reports 401 (and revokes the family).
-    // @Res() without passthrough is required here: with passthrough Nest applies
-    // @HttpCode(200) after the handler and re-sends an already-finished 204.
     const refreshToken = request.cookies?.[REFRESH_COOKIE_NAME];
     if (!refreshToken) {
       response.status(204).send();
@@ -268,8 +263,6 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
     await this.resetPassword.execute(dto.token, dto.password);
-    // The use case already revoked every refresh session; expire the cookie in
-    // this browser too so the next boot cannot even attempt a doomed refresh.
     response.clearCookie(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
   }
 
