@@ -1,7 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { map, type Observable, switchMap } from 'rxjs';
 import { ViewProductsUsecase } from '../domain/ports/in/view-products.usecase';
-import { ProductRepositoryPort } from '../domain/ports/out/product-repository.port';
+import {
+  type ProductListQuery,
+  type ProductPage,
+  ProductRepositoryPort,
+} from '../domain/ports/out/product-repository.port';
 import { ProductDomainService } from '../domain/services/product-domain.service';
 import type { Product } from '../domain/models/product.model';
 import type { Review } from '../domain/models/product.model';
@@ -20,19 +24,35 @@ export class ViewProductsUseCase extends ViewProductsUsecase {
     );
   }
 
-  list(): Observable<ProductListView> {
-    return this.repo.getAll().pipe(
-      map((products) => ({
-        products,
-        categories: [],
-        brands: [],
-        total: products.length,
-      })),
-    );
+  list(): Observable<ProductListView>;
+  list(query: ProductListQuery): Observable<ProductPage>;
+  list(query?: ProductListQuery): Observable<ProductPage | ProductListView> {
+    if (!query) {
+      return this.findPage({ limit: 1000, sort: 'newest' }).pipe(
+        map((page) => ({
+          products: page.items,
+          categories: [],
+          brands: [],
+          total: page.items.length,
+        })),
+      );
+    }
+    return this.findPage(query);
   }
 
   reviews(id: string): Observable<Review[]> {
     return this.repo.getReviews(id);
+  }
+
+  private findPage(query: ProductListQuery): Observable<ProductPage> {
+    return this.repo.findPage(query).pipe(
+      map((page) => ({
+        items: page.items.map((product) => ({ ...product })),
+        nextCursor: page.nextCursor,
+        prevCursor: page.prevCursor,
+        hasMore: page.hasMore,
+      })),
+    );
   }
 
   private toProductView(product: Product, related: Product[]): ProductView {
