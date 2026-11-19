@@ -30,15 +30,19 @@ import { ResendEmailAdapter } from './infrastructure/adapters/out/email/resend-e
 import { LogEmailAdapter } from './infrastructure/adapters/out/email/log-email.adapter';
 import { AuthEmailListeners } from './infrastructure/adapters/out/events/auth-email.listeners';
 import {
+  ChangePasswordPort,
   LogoutPort,
   RefreshAuthPort,
   RequestPasswordResetPort,
   RequestVerificationPort,
   ResetPasswordPort,
+  UpdateNamePort,
   VerifyEmailPort,
 } from './application/ports/in/auth-flow.ports';
 import { LogoutUseCase } from './application/use-cases/logout.use-case';
 import { RefreshAuthUseCase } from './application/use-cases/refresh-auth.use-case';
+import { UpdateNameUseCase } from './application/use-cases/update-name.use-case';
+import { ChangePasswordUseCase } from './application/use-cases/change-password.use-case';
 import {
   RequestPasswordResetUseCase,
   RequestVerificationUseCase,
@@ -90,6 +94,8 @@ import { JwtAuthGuard } from './infrastructure/adapters/in/http/jwt-auth.guard';
     { provide: RequestVerificationPort, useClass: RequestVerificationUseCase },
     { provide: RequestPasswordResetPort, useClass: RequestPasswordResetUseCase },
     { provide: ResetPasswordPort, useClass: ResetPasswordUseCase },
+    { provide: UpdateNamePort, useClass: UpdateNameUseCase },
+    { provide: ChangePasswordPort, useClass: ChangePasswordUseCase },
     AuthEmailListeners,
     RolesGuard,
     { provide: APP_GUARD, useClass: JwtAuthGuard },

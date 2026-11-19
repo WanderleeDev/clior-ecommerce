@@ -51,6 +51,9 @@ class FakeUsers implements UserRepositoryPort {
   async updatePassword(): Promise<void> {
     return Promise.resolve();
   }
+  async updateName(id: string, name: string): Promise<AuthUser> {
+    return { ...user, id, name };
+  }
   async recordFailedLogin(): Promise<void> {
     return Promise.resolve();
   }

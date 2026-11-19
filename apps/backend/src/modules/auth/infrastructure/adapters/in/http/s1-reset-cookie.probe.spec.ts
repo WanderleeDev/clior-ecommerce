@@ -6,8 +6,8 @@ import cookieParser from 'cookie-parser';
 import { AuthController } from './auth.controller';
 import { InvalidOneTimeTokenError } from '../../../../domain/errors/auth-flow.errors';
 import {
-  LogoutPort, RefreshAuthPort, RequestPasswordResetPort, RequestVerificationPort,
-  ResetPasswordPort, VerifyEmailPort,
+  ChangePasswordPort, LogoutPort, RefreshAuthPort, RequestPasswordResetPort, RequestVerificationPort,
+  ResetPasswordPort, UpdateNamePort, VerifyEmailPort,
 } from '../../../../application/ports/in/auth-flow.ports';
 import { GetCurrentUserPort } from '../../../../application/ports/in/get-current-user.port';
 import { LoginUserPort } from '../../../../application/ports/in/login-user.port';
@@ -35,6 +35,8 @@ describe('S1 independent reset-cookie probes (real HTTP)', () => {
         { provide: RequestVerificationPort, useValue: noop },
         { provide: RequestPasswordResetPort, useValue: noop },
         { provide: ResetPasswordPort, useValue: { execute: resetExecute } },
+        { provide: UpdateNamePort, useValue: noop },
+        { provide: ChangePasswordPort, useValue: noop },
       ],
     }).compile();
     app = mod.createNestApplication();

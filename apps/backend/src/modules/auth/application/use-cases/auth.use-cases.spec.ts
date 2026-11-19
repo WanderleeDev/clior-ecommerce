@@ -89,6 +89,12 @@ class FakeUserRepository implements UserRepositoryPort {
     // Reset-password coverage lives in the email-auth suite, not here.
   }
 
+  async updateName(id: string, name: string): Promise<AuthUser> {
+    if (!this.stored || this.stored.id !== id) throw new Error('not found');
+    this.stored = { ...this.stored, name };
+    return this.stored;
+  }
+
   async recordFailedLogin(id: string, attempts: number, lockedUntil: Date | null): Promise<void> {
     this.failedLoginCalls.push({ id, attempts, lockedUntil });
     if (this.stored && this.stored.id === id) {
