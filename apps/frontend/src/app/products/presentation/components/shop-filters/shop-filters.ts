@@ -48,9 +48,8 @@ export class ShopFilters {
   protected readonly sortLabel = computed(() => {
     const sort = this.catalog.sortTerm();
     const labels: Record<string, string> = {
-      'price-asc': 'Menor precio',
-      'price-desc': 'Mayor precio',
-      rating: 'Mejor valorados',
+      price_asc: 'Menor precio',
+      price_desc: 'Mayor precio',
     };
     return sort ? labels[sort] ?? 'Más vendidos' : 'Más vendidos';
   });

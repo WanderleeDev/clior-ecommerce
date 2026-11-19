@@ -140,12 +140,12 @@ describe('CatalogResource', () => {
     productRequest().flush(makePage([makeProduct('1')], null, false));
     await flushOptions();
 
-    catalog.setSort('price-asc');
+    catalog.setSort('price_asc');
     catalog.setCategory('Snacks');
     TestBed.flushEffects();
 
     const filtered = productRequest();
-    expect(filtered.request.params.get('sort')).toBe('price-asc');
+    expect(filtered.request.params.get('sort')).toBe('price_asc');
     expect(filtered.request.params.get('categoryId')).toBe('c2');
     filtered.flush(makePage([makeProduct('3')], null, false));
     await settle();

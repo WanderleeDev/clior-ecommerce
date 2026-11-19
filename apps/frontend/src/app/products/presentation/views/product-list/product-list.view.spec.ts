@@ -173,7 +173,7 @@ describe('ProductListView', () => {
     expect(text).toContain('Snacks');
   });
 
-  it('keeps /catalogo?marca=<name> by sending the resolved brandId and filtering the view', async () => {
+  it('keeps /catalogo?marca=<name> by sending the resolved brandId to the API', async () => {
     await flushProducts(makePage([makeProduct('1')], null, false));
     await flushOptions();
 
@@ -187,7 +187,7 @@ describe('ProductListView', () => {
 
     expect(el.textContent).toContain('Mostrando productos de Bark');
     expect(el.querySelectorAll('app-product-card').length).toBeGreaterThan(0);
-    expect(el.textContent).not.toContain('Producto 3');
+    expect(el.textContent).toContain('Producto 3');
   });
 
   it('loads the next cursor page from the accessible Cargar más button fallback', async () => {

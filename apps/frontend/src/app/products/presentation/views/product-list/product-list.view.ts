@@ -128,9 +128,7 @@ export class ProductListView implements AfterViewInit {
   );
 
   readonly visibleItems = computed(() => {
-    const brand = this.catalog.brandFilter()?.toLowerCase();
-    const items = this.catalog.items();
-    return brand ? items.filter((item) => item.brand.toLowerCase() === brand) : items;
+    return this.catalog.items();
   });
 
   readonly rows = computed<Product[][]>(() => {
