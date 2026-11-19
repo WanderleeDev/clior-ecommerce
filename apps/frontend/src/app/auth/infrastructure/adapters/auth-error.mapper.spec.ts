@@ -83,10 +83,9 @@ describe('toAuthError', () => {
     expect(error.message).toBe('La contraseña no cumple con la política de seguridad');
   });
 
-  it('maps an invalid profile name to Spanish copy', () => {
+  it('falls back to validation copy for an unreachable English name message', () => {
     const error = toAuthError(httpError(400, { message: 'Invalid name' }));
 
-    expect(error.code).toBe('invalid_name');
-    expect(error.message).toBe('El nombre no es válido');
+    expect(error.code).toBe('validation');
   });
 });

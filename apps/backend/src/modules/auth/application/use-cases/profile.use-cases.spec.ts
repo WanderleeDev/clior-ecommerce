@@ -37,6 +37,7 @@ async function caught(promise: Promise<unknown>): Promise<HttpError> {
 function buildChangePassword() {
   const users = {
     findById: jest.fn(),
+    findPasswordHashById: jest.fn(),
     findByEmail: jest.fn(),
     updatePassword: jest.fn(),
     updateName: jest.fn(),
@@ -62,15 +63,13 @@ describe('ChangePasswordUseCase (S2)', () => {
 
   it('verifies the current hash, stores the new hash and revokes every session', async () => {
     const { useCase, users, passwordHasher, sessions } = buildChangePassword();
-    users.findById.mockResolvedValue(user);
-    users.findByEmail.mockResolvedValue(storedUser);
+    users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
     passwordHasher.verify.mockResolvedValue(true);
     passwordHasher.hash.mockResolvedValue('new-hash');
 
     await expect(useCase.execute(user.id, OLD_PASSWORD, NEW_PASSWORD)).resolves.toBeUndefined();
 
-    expect(users.findById).toHaveBeenCalledWith(user.id);
-    expect(users.findByEmail).toHaveBeenCalledWith(user.email);
+    expect(users.findPasswordHashById).toHaveBeenCalledWith(user.id);
     expect(passwordHasher.verify).toHaveBeenCalledWith('stored-hash', OLD_PASSWORD);
     expect(passwordHasher.hash).toHaveBeenCalledWith(NEW_PASSWORD);
     expect(users.updatePassword).toHaveBeenCalledWith(user.id, 'new-hash');
@@ -80,8 +79,7 @@ describe('ChangePasswordUseCase (S2)', () => {
 
   it('rejects a wrong current password without hashing, updating or revoking', async () => {
     const { useCase, users, passwordHasher, sessions } = buildChangePassword();
-    users.findById.mockResolvedValue(user);
-    users.findByEmail.mockResolvedValue(storedUser);
+    users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
     passwordHasher.verify.mockResolvedValue(false);
 
     const error = await caught(useCase.execute(user.id, 'Wrong-Password1!', NEW_PASSWORD));
@@ -124,8 +122,7 @@ describe('ChangePasswordUseCase (S2)', () => {
 
   it('accepts a 12-character password that meets every policy rule', async () => {
     const { useCase, users, passwordHasher, sessions } = buildChangePassword();
-    users.findById.mockResolvedValue(user);
-    users.findByEmail.mockResolvedValue(storedUser);
+    users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
     passwordHasher.verify.mockResolvedValue(true);
     passwordHasher.hash.mockResolvedValue('twelve-hash');
 
@@ -138,12 +135,12 @@ describe('ChangePasswordUseCase (S2)', () => {
 
   it('rejects when the authenticated user no longer exists', async () => {
     const { useCase, users, passwordHasher, sessions } = buildChangePassword();
-    users.findById.mockResolvedValue(null);
+    users.findPasswordHashById.mockResolvedValue(null);
 
     const error = await caught(useCase.execute('ghost', OLD_PASSWORD, NEW_PASSWORD));
 
     expect(error).toBeInstanceOf(UserNotFoundError);
-    expect(users.findByEmail).not.toHaveBeenCalled();
+    expect(users.updatePassword).not.toHaveBeenCalled();
     expect(passwordHasher.verify).not.toHaveBeenCalled();
     expect(sessions.revokeAllForUser).not.toHaveBeenCalled();
   });

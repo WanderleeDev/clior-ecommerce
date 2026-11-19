@@ -8,7 +8,6 @@ export type AuthErrorCode =
   | 'validation'
   | 'current_password_incorrect'
   | 'password_policy'
-  | 'invalid_name'
   | 'unknown';
 
 /**

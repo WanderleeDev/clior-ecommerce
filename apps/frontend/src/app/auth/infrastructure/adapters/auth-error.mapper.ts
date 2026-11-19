@@ -11,7 +11,6 @@ const MESSAGES = {
   validation: 'Revisa los datos del formulario e intenta de nuevo.',
   currentPasswordIncorrect: 'La contraseña actual es incorrecta',
   passwordPolicy: 'La contraseña no cumple con la política de seguridad',
-  invalidName: 'El nombre no es válido',
   unknown: 'No pudimos completar la operación. Intenta de nuevo.',
 } as const;
 
@@ -52,9 +51,6 @@ export function toAuthError(error: unknown): AuthError {
         }
         if (/security policy/i.test(message)) {
           return new AuthError('password_policy', MESSAGES.passwordPolicy);
-        }
-        if (/invalid name/i.test(message)) {
-          return new AuthError('invalid_name', MESSAGES.invalidName);
         }
       }
       return new AuthError('validation', MESSAGES.validation);

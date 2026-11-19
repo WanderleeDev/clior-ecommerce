@@ -52,6 +52,11 @@ export class PrismaUserRepository extends UserRepositoryPort {
     return user ? this.toUser(user) : null;
   }
 
+  async findPasswordHashById(id: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { passwordHash: true } });
+    return user?.passwordHash ?? null;
+  }
+
   async markEmailVerified(id: string): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { emailVerifiedAt: new Date() } });
   }

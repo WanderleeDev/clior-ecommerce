@@ -1,4 +1,4 @@
-export const PASSWORD_RESET_POLICY = {
+export const STRONG_PASSWORD_POLICY = {
   minLength: 12,
   minLowercase: 1,
   minUppercase: 1,

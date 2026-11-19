@@ -158,10 +158,10 @@ describe('ProfileView (S4/S5)', () => {
 
   it('shows the mapped Spanish error when updateProfile fails', async () => {
     const { el, fixture } = await render();
-    auth.profileFailure = new AuthError('invalid_name', 'El nombre no es válido');
+    auth.profileFailure = new AuthError('validation', 'Revisa los datos del formulario e intenta de nuevo.');
     fill(el, '#profile-name', 'Nuevo');
     await submitForm(fixture, NAME_FORM);
-    expect(el.textContent).toContain('El nombre no es válido');
+    expect(el.textContent).toContain('Revisa los datos del formulario e intenta de nuevo.');
     expect(store.user()?.name).toBe('Maria Torres');
   });
 

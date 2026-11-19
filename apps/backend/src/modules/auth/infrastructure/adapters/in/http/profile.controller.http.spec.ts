@@ -52,6 +52,7 @@ describe('AuthController profile endpoints over real HTTP', () => {
   let base: string;
   let users: {
     findById: jest.Mock;
+    findPasswordHashById: jest.Mock;
     findByEmail: jest.Mock;
     updateName: jest.Mock;
     updatePassword: jest.Mock;
@@ -68,6 +69,7 @@ describe('AuthController profile endpoints over real HTTP', () => {
     const noop = { execute: jest.fn() };
     users = {
       findById: jest.fn(),
+      findPasswordHashById: jest.fn(),
       findByEmail: jest.fn(),
       updateName: jest.fn(),
       updatePassword: jest.fn(),
@@ -154,8 +156,7 @@ describe('AuthController profile endpoints over real HTTP', () => {
 
   describe('PATCH /api/auth/me/password (S2, S3)', () => {
     it('changes the password, revokes every session and answers 200 with an empty body', async () => {
-      users.findById.mockResolvedValue(authenticatedUser);
-      users.findByEmail.mockResolvedValue(storedUser);
+      users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
       passwordHasher.verify.mockResolvedValue(true);
       passwordHasher.hash.mockResolvedValue('new-hash');
 
@@ -173,8 +174,7 @@ describe('AuthController profile endpoints over real HTTP', () => {
     });
 
     it('answers 400 with the fixed message when the current password is wrong and leaves data unchanged', async () => {
-      users.findById.mockResolvedValue(authenticatedUser);
-      users.findByEmail.mockResolvedValue(storedUser);
+      users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
       passwordHasher.verify.mockResolvedValue(false);
 
       const response = await fetch(`${base}/api/auth/me/password`, {
