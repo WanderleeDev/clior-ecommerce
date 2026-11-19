@@ -140,7 +140,7 @@ Defined in `apps/frontend/src/themes.css` and exposed to Tailwind 4 in `src/styl
 - **Missing modules**: categories/brands read API, addresses, orders, payments, reviews, profile update, admin users/orders.
 - **Contract gap**: `ProductDto` exposes only `id, name, description, priceCents, imageUrl, createdAt` — no `stock`, `categoryId`, `brandId` or names.
 - **Known legacy**: `Product.brand String?` coexists with `Product.brandRef`/`brandId`.
-- **Brand list drift**: the seed defines 42 brands including the house brand `Clior` but omitting `Hill's`; `mock-product.adapter.ts` `BRANDS` and `brand-list.view.ts` `BRAND_NAMES` define 42 including `Hill's` but omitting `Clior`. The union is 43. `/marcas` now lists `Clior`; the seed still needs `Hill's` when it is rewritten (P2-9).
+- **Brand list drift — resolved**: seed and DB now contain 43 brands including both `Clior` and `Hill's`; `/marcas` consumes `GET /api/brands` (US-007). The hardcoded `BRAND_NAMES` array was removed.
 
 ### Frontend
 
@@ -228,7 +228,7 @@ If front and API are on different hostnames, the refresh cookie becomes cross-si
 
 ### Phase 2 — Catalog end-to-end
 
-- [ ] **P2-1** Backend `GET /api/categories` and `GET /api/brands` (public, DTOs, tests). *`GET /api/brands` done in US-007; `GET /api/categories` pending.*
+- [x] **P2-1** Backend `GET /api/categories` and `GET /api/brands` (public, DTOs, tests). *(US-007, US-020.)*
 - [ ] **P2-2** Extend `ProductDto` with `stock`, `categoryId`, `brandId`, and resolved `categoryName`/`brandName`. Update Swagger + controller tests.
 - [ ] **P2-3** `HttpProductAdapter` implementing `ProductRepositoryPort` (list with cursor, filters, sort; get by id).
 - [ ] **P2-4** Catalog pagination ("load more" with `nextCursor`) and filters bound to URL query params.
