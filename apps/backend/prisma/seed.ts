@@ -28,10 +28,22 @@ const prisma = new PrismaClient({
 // ---------------------------------------------------------------------------
 const COUNTS = {
   users: 10,
-  categories: 10,
   products: 1000,
   reviewsPerProduct: [1, 5] as [number, number], // 1..5 reviews each
 };
+
+const PET_CATEGORIES = [
+  { name: 'Perros', slug: 'perros' },
+  { name: 'Gatos', slug: 'gatos' },
+  { name: 'Alimento', slug: 'alimento' },
+  { name: 'Snacks', slug: 'snacks' },
+  { name: 'Juguetes', slug: 'juguetes' },
+  { name: 'Higiene', slug: 'higiene' },
+  { name: 'Descanso', slug: 'descanso' },
+  { name: 'Paseo', slug: 'paseo' },
+  { name: 'Accesorios', slug: 'accesorios' },
+  { name: 'Packs Ahorro', slug: 'packs-ahorro' },
+] as const;
 
 const HOUSE_BRAND = 'Clior';
 
@@ -189,20 +201,11 @@ async function main(): Promise<void> {
   );
   console.log(`Seeded ${users.length} users`);
 
-  // --- Categories (with slugs for URLs) ---
+  // --- Categories (10 explicit pet categories with stable slugs) ---
   const categories = await Promise.all(
-    Array.from({ length: COUNTS.categories }, async (_, i) => {
-      const name = faker.commerce.department();
-      const slug =
-        name
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '') +
-        (i ? `-${i}` : '');
+    PET_CATEGORIES.map(async ({ name, slug }) => {
       const cat = await prisma.category.create({ data: { name, slug } });
-      console.log(`  category[${i}] ${cat.name} (slug: ${cat.slug})`);
+      console.log(`  category ${cat.name} (slug: ${cat.slug})`);
       return cat;
     }),
   );
