@@ -1,18 +1,19 @@
 import { CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import type { Product } from '../../../domain/models/product.model';
 
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full' },
   template: `
     <article
       class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface"
     >
-      <div class="relative aspect-square overflow-hidden bg-surface">
+      <a [routerLink]="['/producto', product().id]" class="relative block aspect-square overflow-hidden bg-surface" [attr.aria-label]="'Ver ' + product().name">
         <img
           [src]="product().image"
           [alt]="product().imageAlt"
@@ -28,13 +29,13 @@ import type { Product } from '../../../domain/models/product.model';
             {{ product().badge }}
           </span>
         }
-      </div>
+      </a>
       <div class="flex flex-1 flex-col p-4">
         <p class="text-xs uppercase tracking-wide text-muted">
           {{ product().brand }}
         </p>
         <h3 class="mt-1 line-clamp-2 min-h-11 font-display text-base font-bold leading-snug">
-          <a [href]="'/producto/' + product().id">{{ product().name }}</a>
+          <a [routerLink]="['/producto', product().id]">{{ product().name }}</a>
         </h3>
         @if (product().rating > 0) {
           <p class="mt-1 text-sm text-muted">
@@ -50,10 +51,10 @@ import type { Product } from '../../../domain/models/product.model';
           }
         </p>
         <a
-          [href]="'/producto/' + product().id"
-          class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2.5 text-sm font-bold capitalize tracking-widest text-accent-ink"
+          [routerLink]="['/producto', product().id]"
+          class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-surface px-4 py-2.5 text-sm font-bold capitalize tracking-widest text-accent"
         >
-          Comprar
+          Ver producto
         </a>
       </div>
     </article>
