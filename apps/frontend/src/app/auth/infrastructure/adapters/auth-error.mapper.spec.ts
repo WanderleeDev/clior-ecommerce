@@ -68,4 +68,25 @@ describe('toAuthError', () => {
     expect(error.code).toBe('unverified');
     expect(error.message).toContain('verificado');
   });
+
+  it('maps a wrong current password to Spanish copy', () => {
+    const error = toAuthError(httpError(400, { message: 'Current password is incorrect' }));
+
+    expect(error.code).toBe('current_password_incorrect');
+    expect(error.message).toBe('La contraseña actual es incorrecta');
+  });
+
+  it('maps a weak new password to the Spanish security-policy copy', () => {
+    const error = toAuthError(httpError(400, { message: 'Password does not meet the security policy' }));
+
+    expect(error.code).toBe('password_policy');
+    expect(error.message).toBe('La contraseña no cumple con la política de seguridad');
+  });
+
+  it('maps an invalid profile name to Spanish copy', () => {
+    const error = toAuthError(httpError(400, { message: 'Invalid name' }));
+
+    expect(error.code).toBe('invalid_name');
+    expect(error.message).toBe('El nombre no es válido');
+  });
 });

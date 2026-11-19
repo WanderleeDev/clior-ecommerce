@@ -41,4 +41,12 @@ export class AuthUseCase extends AuthUsecase {
   override logout(): Observable<void> {
     return this.repo.logout();
   }
+
+  override updateProfile(name: string): Observable<User> {
+    return this.repo.updateProfile(name);
+  }
+
+  override changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.repo.changePassword(currentPassword, newPassword);
+  }
 }

@@ -10,4 +10,6 @@ export abstract class AuthUsecase {
   abstract resetPassword(token: string, password: string): Observable<void>;
   abstract me(): Observable<User | null>;
   abstract logout(): Observable<void>;
+  abstract updateProfile(name: string): Observable<User>;
+  abstract changePassword(currentPassword: string, newPassword: string): Observable<void>;
 }

@@ -31,6 +31,8 @@ class ProbeAuth extends AuthUsecase {
   override recover(): Observable<void> { return of(undefined); }
   override me(): Observable<null> { return of(null); }
   override logout(): Observable<void> { return of(undefined); }
+  override updateProfile(): Observable<never> { throw new Error('unused'); }
+  override changePassword(): Observable<never> { throw new Error('unused'); }
 }
 
 describe('US-004 independent regression probes', () => {
@@ -170,6 +172,8 @@ describe('US-004 independent regression probes', () => {
       override recover(): Observable<void> { return of(undefined); }
       override currentUser(): Observable<null> { return of(null); }
       override logout(): Observable<void> { return of(undefined); }
+      override updateProfile(): Observable<never> { throw new Error('unused'); }
+      override changePassword(): Observable<never> { throw new Error('unused'); }
     }
     const repo = new Repo();
     TestBed.resetTestingModule();
