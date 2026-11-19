@@ -32,6 +32,14 @@ export interface Brand {
   tags: string[];
 }
 
+export interface BrandApi {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  logoUrl: string | null;
+}
+
 export interface Testimonial {
   quote: string;
   owner: string;

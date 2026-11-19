@@ -31,6 +31,10 @@ import { HttpRegistrationAdapter } from './auth/infrastructure/adapters/http-reg
 import { ViewProductsUsecase } from './products/domain/ports/in/view-products.usecase';
 import { ViewProductsUseCase } from './products/application/view-products.use-case';
 import { ProductDomainService } from './products/domain/services/product-domain.service';
+import { BrandRepositoryPort } from './products/domain/ports/out/brand-repository.port';
+import { HttpBrandAdapter } from './products/infrastructure/adapters/http-brand.adapter';
+import { ViewBrandsUsecase } from './products/domain/ports/in/view-brands.usecase';
+import { ViewBrandsUseCase } from './products/application/view-brands.use-case';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -50,6 +54,8 @@ export const appConfig: ApplicationConfig = {
     { provide: RegistrationRepositoryPort, useClass: HttpRegistrationAdapter },
     { provide: AuthUsecase, useClass: AuthUseCase },
     { provide: ViewProductsUsecase, useClass: ViewProductsUseCase },
+    { provide: BrandRepositoryPort, useClass: HttpBrandAdapter },
+    { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
     provideAppInitializer(() => {
       // Returning users are hydrated from the refresh cookie before the first
       // navigation; prerender/SSR must never issue auth traffic.
