@@ -36,7 +36,6 @@ export class SessionService {
     this.accessToken = null;
   }
 
-  /** Emits null for a guest (204 No Content), a User when a session was restored. */
   refresh(): Observable<User | null> {
     if (this.inFlight) return this.inFlight;
 

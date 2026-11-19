@@ -151,4 +151,67 @@ describe('HttpAuthAdapter', () => {
     expect((caught as AuthError).code).toBe('invalid_token');
     expect((caught as AuthError).message).toBe('El enlace no es válido o ya venció. Pide uno nuevo.');
   });
+
+  it('updates the profile name via PATCH /auth/me and returns the public user', () => {
+    session.setToken('access-1');
+    let user: User | undefined;
+    adapter.updateProfile('Maria Nueva').subscribe((value) => (user = value));
+
+    const request = http.expectOne('/api/auth/me');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.withCredentials).toBe(true);
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-1');
+    expect(request.request.body).toEqual({ name: 'Maria Nueva' });
+
+    request.flush({ ...apiUser, name: 'Maria Nueva' });
+    expect(user?.name).toBe('Maria Nueva');
+  });
+
+  it('maps an invalid profile name to a typed Spanish AuthError', () => {
+    let caught: unknown;
+    adapter.updateProfile('X').subscribe({ error: (error: unknown) => (caught = error) });
+
+    http
+      .expectOne('/api/auth/me')
+      .flush({ message: 'Invalid name' }, { status: 400, statusText: 'Bad Request' });
+
+    expect(caught).toBeInstanceOf(AuthError);
+    expect((caught as AuthError).code).toBe('invalid_name');
+    expect((caught as AuthError).message).toBe('El nombre no es válido');
+  });
+
+  it('changes the password via PATCH /auth/me/password with credentials', () => {
+    session.setToken('access-1');
+    let completed = false;
+    adapter.changePassword('Old-password1!', 'New-secure-password1!').subscribe(() => (completed = true));
+
+    const request = http.expectOne('/api/auth/me/password');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.withCredentials).toBe(true);
+    expect(request.request.body).toEqual({
+      currentPassword: 'Old-password1!',
+      newPassword: 'New-secure-password1!',
+    });
+
+    request.flush(null);
+    expect(completed).toBe(true);
+  });
+
+  it.each([
+    ['Current password is incorrect', 'current_password_incorrect', 'La contraseña actual es incorrecta'],
+    ['Password does not meet the security policy', 'password_policy', 'La contraseña no cumple con la política de seguridad'],
+  ] as const)('maps password-change failure "%s" to a typed Spanish AuthError', (apiMessage, code, message) => {
+    let caught: unknown;
+    adapter.changePassword('wrong', 'New-secure-password1!').subscribe({
+      error: (error: unknown) => (caught = error),
+    });
+
+    http
+      .expectOne('/api/auth/me/password')
+      .flush({ message: apiMessage }, { status: 400, statusText: 'Bad Request' });
+
+    expect(caught).toBeInstanceOf(AuthError);
+    expect((caught as AuthError).code).toBe(code);
+    expect((caught as AuthError).message).toBe(message);
+  });
 });

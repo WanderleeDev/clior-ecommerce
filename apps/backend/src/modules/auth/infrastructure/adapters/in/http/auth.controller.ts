@@ -1,17 +1,27 @@
-import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { isIP } from 'node:net';
 import { GetCurrentUserPort } from '../../../../application/ports/in/get-current-user.port';
 import { LoginUserPort } from '../../../../application/ports/in/login-user.port';
 import { RegisterUserPort } from '../../../../application/ports/in/register-user.port';
 import { Public } from '../../../../../../shared/infrastructure/http/public.decorator';
-import { EmailDto, LoginDto, RegisterDto, ResetPasswordDto, TokenDto } from './auth.dto';
 import {
+  ChangePasswordDto,
+  EmailDto,
+  LoginDto,
+  RegisterDto,
+  ResetPasswordDto,
+  TokenDto,
+  UpdateNameDto,
+} from './auth.dto';
+import {
+  ChangePasswordPort,
   LogoutPort,
   RefreshAuthPort,
   RequestPasswordResetPort,
   RequestVerificationPort,
   ResetPasswordPort,
+  UpdateNamePort,
   VerifyEmailPort,
 } from '../../../../application/ports/in/auth-flow.ports';
 import { Throttle } from '@nestjs/throttler';
@@ -152,6 +162,8 @@ export class AuthController {
     private readonly requestVerification: RequestVerificationPort,
     private readonly requestPasswordReset: RequestPasswordResetPort,
     private readonly resetPassword: ResetPasswordPort,
+    private readonly updateName: UpdateNamePort,
+    private readonly changePassword: ChangePasswordPort,
   ) {}
 
   @Post('register')
@@ -194,11 +206,6 @@ export class AuthController {
   @ApiResponse({ status: 204, description: 'No active session (no refresh cookie)' })
   @ApiResponse({ status: 401, description: 'Invalid, expired, or reused refresh token' })
   async refresh(@Req() request: Request, @Res() response: Response): Promise<void> {
-    // A guest boot is normal, not an error: an absent cookie means there is no
-    // session to rotate. 204 keeps the browser console clean while a present
-    // but invalid/expired/reused cookie still reports 401 (and revokes the family).
-    // @Res() without passthrough is required here: with passthrough Nest applies
-    // @HttpCode(200) after the handler and re-sends an already-finished 204.
     const refreshToken = request.cookies?.[REFRESH_COOKIE_NAME];
     if (!refreshToken) {
       response.status(204).send();
@@ -268,8 +275,6 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
     await this.resetPassword.execute(dto.token, dto.password);
-    // The use case already revoked every refresh session; expire the cookie in
-    // this browser too so the next boot cannot even attempt a doomed refresh.
     response.clearCookie(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
   }
 
@@ -280,5 +285,32 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Missing or invalid access token' })
   async me(@Req() request: AuthenticatedRequest) {
     return this.getCurrentUser.execute(request.user.id);
+  }
+
+  @Patch('me')
+  @ApiBearerAuth()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Update the authenticated user name' })
+  @ApiBody({ type: UpdateNameDto })
+  @ApiResponse({ status: 200, description: 'Updated user profile' })
+  @ApiResponse({ status: 400, description: 'Invalid name' })
+  @ApiResponse({ status: 401, description: 'Missing or invalid access token' })
+  async updateProfile(@Req() request: AuthenticatedRequest, @Body() dto: UpdateNameDto) {
+    return toPublicUser(await this.updateName.execute(request.user.id, dto.name));
+  }
+
+  @Patch('me/password')
+  @ApiBearerAuth()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Change the authenticated user password' })
+  @ApiBody({ type: ChangePasswordDto })
+  @ApiResponse({ status: 200, description: 'Password changed and all sessions revoked' })
+  @ApiResponse({ status: 400, description: 'Incorrect current password or weak new password' })
+  @ApiResponse({ status: 401, description: 'Missing or invalid access token' })
+  async changeMyPassword(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<void> {
+    await this.changePassword.execute(request.user.id, dto.currentPassword, dto.newPassword);
   }
 }

@@ -47,6 +47,14 @@ class FakeAuth extends AuthUsecase {
     this.logouts.push('called');
     return of(undefined);
   }
+
+  override updateProfile(): Observable<never> {
+    throw new Error('not used');
+  }
+
+  override changePassword(): Observable<never> {
+    throw new Error('not used');
+  }
 }
 
 interface RenderOptions {

@@ -1,4 +1,3 @@
-// Independent verifier regression probes for US-004 (S1-S5).
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -32,6 +31,8 @@ class ProbeAuth extends AuthUsecase {
   override recover(): Observable<void> { return of(undefined); }
   override me(): Observable<null> { return of(null); }
   override logout(): Observable<void> { return of(undefined); }
+  override updateProfile(): Observable<never> { throw new Error('unused'); }
+  override changePassword(): Observable<never> { throw new Error('unused'); }
 }
 
 describe('US-004 independent regression probes', () => {
@@ -171,6 +172,8 @@ describe('US-004 independent regression probes', () => {
       override recover(): Observable<void> { return of(undefined); }
       override currentUser(): Observable<null> { return of(null); }
       override logout(): Observable<void> { return of(undefined); }
+      override updateProfile(): Observable<never> { throw new Error('unused'); }
+      override changePassword(): Observable<never> { throw new Error('unused'); }
     }
     const repo = new Repo();
     TestBed.resetTestingModule();

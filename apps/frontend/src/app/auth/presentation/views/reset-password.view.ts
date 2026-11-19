@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, form, minLength, required, submit, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { catchError, firstValueFrom, of } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
 import { AuthError } from '../../domain/errors/auth.error';
@@ -15,7 +15,6 @@ interface ResetModel {
   confirmPassword: string;
 }
 
-/** Client-side mirror of the backend @IsStrongPassword policy (AC-004-05). */
 const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
   { test: /[a-z]/, message: 'Debe incluir al menos una minúscula' },
   { test: /[A-Z]/, message: 'Debe incluir al menos una mayúscula' },
@@ -23,11 +22,6 @@ const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
   { test: /[^A-Za-z0-9]/, message: 'Debe incluir al menos un símbolo (ej. ! # $)' },
 ];
 
-/**
- * Landing screen for the password reset link (`/restablecer?token=…`).
- * Client-rendered on purpose: the token is single-use, so neither the
- * prerenderer nor the SSR renderer may spend it before the browser runs.
- */
 @Component({
   selector: 'app-reset-password-view',
   standalone: true,
@@ -181,23 +175,15 @@ export class ResetPasswordView {
     if (this.busy() || this.token.length === 0) return;
     this.busy.set(true);
     this.submitError.set(null);
-    let requested = false;
+    let apiRequested = false;
     try {
       const ok = await submit(this.resetForm, async () => {
-        requested = true;
+        apiRequested = true;
         await firstValueFrom(this.auth.resetPassword(this.token, this.model().password));
       });
       if (ok) {
         this.state.set('done');
-        // The backend already revoked every refresh session; logout clears this
-        // browser's cookie and the in-memory access token. A failure here is
-        // harmless because those sessions are gone regardless.
-        try {
-          await firstValueFrom(this.auth.logout());
-        } catch {
-          // Local cleanup still runs below even if the request fails.
-        }
-        this.store.clear();
+        await this.closeSession();
       }
     } catch (error) {
       if (error instanceof AuthError && error.code === 'invalid_token') {
@@ -208,13 +194,15 @@ export class ResetPasswordView {
       }
     } finally {
       this.busy.set(false);
-      // A client-side validation failure never spends the token: keep it in the
-      // URL so the customer can correct the form and retry the same link.
-      if (requested) this.dropTokenFromUrl();
+      if (apiRequested) this.dropTokenFromUrl();
     }
   }
 
-  /** Keeps the one-time token out of the address bar, history and Referer headers. */
+  private async closeSession(): Promise<void> {
+    await firstValueFrom(this.auth.logout().pipe(catchError(() => of(undefined))));
+    this.store.clear();
+  }
+
   private dropTokenFromUrl(): void {
     void this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }

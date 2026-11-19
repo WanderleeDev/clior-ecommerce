@@ -6,6 +6,14 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
+    path: 'cuenta/perfil',
+    renderMode: RenderMode.Server,
+  },
+  {
+    path: 'cuenta',
+    renderMode: RenderMode.Server,
+  },
+  {
     // The verification token is single-use: rendering this route on the server
     // (or prerendering it) would spend it before the customer's browser runs.
     path: 'verificar',

@@ -7,6 +7,7 @@ export abstract class UserRepositoryPort {
   abstract findById(id: string): Promise<AuthUser | null>;
   abstract markEmailVerified(id: string): Promise<void>;
   abstract updatePassword(id: string, passwordHash: string): Promise<void>;
+  abstract updateName(id: string, name: string): Promise<AuthUser>;
   abstract recordFailedLogin(id: string, attempts: number, lockedUntil: Date | null): Promise<void>;
   abstract resetFailedLogins(id: string): Promise<void>;
 }

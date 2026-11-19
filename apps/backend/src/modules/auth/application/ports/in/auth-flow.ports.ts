@@ -25,6 +25,14 @@ export abstract class ResetPasswordPort {
   abstract execute(token: string, password: string): Promise<void>;
 }
 
+export abstract class UpdateNamePort {
+  abstract execute(userId: string, name: string): Promise<AuthUser>;
+}
+
+export abstract class ChangePasswordPort {
+  abstract execute(userId: string, currentPassword: string, newPassword: string): Promise<void>;
+}
+
 export abstract class RoleAuthorizationPort {
   abstract hasRole(user: AuthUser, roles: string[]): boolean;
 }

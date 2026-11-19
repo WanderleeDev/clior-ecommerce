@@ -9,6 +9,9 @@ const MESSAGES = {
   unverified: 'Tu correo aún no está verificado. Revisa tu bandeja o reenvía el correo de verificación.',
   throttled: 'Demasiados intentos. Espera un minuto y vuelve a probar.',
   validation: 'Revisa los datos del formulario e intenta de nuevo.',
+  currentPasswordIncorrect: 'La contraseña actual es incorrecta',
+  passwordPolicy: 'La contraseña no cumple con la política de seguridad',
+  invalidName: 'El nombre no es válido',
   unknown: 'No pudimos completar la operación. Intenta de nuevo.',
 } as const;
 
@@ -40,8 +43,19 @@ export function toAuthError(error: unknown): AuthError {
       return new AuthError('unverified', MESSAGES.unverified);
     case 400: {
       const message = readMessage(error.error);
-      if (typeof message === 'string' && /token/i.test(message)) {
-        return new AuthError('invalid_token', MESSAGES.invalidToken);
+      if (typeof message === 'string') {
+        if (/token/i.test(message)) {
+          return new AuthError('invalid_token', MESSAGES.invalidToken);
+        }
+        if (/current password/i.test(message)) {
+          return new AuthError('current_password_incorrect', MESSAGES.currentPasswordIncorrect);
+        }
+        if (/security policy/i.test(message)) {
+          return new AuthError('password_policy', MESSAGES.passwordPolicy);
+        }
+        if (/invalid name/i.test(message)) {
+          return new AuthError('invalid_name', MESSAGES.invalidName);
+        }
       }
       return new AuthError('validation', MESSAGES.validation);
     }
