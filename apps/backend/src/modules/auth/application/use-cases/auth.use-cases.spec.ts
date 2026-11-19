@@ -81,6 +81,9 @@ class FakeUserRepository implements UserRepositoryPort {
     return publicUser;
   }
 
+  async findPasswordHashById(id: string): Promise<string | null> {
+    return this.stored?.id === id ? this.stored.passwordHash : null;
+  }
   async markEmailVerified(): Promise<void> {
     // No test in this suite exercises verification; the flow lives in email-auth.
   }

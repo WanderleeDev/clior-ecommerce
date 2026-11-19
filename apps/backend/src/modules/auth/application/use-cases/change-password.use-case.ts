@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { isStrongPassword } from 'class-validator';
 import { UserNotFoundError } from '../../domain/errors/user-not-found.error';
-import { PASSWORD_RESET_POLICY } from '../../domain/utils/password-policy';
+import { STRONG_PASSWORD_POLICY } from '../../domain/utils/password-policy';
 import { PasswordHasherPort } from '../ports/out/password-hasher.port';
 import { RefreshSessionPort } from '../ports/out/refresh-session.port';
 import { UserRepositoryPort } from '../ports/out/user-repository.port';
@@ -18,17 +18,14 @@ export class ChangePasswordUseCase extends ChangePasswordPort {
   }
 
   async execute(userId: string, currentPassword: string, newPassword: string): Promise<void> {
-    if (!isStrongPassword(newPassword, PASSWORD_RESET_POLICY)) {
+    if (!isStrongPassword(newPassword, STRONG_PASSWORD_POLICY)) {
       throw new BadRequestException('Password does not meet the security policy');
     }
 
-    const user = await this.users.findById(userId);
-    if (!user) throw new UserNotFoundError();
+    const passwordHash = await this.users.findPasswordHashById(userId);
+    if (!passwordHash) throw new UserNotFoundError();
 
-    const stored = await this.users.findByEmail(user.email);
-    if (!stored) throw new UserNotFoundError();
-
-    const valid = await this.passwordHasher.verify(stored.passwordHash, currentPassword);
+    const valid = await this.passwordHasher.verify(passwordHash, currentPassword);
     if (!valid) throw new BadRequestException('Current password is incorrect');
 
     await this.users.updatePassword(userId, await this.passwordHasher.hash(newPassword));

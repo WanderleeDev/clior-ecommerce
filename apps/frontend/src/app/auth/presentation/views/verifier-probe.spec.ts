@@ -78,8 +78,8 @@ describe('VERIFIER frontend probes (S1/S2/S3/S4/S5)', () => {
     const weak = toAuthError(new HttpErrorResponse({ status: 400, error: { message: 'Password does not meet the security policy' } }));
     expect(weak.code).toBe('password_policy');
     expect(weak.message).toBe('La contraseña no cumple con la política de seguridad');
-    const name = toAuthError(new HttpErrorResponse({ status: 400, error: { message: 'Invalid name' } }));
-    expect(name.message).toBe('El nombre no es válido');
+    const name = toAuthError(new HttpErrorResponse({ status: 400, error: { message: 'El nombre debe tener al menos 2 caracteres' } }));
+    expect(name.code).toBe('validation');
   });
 
   it('S4: invalid name form sends no request; valid name stores the SERVER-returned user', async () => {

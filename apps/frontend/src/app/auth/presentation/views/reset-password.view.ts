@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, form, minLength, required, submit, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
 import { AuthError } from '../../domain/errors/auth.error';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
 import { AuthStore } from '../state/auth.store';
+import { closeSession } from '../state/close-session';
+import { PASSWORD_RULES } from '../state/password-rules';
 
 type ResetState = 'form' | 'done' | 'invalid' | 'missing';
 
@@ -14,13 +16,6 @@ interface ResetModel {
   password: string;
   confirmPassword: string;
 }
-
-const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
-  { test: /[a-z]/, message: 'Debe incluir al menos una minúscula' },
-  { test: /[A-Z]/, message: 'Debe incluir al menos una mayúscula' },
-  { test: /\d/, message: 'Debe incluir al menos un número' },
-  { test: /[^A-Za-z0-9]/, message: 'Debe incluir al menos un símbolo (ej. ! # $)' },
-];
 
 @Component({
   selector: 'app-reset-password-view',
@@ -183,7 +178,7 @@ export class ResetPasswordView {
       });
       if (ok) {
         this.state.set('done');
-        await this.closeSession();
+        await closeSession(this.auth, this.store);
       }
     } catch (error) {
       if (error instanceof AuthError && error.code === 'invalid_token') {
@@ -196,11 +191,6 @@ export class ResetPasswordView {
       this.busy.set(false);
       if (apiRequested) this.dropTokenFromUrl();
     }
-  }
-
-  private async closeSession(): Promise<void> {
-    await firstValueFrom(this.auth.logout().pipe(catchError(() => of(undefined))));
-    this.store.clear();
   }
 
   private dropTokenFromUrl(): void {

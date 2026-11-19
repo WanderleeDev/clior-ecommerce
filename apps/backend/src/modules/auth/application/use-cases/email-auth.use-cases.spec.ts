@@ -45,6 +45,9 @@ class FakeUsers implements UserRepositoryPort {
   async findById(): Promise<AuthUser | null> {
     return this.stored;
   }
+  async findPasswordHashById(id: string): Promise<string | null> {
+    return this.stored?.id === id ? 'hashed:password' : null;
+  }
   async markEmailVerified(id: string): Promise<void> {
     this.verified.push(id);
   }

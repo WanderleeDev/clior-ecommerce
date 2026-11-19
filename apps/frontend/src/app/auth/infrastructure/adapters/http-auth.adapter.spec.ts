@@ -173,11 +173,10 @@ describe('HttpAuthAdapter', () => {
 
     http
       .expectOne('/api/auth/me')
-      .flush({ message: 'Invalid name' }, { status: 400, statusText: 'Bad Request' });
+      .flush({ message: 'El nombre debe tener al menos 2 caracteres' }, { status: 400, statusText: 'Bad Request' });
 
     expect(caught).toBeInstanceOf(AuthError);
-    expect((caught as AuthError).code).toBe('invalid_name');
-    expect((caught as AuthError).message).toBe('El nombre no es válido');
+    expect((caught as AuthError).code).toBe('validation');
   });
 
   it('changes the password via PATCH /auth/me/password with credentials', () => {

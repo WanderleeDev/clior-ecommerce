@@ -32,7 +32,7 @@ type AuthReq = Request & { user: AuthUser };
 describe('VERIFIER independent probes (S1/S2/S3)', () => {
   let app: INestApplication;
   let base: string;
-  let users: { findById: jest.Mock; findByEmail: jest.Mock; updateName: jest.Mock; updatePassword: jest.Mock };
+  let users: { findById: jest.Mock; findPasswordHashById: jest.Mock; findByEmail: jest.Mock; updateName: jest.Mock; updatePassword: jest.Mock };
   let hasher: { verify: jest.Mock; hash: jest.Mock };
   let sessions: { revokeAllForUser: jest.Mock; revoke: jest.Mock; create: jest.Mock; rotate: jest.Mock };
   let getCurrent: { execute: jest.Mock };
@@ -40,7 +40,7 @@ describe('VERIFIER independent probes (S1/S2/S3)', () => {
   beforeAll(async () => {
     const noop = { execute: jest.fn() };
     getCurrent = { execute: jest.fn() };
-    users = { findById: jest.fn(), findByEmail: jest.fn(), updateName: jest.fn(), updatePassword: jest.fn() };
+    users = { findById: jest.fn(), findPasswordHashById: jest.fn(), findByEmail: jest.fn(), updateName: jest.fn(), updatePassword: jest.fn() };
     hasher = { verify: jest.fn(), hash: jest.fn() };
     sessions = { revokeAllForUser: jest.fn(), revoke: jest.fn(), create: jest.fn(), rotate: jest.fn() };
     const mod = await Test.createTestingModule({
@@ -101,9 +101,14 @@ describe('VERIFIER independent probes (S1/S2/S3)', () => {
   });
 
   it('S1 interaction: updated name is the same value GET /me returns', async () => {
-    users.findById.mockResolvedValue(authenticatedUser);
-    users.updateName.mockResolvedValue({ ...authenticatedUser, name: 'Nuevo Nombre' });
-    getCurrent.execute.mockResolvedValue({ ...authenticatedUser, name: 'Nuevo Nombre' });
+    let storedName = authenticatedUser.name;
+    users.findById.mockImplementation(async () => ({ ...authenticatedUser, name: storedName }));
+    users.updateName.mockImplementation(async (_id: string, name: string) => {
+      storedName = name;
+      return { ...authenticatedUser, name };
+    });
+    getCurrent.execute.mockImplementation(async () => ({ ...authenticatedUser, name: storedName }));
+
     await patch('/api/auth/me', { name: 'Nuevo Nombre' });
     const me = await fetch(`${base}/api/auth/me`, { headers: H });
     expect((await me.json() as { name: string }).name).toBe('Nuevo Nombre');
@@ -123,8 +128,7 @@ describe('VERIFIER independent probes (S1/S2/S3)', () => {
     const r1 = await patch('/api/auth/me/password', { currentPassword: 'Old-Password1!', newPassword: 'Abcdefghi1!' });
     expect(r1.status).toBe(400);
     expect((await r1.json()).message).toBe('Password does not meet the security policy');
-    users.findById.mockResolvedValue(authenticatedUser);
-    users.findByEmail.mockResolvedValue(storedUser);
+    users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
     hasher.verify.mockResolvedValue(true);
     hasher.hash.mockResolvedValue('h');
     const r2 = await patch('/api/auth/me/password', { currentPassword: 'Old-Password1!', newPassword: 'Abcdefghij1!' });
@@ -132,8 +136,7 @@ describe('VERIFIER independent probes (S1/S2/S3)', () => {
   });
 
   it('S2 negative: wrong current with a strong new still reports the fixed current-password message', async () => {
-    users.findById.mockResolvedValue(authenticatedUser);
-    users.findByEmail.mockResolvedValue(storedUser);
+    users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
     hasher.verify.mockResolvedValue(false);
     const r = await patch('/api/auth/me/password', { currentPassword: 'Wrong-Password1!', newPassword: 'New-Secure-Pass1!' });
     expect(r.status).toBe(400);
@@ -143,8 +146,7 @@ describe('VERIFIER independent probes (S1/S2/S3)', () => {
   });
 
   it('S3: success revokes ALL sessions (not single-device) and logout scope is unchanged', async () => {
-    users.findById.mockResolvedValue(authenticatedUser);
-    users.findByEmail.mockResolvedValue(storedUser);
+    users.findPasswordHashById.mockResolvedValue(storedUser.passwordHash);
     hasher.verify.mockResolvedValue(true);
     hasher.hash.mockResolvedValue('newhash');
     const r = await patch('/api/auth/me/password', { currentPassword: 'Old-Password1!', newPassword: 'New-Secure-Pass1!' });

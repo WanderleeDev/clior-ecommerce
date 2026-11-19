@@ -2,7 +2,7 @@ import { IsEmail, IsIn, IsOptional, IsString, IsStrongPassword, MinLength } from
 import { Transform } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { normalizeEmail } from '../../../../domain/utils/normalize-email';
-import { PASSWORD_RESET_POLICY } from '../../../../domain/utils/password-policy';
+import { STRONG_PASSWORD_POLICY } from '../../../../domain/utils/password-policy';
 
 /**
  * M13: fold the address at the boundary so every downstream lookup, duplicate
@@ -74,7 +74,7 @@ export class RefreshTokenDto extends TokenDto {}
 
 export class ResetPasswordDto extends TokenDto {
   @IsString()
-  @IsStrongPassword(PASSWORD_RESET_POLICY)
+  @IsStrongPassword(STRONG_PASSWORD_POLICY)
   @ApiProperty({ minLength: 12, example: 'New-secure-password1!' })
   password!: string;
 }
