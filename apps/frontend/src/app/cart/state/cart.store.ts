@@ -1,6 +1,7 @@
-import { computed } from '@angular/core';
+import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import type { Product } from '../../products/domain/models/product.model';
+import { Toaster } from '../../shared/notifications/toaster';
 
 export interface CartLine {
   product: Product;
@@ -23,7 +24,7 @@ export const CartStore = signalStore(
     ),
     isEmpty: computed(() => store.lines().length === 0),
   })),
-  withMethods((store) => ({
+  withMethods((store, toaster = inject(Toaster)) => ({
     add(product: Product, qty = 1): void {
       const amount = Math.max(1, qty);
       patchState(store, (state) => {
@@ -36,6 +37,7 @@ export const CartStore = signalStore(
             : [...state.lines, { product, qty: amount }],
         };
       });
+      toaster.info('Agregado al carrito', `${product.name} · ${amount}`);
     },
     increment(id: string): void {
       patchState(store, (state) => ({
@@ -43,6 +45,8 @@ export const CartStore = signalStore(
           line.product.id === id ? { ...line, qty: line.qty + 1 } : line,
         ),
       }));
+      const line = store.lines().find((item) => item.product.id === id);
+      if (line) toaster.info('Cantidad actualizada', `${line.product.name} · ${line.qty + 1}`);
     },
     decrement(id: string): void {
       patchState(store, (state) => ({
@@ -50,11 +54,15 @@ export const CartStore = signalStore(
           line.product.id === id ? { ...line, qty: Math.max(line.qty - 1, 1) } : line,
         ),
       }));
+      const line = store.lines().find((item) => item.product.id === id);
+      if (line) toaster.info('Cantidad actualizada', `${line.product.name} · ${line.qty - 1}`);
     },
     remove(id: string): void {
+      const line = store.lines().find((item) => item.product.id === id);
       patchState(store, (state) => ({
-        lines: state.lines.filter((line) => line.product.id !== id),
+        lines: state.lines.filter((item) => item.product.id !== id),
       }));
+      if (line) toaster.info('Producto quitado', line.product.name);
     },
     clear(): void {
       patchState(store, { lines: [] });

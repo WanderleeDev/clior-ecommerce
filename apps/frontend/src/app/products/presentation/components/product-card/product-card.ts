@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { CartStore } from '../../../../cart/state/cart.store';
+import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import type { Product } from '../../../domain/models/product.model';
 
 @Component({
@@ -50,16 +51,22 @@ import type { Product } from '../../../domain/models/product.model';
             <s class="text-sm text-muted">{{ product().oldPrice | currency: 'PEN' : 'S/ ' : '1.2-2' }}</s>
           }
         </p>
-        <a
-          [routerLink]="['/producto', product().id]"
-          class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-surface px-4 py-2.5 text-sm font-bold capitalize tracking-widest text-accent"
+        <button
+          type="button"
+          (click)="addToCart()"
+          class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2.5 text-sm font-bold capitalize tracking-widest text-accent-ink"
         >
-          Ver producto
-        </a>
+          Comprar
+        </button>
       </div>
     </article>
   `,
 })
 export class ProductCard {
+  private readonly cart = inject(CartStore);
   readonly product = input.required<Product>();
+
+  protected addToCart(): void {
+    this.cart.add(this.product());
+  }
 }

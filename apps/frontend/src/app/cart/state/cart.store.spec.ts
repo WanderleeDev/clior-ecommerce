@@ -1,3 +1,4 @@
+import { Toaster } from '../../shared/notifications/toaster';
 import { TestBed } from '@angular/core/testing';
 import type { Product } from '../../products/domain/models/product.model';
 import { CartStore } from './cart.store';
@@ -84,5 +85,23 @@ describe('CartStore', () => {
 
     store.decrement('p1');
     expect(store.subtotal()).toBe(30);
+  });
+});
+
+
+describe('CartStore toasts', () => {
+  it('emits a toaster info on add, remove and quantity changes', () => {
+    const toaster = { info: vi.fn() } as unknown as Toaster;
+    const store = TestBed.configureTestingModule({
+      providers: [{ provide: Toaster, useValue: toaster }],
+    }).inject(CartStore);
+
+    store.add({ id: 'p1' } as never, 2);
+    expect(toaster.info).toHaveBeenCalledWith('Agregado al carrito', expect.stringContaining('2'));
+
+    store.increment('p1');
+    store.decrement('p1');
+    store.remove('p1');
+    expect((toaster.info as unknown as { mock: { calls: unknown[] } }).mock.calls.length).toBe(4);
   });
 });
