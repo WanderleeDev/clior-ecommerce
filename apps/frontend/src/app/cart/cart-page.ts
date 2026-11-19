@@ -1,14 +1,9 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgxIconify } from 'ngx-iconify-stack';
 import { SectionTag } from '../shared/components/section-tag';
 import { CtaButton } from '../shared/components/cta-button';
-import { PRODUCTS } from '../products/infrastructure/adapters/mock-product.adapter';
-
-interface CartLine {
-  id: string;
-  qty: number;
-}
+import { CartStore } from './state/cart.store';
 
 @Component({
   selector: 'app-cart-page',
@@ -22,7 +17,7 @@ interface CartLine {
         Tu carrito
       </h1>
 
-      @if (isEmpty()) {
+      @if (cart.isEmpty()) {
         <div class="mt-10 rounded-3xl border border-line bg-surface p-10 text-center">
           <ngx-iconify
             icon="noto:shopping-cart"
@@ -43,11 +38,11 @@ interface CartLine {
       } @else {
         <div class="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
           <div class="divide-y divide-line rounded-2xl border border-line">
-            @for (line of lines(); track line.id) {
+            @for (line of cart.lines(); track line.product.id) {
               <div class="flex gap-4 p-4 sm:p-5">
                 <img
-                  [src]="line.image"
-                  [alt]="line.imageAlt"
+                  [src]="line.product.image"
+                  [alt]="line.product.imageAlt"
                   loading="lazy"
                   width="160"
                   height="160"
@@ -55,27 +50,45 @@ interface CartLine {
                 />
                 <div class="flex flex-1 flex-col">
                   <p class="text-xs uppercase tracking-wide text-muted">
-                    {{ line.brand }}
+                    {{ line.product.brand }}
                   </p>
                   <h2 class="font-display font-bold leading-snug">
-                    {{ line.name }}
+                    {{ line.product.name }}
                   </h2>
                   <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                     <span
                       class="inline-flex items-center gap-3 rounded-full border border-line px-4 py-1 text-sm"
                     >
-                      <ngx-iconify icon="lucide:minus" [size]="16" />
+                      <button
+                        type="button"
+                        aria-label="Quitar uno"
+                        (click)="cart.decrement(line.product.id)"
+                        class="inline-flex items-center"
+                      >
+                        <ngx-iconify icon="lucide:minus" [size]="16" />
+                      </button>
                       {{ line.qty }}
-                      <ngx-iconify icon="lucide:plus" [size]="16" />
+                      <button
+                        type="button"
+                        aria-label="Agregar uno"
+                        (click)="cart.increment(line.product.id)"
+                        class="inline-flex items-center"
+                      >
+                        <ngx-iconify icon="lucide:plus" [size]="16" />
+                      </button>
                     </span>
                     <p class="font-display font-extrabold">
-                      {{ line.price * line.qty | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                      {{ line.product.price * line.qty | currency: 'PEN' : 'S/ ' : '1.2-2' }}
                     </p>
                   </div>
-                  <p class="mt-2 inline-flex items-center gap-1 text-sm text-muted">
+                  <button
+                    type="button"
+                    (click)="cart.remove(line.product.id)"
+                    class="mt-2 inline-flex cursor-pointer items-center gap-1 text-sm text-muted hover:text-accent"
+                  >
                     <ngx-iconify icon="lucide:trash-2" [size]="14" />
                     Quitar
-                  </p>
+                  </button>
                 </div>
               </div>
             }
@@ -85,8 +98,8 @@ interface CartLine {
             <h2 class="font-display text-xl font-bold">Resumen</h2>
             <dl class="mt-4 space-y-2 text-sm">
               <div class="flex justify-between">
-                <dt class="text-muted">Subtotal (3 productos)</dt>
-                <dd class="font-medium">{{ subtotal() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
+                <dt class="text-muted">Subtotal ({{ cart.count() }} productos)</dt>
+                <dd class="font-medium">{{ cart.subtotal() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-muted">Envío</dt>
@@ -94,7 +107,7 @@ interface CartLine {
               </div>
               <div class="flex justify-between border-t border-line pt-3 text-base">
                 <dt class="font-bold">Total</dt>
-                <dd class="font-display font-extrabold">{{ subtotal() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
+                <dd class="font-display font-extrabold">{{ cart.subtotal() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
               </div>
             </dl>
             <div class="mt-5">
@@ -123,17 +136,5 @@ interface CartLine {
   `,
 })
 export class CartPage {
-  protected readonly isEmpty = signal(false);
-
-  protected readonly lines = signal(
-    [
-      { ...PRODUCTS[0], qty: 1 },
-      { ...PRODUCTS[2], qty: 2 },
-      { ...PRODUCTS[5], qty: 1 },
-    ] as (CartLine & (typeof PRODUCTS)[number])[],
-  );
-
-  protected subtotal(): number {
-    return this.lines().reduce((acc, l) => acc + l.price * l.qty, 0);
-  }
+  protected readonly cart = inject(CartStore);
 }

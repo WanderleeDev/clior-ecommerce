@@ -21,7 +21,7 @@
       </div>
     </div>
     <div class="divide-y divide-line border-y border-line">
-      @for (faq of faqs; track faq.question) {
+      @for (faq of faqs(); track faq.question) {
         <details class="faq-item group" name="faq" [open]="$first">
           <summary
             class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-medium [&::-webkit-details-marker]:hidden"

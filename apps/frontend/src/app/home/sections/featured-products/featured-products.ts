@@ -1,7 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CtaButton } from '../../../shared/components/cta-button';
 import { ProductCard } from '../../../products/presentation/components/product-card/product-card';
-import { PRODUCTS } from '../../../products/infrastructure/adapters/mock-product.adapter';
+import { ContentUsecase } from '../../../shared/content/application/content.usecase';
 
 @Component({
   selector: 'app-featured-products',
@@ -14,7 +14,7 @@ import { PRODUCTS } from '../../../products/infrastructure/adapters/mock-product
         Productos <span class="text-muted">que vuelan.</span>
       </h2>
       <div class="mt-8 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        @for (product of featured; track product.id) {
+        @for (product of featured(); track product.id) {
           <app-product-card [product]="product" />
         }
       </div>
@@ -29,5 +29,6 @@ import { PRODUCTS } from '../../../products/infrastructure/adapters/mock-product
   `,
 })
 export class FeaturedProducts {
-  protected readonly featured = PRODUCTS.slice(0, 8);
+  private readonly content = inject(ContentUsecase);
+  protected readonly featured = this.content.featured;
 }
