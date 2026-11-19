@@ -16,6 +16,7 @@ import { appRoutes } from './app.routes';
 import {
   provideClientHydration,
   withEventReplay,
+  withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import { ProductRepositoryPort } from './products/domain/ports/out/product-repository.port';
 import { HttpProductAdapter } from './products/infrastructure/adapters/http-product.adapter';
@@ -38,7 +39,7 @@ import { ViewBrandsUseCase } from './products/application/view-brands.use-case';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideClientHydration(withEventReplay()),
+    provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideRouter(appRoutes), provideThemeStack({
