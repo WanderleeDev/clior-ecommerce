@@ -18,7 +18,7 @@ import {
   withEventReplay,
 } from '@angular/platform-browser';
 import { ProductRepositoryPort } from './products/domain/ports/out/product-repository.port';
-import { MockProductAdapter } from './products/infrastructure/adapters/mock-product.adapter';
+import { HttpProductAdapter } from './products/infrastructure/adapters/http-product.adapter';
 import { AuthUsecase } from './auth/domain/ports/in/auth.usecase';
 import { AuthUseCase } from './auth/application/auth.use-case';
 import { AuthRepositoryPort } from './auth/domain/ports/out/auth-repository.port';
@@ -49,7 +49,7 @@ export const appConfig: ApplicationConfig = {
       strategy: 'critters',
     }), provideIconify({ offlineCollections: iconSubset }),
     ProductDomainService,
-    { provide: ProductRepositoryPort, useClass: MockProductAdapter },
+    { provide: ProductRepositoryPort, useClass: HttpProductAdapter },
     { provide: AuthRepositoryPort, useClass: HttpAuthAdapter },
     { provide: RegistrationRepositoryPort, useClass: HttpRegistrationAdapter },
     { provide: AuthUsecase, useClass: AuthUseCase },

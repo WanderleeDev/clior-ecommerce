@@ -1,7 +1,11 @@
 import { Injectable } from '@angular/core';
 import { of, type Observable } from 'rxjs';
 import { IMAGES } from '../images.data';
-import { ProductRepositoryPort } from '../../domain/ports/out/product-repository.port';
+import {
+  type ProductListQuery,
+  type ProductPage,
+  ProductRepositoryPort,
+} from '../../domain/ports/out/product-repository.port';
 import type { Brand, Category, Product, Review, Testimonial } from '../../domain/models/product.model';
 
 export const CATEGORIES: Category[] = [
@@ -375,6 +379,18 @@ export const REVIEWS: Review[] = [
 
 @Injectable()
 export class MockProductAdapter extends ProductRepositoryPort {
+  findPage(query: ProductListQuery): Observable<ProductPage> {
+    const offset = query.cursor ? Number(query.cursor) : 0;
+    const items = PRODUCTS.slice(offset, offset + query.limit);
+    const hasMore = offset + query.limit < PRODUCTS.length;
+    return of({
+      items,
+      nextCursor: hasMore ? String(offset + query.limit) : null,
+      prevCursor: query.cursor ?? null,
+      hasMore,
+    });
+  }
+
   getById(id: string): Observable<Product> {
     const product = PRODUCTS.find((p) => p.id === id) ?? PRODUCTS[0];
     return of(product);
