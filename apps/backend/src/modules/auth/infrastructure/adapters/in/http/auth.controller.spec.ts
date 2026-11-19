@@ -9,6 +9,10 @@ import type { RequestPasswordResetPort } from '../../../../application/ports/in/
 import type { RequestVerificationPort } from '../../../../application/ports/in/auth-flow.ports';
 import type { ResetPasswordPort } from '../../../../application/ports/in/auth-flow.ports';
 import type { VerifyEmailPort } from '../../../../application/ports/in/auth-flow.ports';
+import type {
+  ChangePasswordPort,
+  UpdateNamePort,
+} from '../../../../application/ports/in/auth-flow.ports';
 import type { LoginDto } from './auth.dto';
 import type { AuthUser } from '../../../../domain/models/auth-user';
 import type { Request, Response } from 'express';
@@ -63,6 +67,8 @@ function buildController(): {
   const requestVerification = stubPort();
   const requestPasswordReset = stubPort();
   const resetPassword = stubPort();
+  const updateName = stubPort();
+  const changePassword = stubPort();
 
   const controller = new AuthController(
     register as unknown as RegisterUserPort,
@@ -74,6 +80,8 @@ function buildController(): {
     requestVerification as unknown as RequestVerificationPort,
     requestPasswordReset as unknown as RequestPasswordResetPort,
     resetPassword as unknown as ResetPasswordPort,
+    updateName as unknown as UpdateNamePort,
+    changePassword as unknown as ChangePasswordPort,
   );
 
   return {

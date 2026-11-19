@@ -6,11 +6,13 @@ import cookieParser from 'cookie-parser';
 import { AuthController } from './auth.controller';
 import { InvalidRefreshTokenError } from '../../../../domain/errors/auth-flow.errors';
 import {
+  ChangePasswordPort,
   LogoutPort,
   RefreshAuthPort,
   RequestPasswordResetPort,
   RequestVerificationPort,
   ResetPasswordPort,
+  UpdateNamePort,
   VerifyEmailPort,
 } from '../../../../application/ports/in/auth-flow.ports';
 import { GetCurrentUserPort } from '../../../../application/ports/in/get-current-user.port';
@@ -39,6 +41,8 @@ describe('AuthController refresh over real HTTP', () => {
         { provide: RequestVerificationPort, useValue: noop },
         { provide: RequestPasswordResetPort, useValue: noop },
         { provide: ResetPasswordPort, useValue: noop },
+        { provide: UpdateNamePort, useValue: noop },
+        { provide: ChangePasswordPort, useValue: noop },
       ],
     }).compile();
     app = moduleRef.createNestApplication();

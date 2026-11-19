@@ -2,6 +2,7 @@ import { IsEmail, IsIn, IsOptional, IsString, IsStrongPassword, MinLength } from
 import { Transform } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { normalizeEmail } from '../../../../domain/utils/normalize-email';
+import { PASSWORD_RESET_POLICY } from '../../../../domain/utils/password-policy';
 
 /**
  * M13: fold the address at the boundary so every downstream lookup, duplicate
@@ -73,13 +74,26 @@ export class RefreshTokenDto extends TokenDto {}
 
 export class ResetPasswordDto extends TokenDto {
   @IsString()
-  @IsStrongPassword({
-    minLength: 12,
-    minLowercase: 1,
-    minUppercase: 1,
-    minNumbers: 1,
-    minSymbols: 1,
-  })
+  @IsStrongPassword(PASSWORD_RESET_POLICY)
   @ApiProperty({ minLength: 12, example: 'New-secure-password1!' })
   password!: string;
+}
+
+export class UpdateNameDto {
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString({ message: 'El nombre debe ser texto' })
+  @MinLength(2, { message: 'El nombre debe tener al menos 2 caracteres' })
+  @ApiProperty({ minLength: 2, example: 'Maria Lopez' })
+  name!: string;
+}
+
+export class ChangePasswordDto {
+  @IsString()
+  @MinLength(1)
+  @ApiProperty({ example: 'Current-password1!' })
+  currentPassword!: string;
+
+  @IsString()
+  @ApiProperty({ minLength: 12, example: 'New-secure-password1!' })
+  newPassword!: string;
 }

@@ -60,6 +60,11 @@ export class PrismaUserRepository extends UserRepositoryPort {
     await this.prisma.user.update({ where: { id }, data: { passwordHash } });
   }
 
+  async updateName(id: string, name: string): Promise<AuthUser> {
+    const user = await this.prisma.user.update({ where: { id }, data: { name } });
+    return this.toUser(user);
+  }
+
   async recordFailedLogin(id: string, attempts: number, lockedUntil: Date | null): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { failedLoginAttempts: attempts, lockedUntil } });
   }
