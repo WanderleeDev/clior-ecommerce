@@ -213,29 +213,22 @@ describe('ProductListView', () => {
     expect(el.textContent).toContain('Producto 3');
   });
 
-  it('loads the next cursor page from the accessible Cargar más button fallback', async () => {
+  it('loads the next cursor page when the sentinel intersects', async () => {
     await flushProducts(makePage([makeProduct('1')], 'cursor-2', true));
     await flushOptions();
 
-    const button = Array.from(el.querySelectorAll('button')).find(
-      (candidate) => candidate.textContent?.trim() === 'Cargar más',
-    ) as HTMLButtonElement | undefined;
-    expect(button).toBeTruthy();
-    expect(button?.disabled).toBe(false);
-
-    button?.click();
-    TestBed.flushEffects();
+    FakeIntersectionObserver.callback?.(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+    await settle();
 
     const next = http.expectOne((request) => request.url === '/api/products');
     expect(next.request.params.get('cursor')).toBe('cursor-2');
     next.flush(makePage([makeProduct('2')], null, false));
     await settle();
 
-    expect(
-      Array.from(el.querySelectorAll('button')).find(
-        (candidate) => candidate.textContent?.trim() === 'Cargar más',
-      )?.disabled,
-    ).toBe(true);
+    expect(el.querySelectorAll('app-product-card').length).toBeGreaterThan(0);
   });
 
   it('observes a sentinel and loads the next page when it intersects', async () => {

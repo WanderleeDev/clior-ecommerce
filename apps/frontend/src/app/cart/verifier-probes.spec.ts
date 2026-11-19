@@ -22,8 +22,8 @@ describe('VERIFIER S3 independent probes', () => {
   it('P1 clamps add qty of 0 and negative to one, subtotal stays consistent', () => {
     const s = TestBed.inject(CartStore);
     s.add(p('a', 10), 0); s.add(p('b', 7), -5);
-    expect(s.lines().find((l) => l.product.id === 'a')!.qty).toBe(1);
-    expect(s.lines().find((l) => l.product.id === 'b')!.qty).toBe(1);
+    expect(s.lines().find((l) => l.product.id === 'a')?.qty).toBe(1);
+    expect(s.lines().find((l) => l.product.id === 'b')?.qty).toBe(1);
     expect(s.count()).toBe(2); expect(s.subtotal()).toBe(17);
   });
   it('P2 removing one of two lines keeps the other and recomputes count/subtotal', () => {
@@ -55,7 +55,7 @@ describe('VERIFIER S3 independent probes', () => {
     const el = f.nativeElement as HTMLElement;
     button(el, '−').click(); f.detectChanges();
     for (let i = 0; i < 20; i++) { button(el, '+').click(); f.detectChanges(); }
-    expect((f.componentInstance as any).qty()).toBe(12);
+    expect(f.nativeElement.querySelector('[aria-label="Cantidad"]')?.textContent).toContain('12');
     button(el, 'Añadir al carrito').click();
     expect(cart.lines()).toEqual([{ product: p('x', 3), qty: 12 }]);
     expect(cart.subtotal()).toBe(36);

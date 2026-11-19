@@ -28,6 +28,17 @@ import {
   imports: [ScrollingModule, ShopFilters, ProductCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    .catalog-wrap {
+      position: relative;
+    }
+    .catalog-wrap::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 56px;
+      background: linear-gradient(to bottom, transparent, var(--color-background, #fff));
+      pointer-events: none;
+    }
     .catalog-viewport {
       scroll-behavior: auto;
     }
@@ -71,6 +82,7 @@ import {
             <p class="mb-4 text-muted" role="status">Cargando productos…</p>
           }
 
+          <div class="catalog-wrap">
           <cdk-virtual-scroll-viewport
             class="catalog-viewport w-full"
             style="height: 640px"
@@ -79,26 +91,16 @@ import {
             <div
               *cdkVirtualFor="let row of rows(); trackBy: trackRow"
               [style.height.px]="rowHeight"
-              class="catalog-row grid grid-cols-4 gap-5 px-1 py-2"
+              class="catalog-row grid grid-cols-3 items-start gap-5 px-1 py-2"
             >
               @for (product of row; track product.id) {
                 <app-product-card [product]="product" />
               }
             </div>
           </cdk-virtual-scroll-viewport>
+          </div>
 
           <div #sentinel class="h-px" aria-hidden="true"></div>
-
-          <div class="mt-4 flex justify-center">
-            <button
-              type="button"
-              (click)="catalog.loadMore()"
-              [disabled]="!catalog.hasMore() || catalog.loading()"
-              class="inline-flex items-center justify-center rounded-full border border-line px-6 py-2.5 text-sm font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Cargar más
-            </button>
-          </div>
 
           <div class="mt-12 rounded-3xl bg-brand-deep p-8 text-center text-white md:p-12">
             <h2 class="font-display text-2xl font-extrabold md:text-3xl">

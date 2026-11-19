@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@a
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgxIconify } from 'ngx-iconify-stack';
 import { AuthStore } from '../auth/presentation/state/auth.store';
+import { CartStore } from '../cart/state/cart.store';
 import { ThemeSelect } from './theme-select';
 
 @Component({
@@ -35,10 +36,18 @@ import { ThemeSelect } from './theme-select';
         <div class="flex items-center gap-2 sm:gap-3">
           <a
             routerLink="/carrito"
-            aria-label="Ver carrito"
-            class="flex h-10 w-10 items-center justify-center rounded-full border border-line text-foreground hover:border-accent"
+            [attr.aria-label]="'Ver carrito, ' + cart.count() + ' productos'"
+            class="relative flex h-10 w-10 items-center justify-center rounded-full border border-line text-foreground hover:border-accent"
           >
             <ngx-iconify icon="noto:shopping-cart" [size]="22" />
+            @if (cart.count() > 0) {
+              <span
+                class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-ink"
+                aria-hidden="true"
+              >
+                {{ cart.count() > 99 ? '99+' : cart.count() }}
+              </span>
+            }
           </a>
           <a
             routerLink="/cuenta"
@@ -128,6 +137,7 @@ import { ThemeSelect } from './theme-select';
 })
 export class Navbar {
   private readonly store = inject(AuthStore);
+  private readonly cart = inject(CartStore);
 
   protected readonly open = signal(false);
   protected readonly isLoggedIn = this.store.isLoggedIn;
