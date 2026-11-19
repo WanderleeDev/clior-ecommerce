@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { map, type Observable } from 'rxjs';
-import { ViewBrandsUsecase } from '../domain/ports/in/view-brands.usecase';
+import { ViewBrandsUsecase, type BrandOption } from '../domain/ports/in/view-brands.usecase';
 import { BrandRepositoryPort } from '../domain/ports/out/brand-repository.port';
 import type { Brand } from '../domain/models/product.model';
 
@@ -24,5 +24,11 @@ export class ViewBrandsUseCase extends ViewBrandsUsecase {
           ),
         ),
       );
+  }
+
+  options(): Observable<BrandOption[]> {
+    return this.repo
+      .getAll()
+      .pipe(map((brands) => brands.map(({ id, name }) => ({ id, name }))));
   }
 }

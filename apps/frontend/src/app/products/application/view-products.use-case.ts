@@ -8,8 +8,7 @@ import {
 } from '../domain/ports/out/product-repository.port';
 import { ProductDomainService } from '../domain/services/product-domain.service';
 import type { Product } from '../domain/models/product.model';
-import type { Review } from '../domain/models/product.model';
-import type { ProductListView, ProductView } from './product-view.model';
+import type { ProductView } from './product-view.model';
 
 @Injectable()
 export class ViewProductsUseCase extends ViewProductsUsecase {
@@ -24,27 +23,7 @@ export class ViewProductsUseCase extends ViewProductsUsecase {
     );
   }
 
-  list(): Observable<ProductListView>;
-  list(query: ProductListQuery): Observable<ProductPage>;
-  list(query?: ProductListQuery): Observable<ProductPage | ProductListView> {
-    if (!query) {
-      return this.findPage({ limit: 1000, sort: 'newest' }).pipe(
-        map((page) => ({
-          products: page.items,
-          categories: [],
-          brands: [],
-          total: page.items.length,
-        })),
-      );
-    }
-    return this.findPage(query);
-  }
-
-  reviews(id: string): Observable<Review[]> {
-    return this.repo.getReviews(id);
-  }
-
-  private findPage(query: ProductListQuery): Observable<ProductPage> {
+  list(query: ProductListQuery): Observable<ProductPage> {
     return this.repo.findPage(query).pipe(
       map((page) => ({
         items: page.items.map((product) => ({ ...product })),

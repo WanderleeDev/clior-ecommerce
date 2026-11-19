@@ -1,5 +1,5 @@
 import type { Observable } from 'rxjs';
-import type { Product, Review } from '../../models/product.model';
+import type { Product } from '../../models/product.model';
 
 export interface ProductListQuery {
   limit: number;
@@ -24,5 +24,4 @@ export abstract class ProductRepositoryPort {
   abstract findPage(query: ProductListQuery): Observable<ProductPage>;
   abstract getById(id: string): Observable<Product>;
   abstract getRelated(id: string): Observable<Product[]>;
-  abstract getReviews(id: string): Observable<Review[]>;
 }

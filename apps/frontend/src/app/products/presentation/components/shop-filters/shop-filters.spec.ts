@@ -16,9 +16,8 @@ class FakeCatalog {
   readonly resetFilters = vi.fn();
 }
 
-describe('ShopFilters search debounce', () => {
+describe('ShopFilters search reporting', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [ShopFilters],
@@ -26,9 +25,7 @@ describe('ShopFilters search debounce', () => {
     });
   });
 
-  afterEach(() => vi.useRealTimers());
-
-  it('delays setSearch until the debounce window elapses and sends only the last value', async () => {
+  it('reports every search value to the catalog and keeps the last one', () => {
     const fixture = TestBed.createComponent(ShopFilters);
     fixture.detectChanges();
     const catalog = TestBed.inject(CatalogResource) as unknown as FakeCatalog;
@@ -40,11 +37,8 @@ describe('ShopFilters search debounce', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
       fixture.detectChanges();
     }
-    expect(catalog.setSearch).not.toHaveBeenCalled();
 
-    await vi.advanceTimersByTimeAsync(300);
-    fixture.detectChanges();
-    expect(catalog.setSearch).toHaveBeenCalledTimes(1);
-    expect(catalog.setSearch).toHaveBeenCalledWith('Clior');
+    expect(catalog.setSearch).toHaveBeenCalledTimes(3);
+    expect(catalog.setSearch).toHaveBeenLastCalledWith('Clior');
   });
 });

@@ -1,6 +1,6 @@
 import type { Observable } from 'rxjs';
-import type { BrandApi } from '../../models/product.model';
+import type { BrandRecord } from '../../models/product.model';
 
 export abstract class BrandRepositoryPort {
-  abstract getAll(): Observable<BrandApi[]>;
+  abstract getAll(): Observable<BrandRecord[]>;
 }
