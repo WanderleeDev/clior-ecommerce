@@ -6,6 +6,9 @@ export type AuthErrorCode =
   | 'unverified'
   | 'throttled'
   | 'validation'
+  | 'current_password_incorrect'
+  | 'password_policy'
+  | 'invalid_name'
   | 'unknown';
 
 /**

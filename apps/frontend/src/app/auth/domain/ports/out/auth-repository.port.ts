@@ -14,4 +14,6 @@ export abstract class AuthRepositoryPort {
   abstract resetPassword(token: string, password: string): Observable<void>;
   abstract currentUser(): Observable<User | null>;
   abstract logout(): Observable<void>;
+  abstract updateProfile(name: string): Observable<User>;
+  abstract changePassword(currentPassword: string, newPassword: string): Observable<void>;
 }

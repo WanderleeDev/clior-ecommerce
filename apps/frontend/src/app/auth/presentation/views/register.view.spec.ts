@@ -44,6 +44,14 @@ class FakeAuth extends AuthUsecase {
   override logout(): Observable<void> {
     return of(undefined);
   }
+
+  override updateProfile(): Observable<never> {
+    throw new Error('not used');
+  }
+
+  override changePassword(): Observable<never> {
+    throw new Error('not used');
+  }
 }
 
 function fill(name: string, email: string, password: string, confirm: string, pet?: string): void {

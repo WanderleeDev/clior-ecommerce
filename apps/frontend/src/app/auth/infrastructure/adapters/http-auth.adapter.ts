@@ -59,4 +59,23 @@ export class HttpAuthAdapter extends AuthRepositoryPort {
         finalize(() => this.session.clear()),
       );
   }
+
+  override updateProfile(name: string): Observable<User> {
+    return this.http
+      .patch<ApiUser>(`${this.baseUrl}/auth/me`, { name }, { withCredentials: true })
+      .pipe(
+        map(toUser),
+        catchError((error: unknown) => throwError(() => toAuthError(error))),
+      );
+  }
+
+  override changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http
+      .patch<void>(
+        `${this.baseUrl}/auth/me/password`,
+        { currentPassword, newPassword },
+        { withCredentials: true },
+      )
+      .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
+  }
 }

@@ -32,6 +32,8 @@ class ProbeAuth extends AuthUsecase {
     this.logouts.push('called');
     return this.logoutThrows ? throwError(() => new Error('network down')) : of(undefined);
   }
+  override updateProfile(): Observable<never> { throw new Error('unused'); }
+  override changePassword(): Observable<never> { throw new Error('unused'); }
 }
 
 interface Opts { token?: string; resetFailure?: AuthError; logoutThrows?: boolean }
