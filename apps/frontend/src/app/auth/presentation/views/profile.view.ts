@@ -4,11 +4,16 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
-import { AuthError } from '../../domain/errors/auth.error';
+import { FieldErrors } from '../components/field-errors';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
 import { AuthStore } from '../state/auth.store';
 import { closeSession } from '../state/close-session';
-import { PASSWORD_RULES } from '../state/password-rules';
+import {
+  confirmationMismatchValidator,
+  nameValidator,
+  strongPasswordValidator,
+  viewMessage,
+} from '../state/form-helpers';
 
 interface NameModel {
   name: string;
@@ -23,7 +28,7 @@ interface PasswordModel {
 @Component({
   selector: 'app-profile-view',
   standalone: true,
-  imports: [FormField, RouterLink, SectionTag, AuthShell],
+  imports: [FormField, RouterLink, SectionTag, AuthShell, FieldErrors],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-shell image="/banner-blog.png" imageAlt="Perro golden y gato atigrado descansando juntos sobre el pasto">
@@ -55,11 +60,7 @@ interface PasswordModel {
             class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
           />
           @if (nameForm.name().touched() && nameForm.name().invalid()) {
-            <p class="mt-1 text-sm text-red-500">
-              @for (e of nameForm.name().errors(); track $index) {
-                {{ e.message }}
-              }
-            </p>
+            <app-field-errors [errors]="nameForm.name().errors()" />
           }
         </div>
         @if (nameError()) {
@@ -111,11 +112,7 @@ interface PasswordModel {
               class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
             />
             @if (passwordForm.currentPassword().touched() && passwordForm.currentPassword().invalid()) {
-              <p class="mt-1 text-sm text-red-500">
-                @for (e of passwordForm.currentPassword().errors(); track $index) {
-                  {{ e.message }}
-                }
-              </p>
+              <app-field-errors [errors]="passwordForm.currentPassword().errors()" />
             }
           </div>
           <div>
@@ -128,11 +125,7 @@ interface PasswordModel {
               class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
             />
             @if (passwordForm.newPassword().touched() && passwordForm.newPassword().invalid()) {
-              <ul class="mt-1 space-y-0.5 text-sm text-red-500">
-                @for (e of passwordForm.newPassword().errors(); track $index) {
-                  <li>{{ e.message }}</li>
-                }
-              </ul>
+              <app-field-errors [errors]="passwordForm.newPassword().errors()" [list]="true" />
             }
           </div>
           <div>
@@ -145,11 +138,7 @@ interface PasswordModel {
               class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
             />
             @if (passwordForm.confirmPassword().touched() && passwordForm.confirmPassword().invalid()) {
-              <p class="mt-1 text-sm text-red-500">
-                @for (e of passwordForm.confirmPassword().errors(); track $index) {
-                  {{ e.message }}
-                }
-              </p>
+              <app-field-errors [errors]="passwordForm.confirmPassword().errors()" />
             }
           </div>
           @if (passwordError()) {
@@ -177,16 +166,7 @@ export class ProfileView {
     name: this.store.current()?.name ?? '',
   });
   protected readonly nameForm = form(this.nameModel, (f) => {
-    validate(f.name, ({ value }) => {
-      const name = value().trim();
-      if (name.length === 0) {
-        return { kind: 'required', message: 'El nombre es obligatorio' };
-      }
-      if (name.length < 2) {
-        return { kind: 'minLength', message: 'El nombre debe tener al menos 2 caracteres' };
-      }
-      return null;
-    });
+    validate(f.name, nameValidator);
   });
 
   protected readonly passwordModel = signal<PasswordModel>({
@@ -198,24 +178,8 @@ export class ProfileView {
     required(f.currentPassword, { message: 'La contraseña actual es obligatoria' });
     required(f.newPassword, { message: 'La nueva contraseña es obligatoria' });
     minLength(f.newPassword, 12, { message: 'Mínimo 12 caracteres' });
-    validate(f.newPassword, ({ value }) => {
-      const password = value();
-      if (password.length === 0) return null;
-      const missing = PASSWORD_RULES.filter((rule) => !rule.test.test(password)).map(
-        (rule) => ({ kind: 'password', message: rule.message }),
-      );
-      return missing.length > 0 ? missing : null;
-    });
-    validate(f.confirmPassword, ({ valueOf }) => {
-      if (valueOf(f.confirmPassword) !== valueOf(f.newPassword)) {
-        return {
-          kind: 'mismatch',
-          message: 'Las contraseñas no coinciden',
-          field: f.confirmPassword,
-        };
-      }
-      return null;
-    });
+    validate(f.newPassword, strongPasswordValidator);
+    validate(f.confirmPassword, confirmationMismatchValidator(f.newPassword));
   });
 
   protected readonly nameError = signal<string | null>(null);
@@ -237,9 +201,7 @@ export class ProfileView {
       });
       if (ok) this.nameSaved.set(true);
     } catch (error) {
-      this.nameError.set(
-        error instanceof AuthError ? error.message : 'No pudimos guardar tu nombre. Intenta de nuevo.',
-      );
+      this.nameError.set(viewMessage(error, 'No pudimos guardar tu nombre. Intenta de nuevo.'));
     } finally {
       this.nameBusy.set(false);
     }
@@ -261,7 +223,7 @@ export class ProfileView {
       }
     } catch (error) {
       this.passwordError.set(
-        error instanceof AuthError ? error.message : 'No pudimos cambiar tu contraseña. Intenta de nuevo.',
+        viewMessage(error, 'No pudimos cambiar tu contraseña. Intenta de nuevo.'),
       );
     } finally {
       this.passwordBusy.set(false);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -6,13 +6,15 @@ import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthError } from '../../domain/errors/auth.error';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
 import { AuthShell } from '../components/auth-shell';
+import { FieldErrors } from '../components/field-errors';
 import { AuthStore } from '../state/auth.store';
-import { createResendCooldown } from '../state/resend-cooldown';
+import { focusFirstInvalidField, viewMessage } from '../state/form-helpers';
+import { createResendController } from '../state/resend-cooldown';
 
 @Component({
   selector: 'app-login-view',
   standalone: true,
-  imports: [FormField, RouterLink, SectionTag, AuthShell],
+  imports: [FormField, RouterLink, SectionTag, AuthShell, FieldErrors],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-shell image="/banner-blog.png" imageAlt="Perro golden y gato atigrado descansando juntos sobre el pasto">
@@ -41,11 +43,7 @@ import { createResendCooldown } from '../state/resend-cooldown';
               class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
             />
             @if (loginForm.email().touched() && loginForm.email().invalid()) {
-              <p class="mt-1 text-sm text-red-500" aria-live="polite">
-                @for (e of loginForm.email().errors(); track $index) {
-                  {{ e.message }}
-                }
-              </p>
+              <app-field-errors [errors]="loginForm.email().errors()" [ariaLive]="true" />
             }
           </div>
           <div>
@@ -59,11 +57,7 @@ import { createResendCooldown } from '../state/resend-cooldown';
               class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
             />
             @if (loginForm.password().touched() && loginForm.password().invalid()) {
-              <p class="mt-1 text-sm text-red-500" aria-live="polite">
-                @for (e of loginForm.password().errors(); track $index) {
-                  {{ e.message }}
-                }
-              </p>
+              <app-field-errors [errors]="loginForm.password().errors()" [ariaLive]="true" />
             }
           </div>
           @if (error()) {
@@ -107,7 +101,7 @@ export class LoginView {
   private readonly auth = inject(AuthUsecase);
   private readonly store = inject(AuthStore);
   private readonly router = inject(Router);
-  private readonly cooldownState = createResendCooldown();
+  private readonly resend = createResendController();
 
   protected readonly model = signal({ email: '', password: '' });
   protected readonly loginForm = form(this.model, (f) => {
@@ -119,13 +113,9 @@ export class LoginView {
   protected readonly error = signal<string | null>(null);
   protected readonly unverified = signal(false);
   protected readonly submitting = signal(false);
-  protected readonly resendBusy = signal(false);
-  protected readonly cooldown = this.cooldownState.remaining;
-  protected readonly resendLabel = computed(() => {
-    if (this.resendBusy()) return 'Reenviando…';
-    const seconds = this.cooldown();
-    return seconds > 0 ? `Reenviar en ${seconds}s` : 'Reenviar correo';
-  });
+  protected readonly resendBusy = this.resend.busy;
+  protected readonly cooldown = this.resend.cooldown;
+  protected readonly resendLabel = this.resend.label;
 
   constructor() {
     if (this.store.isLoggedIn()) void this.router.navigate(['/cuenta']);
@@ -145,12 +135,13 @@ export class LoginView {
       if (ok) {
         await this.router.navigate(['/cuenta']);
       } else {
-        this.focusFirstInvalidField();
+        focusFirstInvalidField([
+          { id: 'login-email', invalid: this.loginForm.email().invalid() },
+          { id: 'login-password', invalid: this.loginForm.password().invalid() },
+        ]);
       }
     } catch (error) {
-      this.error.set(
-        error instanceof AuthError ? error.message : 'No pudimos iniciar sesión. Intenta de nuevo.',
-      );
+      this.error.set(viewMessage(error, 'No pudimos iniciar sesión. Intenta de nuevo.'));
       this.unverified.set(error instanceof AuthError && error.code === 'unverified');
       this.model.update((m) => ({ ...m, password: '' }));
       this.loginForm.password().reset();
@@ -159,28 +150,14 @@ export class LoginView {
     }
   }
 
-  protected async onResend(): Promise<void> {
-    if (this.resendBusy() || this.cooldown() > 0) return;
-    this.resendBusy.set(true);
-    try {
-      await firstValueFrom(this.auth.resendVerification(this.model().email.trim()));
-      this.error.set('Te enviamos un nuevo enlace de verificación. Revisa tu bandeja.');
-    } catch (error) {
-      this.error.set(
-        error instanceof AuthError ? error.message : 'No pudimos reenviar el correo. Intenta de nuevo.',
-      );
-    } finally {
-      this.resendBusy.set(false);
-      this.cooldownState.start();
-    }
-  }
-
-  private focusFirstInvalidField(): void {
-    const candidates: ReadonlyArray<{ id: string; invalid: boolean }> = [
-      { id: 'login-email', invalid: this.loginForm.email().invalid() },
-      { id: 'login-password', invalid: this.loginForm.password().invalid() },
-    ];
-    const first = candidates.find((candidate) => candidate.invalid);
-    if (first) document.getElementById(first.id)?.focus();
+  protected onResend(): Promise<void> {
+    return this.resend.run(async () => {
+      try {
+        await firstValueFrom(this.auth.resendVerification(this.model().email.trim()));
+        this.error.set('Te enviamos un nuevo enlace de verificación. Revisa tu bandeja.');
+      } catch (error) {
+        this.error.set(viewMessage(error, 'No pudimos reenviar el correo. Intenta de nuevo.'));
+      }
+    });
   }
 }

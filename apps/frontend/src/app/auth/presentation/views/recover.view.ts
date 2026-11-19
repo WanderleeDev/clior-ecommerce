@@ -4,12 +4,14 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
+import { FieldErrors } from '../components/field-errors';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
+import { viewMessage } from '../state/form-helpers';
 
 @Component({
   selector: 'app-recover-view',
   standalone: true,
-  imports: [FormField, RouterLink, SectionTag, AuthShell],
+  imports: [FormField, RouterLink, SectionTag, AuthShell, FieldErrors],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-shell image="/banner-blog.png" imageAlt="Perro golden y gato atigrado descansando juntos sobre el pasto">
@@ -52,11 +54,7 @@ import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
               class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
             />
             @if (recoverForm.email().touched() && recoverForm.email().invalid()) {
-              <p class="mt-1 text-sm text-red-500">
-                @for (e of recoverForm.email().errors(); track $index) {
-                  {{ e.message }}
-                }
-              </p>
+              <app-field-errors [errors]="recoverForm.email().errors()" />
             }
           </div>
           @if (error()) {
@@ -109,8 +107,8 @@ export class RecoverView {
       } else {
         this.error.set('Revisa los campos marcados.');
       }
-    } catch {
-      this.error.set('No pudimos enviar el enlace. Intenta de nuevo.');
+    } catch (error) {
+      this.error.set(viewMessage(error, 'No pudimos enviar el enlace. Intenta de nuevo.'));
     } finally {
       this.submitting.set(false);
     }

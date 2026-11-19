@@ -1,13 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, email, form, minLength, required, submit, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
+import { FieldErrors } from '../components/field-errors';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
 import { AuthError } from '../../domain/errors/auth.error';
 import type { PetType, RegisterData } from '../../domain/models/auth.model';
-import { createResendCooldown } from '../state/resend-cooldown';
+import {
+  confirmationMismatchValidator,
+  focusFirstInvalidField,
+  nameValidator,
+  strongPasswordValidator,
+  viewMessage,
+} from '../state/form-helpers';
+import { createResendController } from '../state/resend-cooldown';
 
 interface RegisterModel {
   name: string;
@@ -24,21 +32,10 @@ const PET_OPTIONS: ReadonlyArray<{ value: PetType; label: string }> = [
   { value: 'small_pet', label: 'Mascota pequeña' },
 ];
 
-/**
- * Client-side mirror of the backend `@IsStrongPassword` policy so the form
- * explains the rule before a round trip. Keep both lists in sync.
- */
-const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
-  { test: /[a-z]/, message: 'Debe incluir al menos una minúscula' },
-  { test: /[A-Z]/, message: 'Debe incluir al menos una mayúscula' },
-  { test: /\d/, message: 'Debe incluir al menos un número' },
-  { test: /[^A-Za-z0-9]/, message: 'Debe incluir al menos un símbolo (ej. ! # $)' },
-];
-
 @Component({
   selector: 'app-register-view',
   standalone: true,
-  imports: [FormField, RouterLink, SectionTag, AuthShell],
+  imports: [FormField, RouterLink, SectionTag, AuthShell, FieldErrors],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-shell image="/banner-blog.png" imageAlt="Perro golden y gato atigrado descansando juntos sobre el pasto">
@@ -105,11 +102,7 @@ const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
                 class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
               />
               @if (registerForm.name().touched() && registerForm.name().invalid()) {
-                <p class="mt-1 text-sm text-red-500">
-                  @for (e of registerForm.name().errors(); track $index) {
-                    {{ e.message }}
-                  }
-                </p>
+                <app-field-errors [errors]="registerForm.name().errors()" />
               }
             </div>
             <div>
@@ -123,11 +116,7 @@ const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
                 class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
               />
               @if (registerForm.email().touched() && registerForm.email().invalid()) {
-                <p class="mt-1 text-sm text-red-500">
-                  @for (e of registerForm.email().errors(); track $index) {
-                    {{ e.message }}
-                  }
-                </p>
+                <app-field-errors [errors]="registerForm.email().errors()" />
               }
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
@@ -142,11 +131,7 @@ const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
                   class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
                 />
                 @if (registerForm.password().touched() && registerForm.password().invalid()) {
-                  <ul class="mt-1 space-y-0.5 text-sm text-red-500">
-                    @for (e of registerForm.password().errors(); track $index) {
-                      <li>{{ e.message }}</li>
-                    }
-                  </ul>
+                  <app-field-errors [errors]="registerForm.password().errors()" [list]="true" />
                 }
               </div>
               <div>
@@ -163,11 +148,7 @@ const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
                   registerForm.confirmPassword().touched() &&
                   registerForm.confirmPassword().invalid()
                 ) {
-                  <p class="mt-1 text-sm text-red-500">
-                    @for (e of registerForm.confirmPassword().errors(); track $index) {
-                      {{ e.message }}
-                    }
-                  </p>
+                  <app-field-errors [errors]="registerForm.confirmPassword().errors()" />
                 }
               </div>
             </div>
@@ -222,7 +203,7 @@ const PASSWORD_RULES: ReadonlyArray<{ test: RegExp; message: string }> = [
 })
 export class RegisterView {
   private readonly auth = inject(AuthUsecase);
-  private readonly cooldownState = createResendCooldown();
+  private readonly resend = createResendController();
 
   protected readonly petOptions = PET_OPTIONS;
 
@@ -235,39 +216,13 @@ export class RegisterView {
   });
 
   protected readonly registerForm = form(this.model, (f) => {
-    validate(f.name, ({ value }) => {
-      const name = value().trim();
-      if (name.length === 0) {
-        return { kind: 'required', message: 'El nombre es obligatorio' };
-      }
-      if (name.length < 2) {
-        return { kind: 'minLength', message: 'El nombre debe tener al menos 2 caracteres' };
-      }
-      return null;
-    });
+    validate(f.name, nameValidator);
     required(f.email, { message: 'El email es obligatorio' });
     email(f.email, { message: 'Ingresa un email válido' });
     required(f.password, { message: 'La contraseña es obligatoria' });
     minLength(f.password, 8, { message: 'Mínimo 8 caracteres' });
-    validate(f.password, ({ value }) => {
-      const password = value();
-      // An empty password is already reported by `required`; don't pile on.
-      if (password.length === 0) return null;
-      const missing = PASSWORD_RULES.filter((rule) => !rule.test.test(password)).map(
-        (rule) => ({ kind: 'password', message: rule.message }),
-      );
-      return missing.length > 0 ? missing : null;
-    });
-    validate(f.confirmPassword, ({ valueOf }) => {
-      if (valueOf(f.confirmPassword) !== valueOf(f.password)) {
-        return {
-          kind: 'mismatch',
-          message: 'Las contraseñas no coinciden',
-          field: f.confirmPassword,
-        };
-      }
-      return null;
-    });
+    validate(f.password, strongPasswordValidator);
+    validate(f.confirmPassword, confirmationMismatchValidator(f.password));
   });
 
   protected readonly error = signal<string | null>(null);
@@ -276,15 +231,11 @@ export class RegisterView {
   protected readonly sent = signal(false);
   protected readonly sentEmail = signal('');
 
-  protected readonly resendBusy = signal(false);
+  protected readonly resendBusy = this.resend.busy;
   protected readonly resendError = signal<string | null>(null);
   protected readonly resendNotice = signal<string | null>(null);
-  protected readonly cooldown = this.cooldownState.remaining;
-  protected readonly resendLabel = computed(() => {
-    if (this.resendBusy()) return 'Reenviando…';
-    const seconds = this.cooldown();
-    return seconds > 0 ? `Reenviar en ${seconds}s` : 'Reenviar correo';
-  });
+  protected readonly cooldown = this.resend.cooldown;
+  protected readonly resendLabel = this.resend.label;
 
   protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
@@ -298,37 +249,36 @@ export class RegisterView {
       if (ok) {
         this.sentEmail.set(this.model().email.trim());
         this.sent.set(true);
-        // A link was just sent, so the resend action starts on cooldown.
-        this.cooldownState.start();
+        this.resend.startCooldown();
       } else {
-        this.focusFirstInvalidField();
+        focusFirstInvalidField([
+          { id: 'register-name', invalid: this.registerForm.name().invalid() },
+          { id: 'register-email', invalid: this.registerForm.email().invalid() },
+          { id: 'register-password', invalid: this.registerForm.password().invalid() },
+          { id: 'register-confirm', invalid: this.registerForm.confirmPassword().invalid() },
+        ]);
       }
     } catch (error) {
-      this.error.set(
-        error instanceof AuthError ? error.message : 'No pudimos crear tu cuenta. Intenta de nuevo.',
-      );
+      this.error.set(viewMessage(error, 'No pudimos crear tu cuenta. Intenta de nuevo.'));
       this.emailTaken.set(error instanceof AuthError && error.code === 'email_taken');
     } finally {
       this.submitting.set(false);
     }
   }
 
-  protected async onResend(): Promise<void> {
-    if (this.resendBusy() || this.cooldown() > 0) return;
-    this.resendBusy.set(true);
-    this.resendError.set(null);
-    this.resendNotice.set(null);
-    try {
-      await firstValueFrom(this.auth.resendVerification(this.sentEmail()));
-      this.resendNotice.set('Si el correo está registrado, te enviamos un nuevo enlace.');
-    } catch (error) {
-      this.resendError.set(
-        error instanceof AuthError ? error.message : 'No pudimos reenviar el correo. Intenta de nuevo.',
-      );
-    } finally {
-      this.resendBusy.set(false);
-      this.cooldownState.start();
-    }
+  protected onResend(): Promise<void> {
+    return this.resend.run(async () => {
+      this.resendError.set(null);
+      this.resendNotice.set(null);
+      try {
+        await firstValueFrom(this.auth.resendVerification(this.sentEmail()));
+        this.resendNotice.set('Si el correo está registrado, te enviamos un nuevo enlace.');
+      } catch (error) {
+        this.resendError.set(
+          viewMessage(error, 'No pudimos reenviar el correo. Intenta de nuevo.'),
+        );
+      }
+    });
   }
 
   /** `petType` is optional, so the empty option is omitted from the payload. */
@@ -337,16 +287,5 @@ export class RegisterView {
     const data: RegisterData = { name: name.trim(), email: email.trim(), password };
     if (petType !== '') data.petType = petType;
     return data;
-  }
-
-  private focusFirstInvalidField(): void {
-    const candidates: ReadonlyArray<{ id: string; invalid: boolean }> = [
-      { id: 'register-name', invalid: this.registerForm.name().invalid() },
-      { id: 'register-email', invalid: this.registerForm.email().invalid() },
-      { id: 'register-password', invalid: this.registerForm.password().invalid() },
-      { id: 'register-confirm', invalid: this.registerForm.confirmPassword().invalid() },
-    ];
-    const first = candidates.find((candidate) => candidate.invalid);
-    if (first) document.getElementById(first.id)?.focus();
   }
 }
