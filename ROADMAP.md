@@ -273,7 +273,7 @@ If front and API are on different hostnames, the refresh cookie becomes cross-si
 
 ### Phase 6 — Account area
 
-- [ ] **P6-1** Profile view/edit (name) and change password.
+- [x] **P6-1** Profile view/edit (name) and change password. *(US-012.)*
 - [ ] **P6-2** Order history + detail with status timeline.
 - [ ] **P6-3** Address book CRUD in the UI.
 - [ ] **P6-4** "My reviews" (optional).
