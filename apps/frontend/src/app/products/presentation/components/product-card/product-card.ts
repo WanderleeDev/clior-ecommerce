@@ -36,9 +36,11 @@ import type { Product } from '../../../domain/models/product.model';
         <h3 class="mt-1 line-clamp-2 min-h-11 font-display text-base font-bold leading-snug">
           <a [href]="'/producto/' + product().id">{{ product().name }}</a>
         </h3>
-        <p class="mt-1 text-sm text-muted">
-          ★ {{ product().rating }} ({{ product().reviews }})
-        </p>
+        @if (product().rating > 0) {
+          <p class="mt-1 text-sm text-muted">
+            ★ {{ product().rating }} ({{ product().reviews }})
+          </p>
+        }
         <p class="mt-auto flex min-h-7 items-baseline gap-2 pt-2">
           <span class="font-display text-lg font-extrabold">{{
             product().price | currency: 'PEN' : 'S/ ' : '1.2-2'

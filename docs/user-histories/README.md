@@ -51,6 +51,7 @@ Implementation status per story: `Mock` (UI only) · `Partial` (some real calls)
 | [US-003](US-003-register.md) | Registrarse | `/registro`, `/verificar?token=` | `POST /api/auth/register`, `POST /api/auth/verify-email`, `POST /api/auth/resend-verification` | Must | Done | Real |
 | [US-004](US-004-password-recovery.md) | Recuperar acceso | `/recuperar`, `/restablecer?token=` | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` | Must | Done | Real |
 | [US-007](US-007-brands.md) | Explorar marcas | `/marcas` | `GET /api/brands` | Must | Done | Real |
+| [US-005](US-005-catalog.md) | Explorar el catálogo | `/catalogo` | `GET /api/products` | Must | Done | Real |
 | [US-020](US-020-catalog-categories.md) | Categorías reales del catálogo | `/catalogo` | `GET /api/categories` | Should | Done | Real |
 | [US-012](US-012-profile.md) | Gestionar mi perfil | `/cuenta/perfil` | `PATCH /api/auth/me`, `PATCH /api/auth/me/password` | Should | Done | Real |
 

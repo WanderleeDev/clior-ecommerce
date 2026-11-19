@@ -1,9 +1,11 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NgxIconify } from 'ngx-iconify-stack';
+import { CatalogResource } from '../../services/catalog.resource';
 
 interface FilterGroup {
   title: string;
   options: string[];
+  selected: string | null;
 }
 
 @Component({
@@ -15,13 +17,60 @@ interface FilterGroup {
   styleUrl: './shop-filters.css',
 })
 export class ShopFilters {
-  protected readonly groups: FilterGroup[] = [
-    { title: 'Marca', options: ['CanBo', 'Ricocat', 'PetCare+'] },
-    { title: 'Mascota', options: ['Perros', 'Gatos'] },
-    { title: 'Categoría', options: ['Alimento', 'Snacks', 'Juguetes', 'Higiene', 'Descanso', 'Paseo'] },
-    { title: 'Tipo de producto', options: ['Seco', 'Húmedo', 'Premios', 'Accesorios'] },
-    { title: 'Edad', options: ['Cachorro', 'Adulto', 'Senior'] },
-    { title: 'Cuidados específicos', options: ['Piel sensible', 'Control de peso', 'Salud dental'] },
-    { title: 'Sabor', options: ['Pollo', 'Carne', 'Pescado', 'Cordero'] },
-  ];
+  private readonly catalog = inject(CatalogResource);
+
+  protected readonly groups = computed<FilterGroup[]>(() => [
+    {
+      title: 'Marca',
+      options: this.catalog.brandOptions().map((option) => option.name),
+      selected: this.catalog.brandFilter(),
+    },
+    { title: 'Mascota', options: ['Perros', 'Gatos'], selected: null },
+    {
+      title: 'Categoría',
+      options: this.catalog.categoryOptions().map((option) => option.name),
+      selected: this.catalog.categoryFilter(),
+    },
+    {
+      title: 'Tipo de producto',
+      options: ['Seco', 'Húmedo', 'Premios', 'Accesorios'],
+      selected: null,
+    },
+    { title: 'Edad', options: ['Cachorro', 'Adulto', 'Senior'], selected: null },
+    {
+      title: 'Cuidados específicos',
+      options: ['Piel sensible', 'Control de peso', 'Salud dental'],
+      selected: null,
+    },
+    { title: 'Sabor', options: ['Pollo', 'Carne', 'Pescado', 'Cordero'], selected: null },
+  ]);
+
+  protected readonly sortLabel = computed(() => {
+    const sort = this.catalog.sortTerm();
+    const labels: Record<string, string> = {
+      price_asc: 'Menor precio',
+      price_desc: 'Mayor precio',
+    };
+    return sort ? labels[sort] ?? 'Más vendidos' : 'Más vendidos';
+  });
+
+  protected onSearch(event: Event): void {
+    this.catalog.setSearch((event.target as HTMLInputElement).value);
+  }
+
+  protected onSort(event: Event): void {
+    this.catalog.setSort((event.target as HTMLSelectElement).value || null);
+  }
+
+  protected toggle(group: FilterGroup, option: string): void {
+    if (group.title === 'Marca') {
+      this.catalog.setBrand(this.catalog.brandFilter() === option ? null : option);
+    } else if (group.title === 'Categoría') {
+      this.catalog.setCategory(this.catalog.categoryFilter() === option ? null : option);
+    }
+  }
+
+  protected clear(): void {
+    this.catalog.resetFilters();
+  }
 }

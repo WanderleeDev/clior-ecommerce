@@ -6,21 +6,22 @@
         type="search"
         placeholder="Buscar…"
         aria-label="Buscar productos"
+        (input)="onSearch($event)"
         class="w-full bg-transparent text-sm outline-none placeholder:text-muted"
       />
     </label>
     <label class="flex cursor-pointer items-center gap-2 rounded-full border border-line bg-background px-4 py-2.5 text-sm font-medium">
-      <span class="flex-1">Ordenar: Más vendidos</span>
+      <span class="flex-1">Ordenar: {{ sortLabel() }}</span>
       <ngx-iconify icon="lucide:chevron-down" [size]="16" />
-      <select class="sr-only" aria-label="Ordenar productos">
-        <option>Más vendidos</option>
-        <option>Menor precio</option>
-        <option>Mayor precio</option>
-        <option>Mejor valorados</option>
+      <select class="sr-only" aria-label="Ordenar productos" (change)="onSort($event)">
+        <option value="">Más vendidos</option>
+        <option value="price_asc">Menor precio</option>
+        <option value="price_desc">Mayor precio</option>
       </select>
     </label>
     <button
       type="button"
+      (click)="clear()"
       class="inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent"
     >
       <ngx-iconify icon="lucide:rotate-ccw" [size]="16" />
@@ -29,7 +30,7 @@
   </div>
 
   <div class="divide-y divide-line border-y border-line">
-    @for (group of groups; track group.title) {
+    @for (group of groups(); track group.title) {
       <details class="filter-item group" name="shop-filters">
         <summary
           class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-bold [&::-webkit-details-marker]:hidden"
@@ -46,6 +47,8 @@
             <label class="flex cursor-pointer items-center gap-3 text-sm text-muted">
               <input
                 type="checkbox"
+                [checked]="group.selected === option"
+                (change)="toggle(group, option)"
                 class="h-4 w-4 rounded border-line accent-[var(--accent)]"
               />
               {{ option }}
