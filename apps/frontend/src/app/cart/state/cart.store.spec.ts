@@ -53,15 +53,20 @@ describe('CartStore', () => {
     expect(store.subtotal()).toBe(40);
   });
 
-  it('increments and decrements a line without dropping below one', () => {
+  it('increments and decrements a line, removing it when quantity reaches zero', () => {
     store.add(product('p1', 10));
 
     store.increment('p1');
     expect(store.lines()[0].qty).toBe(2);
 
     store.decrement('p1');
-    store.decrement('p1');
     expect(store.lines()[0].qty).toBe(1);
+
+    store.decrement('p1');
+    expect(store.lines()).toEqual([]);
+    expect(store.isEmpty()).toBe(true);
+    expect(store.count()).toBe(0);
+    expect(store.subtotal()).toBe(0);
   });
 
   it('removes a line and recalculates count and subtotal', () => {

@@ -49,13 +49,18 @@ export const CartStore = signalStore(
       if (line) toaster.info('Cantidad actualizada', `${line.product.name} · ${line.qty + 1}`);
     },
     decrement(id: string): void {
+      const line = store.lines().find((item) => item.product.id === id);
+      if (!line) return;
+      if (line.qty === 1) {
+        this.remove(id);
+        return;
+      }
       patchState(store, (state) => ({
-        lines: state.lines.map((line) =>
-          line.product.id === id ? { ...line, qty: Math.max(line.qty - 1, 1) } : line,
+        lines: state.lines.map((item) =>
+          item.product.id === id ? { ...item, qty: item.qty - 1 } : item,
         ),
       }));
-      const line = store.lines().find((item) => item.product.id === id);
-      if (line) toaster.info('Cantidad actualizada', `${line.product.name} · ${line.qty - 1}`);
+      toaster.info('Cantidad actualizada', `${line.product.name} · ${line.qty - 1}`);
     },
     remove(id: string): void {
       const line = store.lines().find((item) => item.product.id === id);
