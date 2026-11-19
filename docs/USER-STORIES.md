@@ -57,6 +57,7 @@ Impl. status: `Mock` (UI only) · `Partial` · `Real` · `Missing` (no UI yet).
 | ID | Story | As a… I want… so that… | Routes | Roadmap | Impl. | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
 | US-019 | Contactar a soporte | visitor, send a question through the contact form, get help before buying | `/contacto` | — (not in roadmap yet) | Mock | mail transport (D-10) |
+| [US-020](user-histories/US-020-catalog-categories.md) | Categorías reales del catálogo | 10 pet categories in seed and BD plus public `GET /api/categories` | `/catalogo` | P2-1 | Done | Real |
 
 ### Enabler (not a customer story)
 
