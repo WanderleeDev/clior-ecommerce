@@ -4,6 +4,9 @@
 packages:
   - 'apps/backend'
 
+overrides:
+  '@angular-devkit/architect': 0.2202.8
+
 allowBuilds:
   '@parcel/watcher': true
   '@prisma/client': true
@@ -17,3 +20,24 @@ allowBuilds:
   msgpackr-extract: true
   nx: true
   prisma: true
+
+minimumReleaseAgeExclude:
+  - '@angular-devkit/architect@0.2202.8 || 0.2203.0'
+  - '@angular-devkit/build-angular@22.3.0'
+  - '@angular-devkit/build-webpack@0.2203.0'
+  - '@angular-devkit/core@22.2.8 || 22.3.0'
+  - '@angular-devkit/schematics@22.3.0'
+  - '@angular/build@22.3.0'
+  - '@angular/cli@22.3.0'
+  - '@angular/common@22.3.0'
+  - '@angular/compiler-cli@22.3.0'
+  - '@angular/compiler@22.3.0'
+  - '@angular/core@22.3.0'
+  - '@angular/forms@22.3.0'
+  - '@angular/language-service@22.3.0'
+  - '@angular/platform-browser@22.3.0'
+  - '@angular/platform-server@22.3.0'
+  - '@angular/router@22.3.0'
+  - '@angular/ssr@22.3.0'
+  - '@ngtools/webpack@22.3.0'
+  - '@schematics/angular@22.3.0'
