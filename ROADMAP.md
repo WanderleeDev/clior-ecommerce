@@ -229,13 +229,13 @@ If front and API are on different hostnames, the refresh cookie becomes cross-si
 ### Phase 2 — Catalog end-to-end
 
 - [x] **P2-1** Backend `GET /api/categories` and `GET /api/brands` (public, DTOs, tests). *(US-007, US-020.)*
-- [ ] **P2-2** Extend `ProductDto` with `stock`, `categoryId`, `brandId`, and resolved `categoryName`/`brandName`. Update Swagger + controller tests.
-- [ ] **P2-3** `HttpProductAdapter` implementing `ProductRepositoryPort` (list with cursor, filters, sort; get by id).
-- [ ] **P2-4** Catalog pagination ("load more" with `nextCursor`) and filters bound to URL query params.
+- [ ] **P2-2** Extend `ProductDto` with `stock`, `categoryId`, `brandId`, and resolved `categoryName`/`brandName`. Update Swagger + controller tests. *(Still pending: US-005 adapter uses safe defaults for the missing fields.)*
+- [x] **P2-3** `HttpProductAdapter` implementing `ProductRepositoryPort` (list with cursor, filters, sort; get by id).
+- [ ] **P2-4** Catalog pagination ("load more" with `nextCursor`) and filters bound to URL query params. *(US-005 covers cursor + reactive filters via signals; URL query-param binding remains pending.)*
 - [x] **P2-5** Real brand list on `/marcas`. *(US-007.)*
 - [ ] **P2-6** Decide home data source (D3): API-driven featured/specials vs curated static with real links.
-- [ ] **P2-7** Remove `MockProductAdapter` from default providers (keep for tests).
-- [ ] **P2-8** Introduce an application view model so API shape never leaks into views.
+- [x] **P2-7** Remove `MockProductAdapter` from default providers (keep for tests).
+- [x] **P2-8** Introduce an application view model so API shape never leaks into views.
 - [ ] **P2-9** Product images: `ProductImage` model (`url`, `alt`, `slot`, `position`) + migration, `images[]` in `ProductDto`, seed the catalog from `data/IMAGE-CATALOG.md`, and `ViewProductsUseCase` thumbs from the product's own images instead of related products (`application/view-products.use-case.ts:43`). **AC**: detail gallery shows the product's 4 images (`front`, `angle`, `detail`, `lifestyle`); `ProductCard` uses `front`; no related-product images leak into thumbs.
 - **AC**: catalog, filters, pagination, detail and brands work against the real backend; loading/empty/error states exist; all 4 themes verified.
 
