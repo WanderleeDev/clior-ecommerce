@@ -1,7 +1,7 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { NgxIconify } from 'ngx-iconify-stack';
 import { SectionTag } from '../../../shared/components/section-tag';
-import { CATEGORIES } from '../../../products/infrastructure/adapters/mock-product.adapter';
+import { ContentUsecase } from '../../../shared/content/application/content.usecase';
 
 @Component({
   selector: 'app-categories-accordion',
@@ -26,7 +26,7 @@ import { CATEGORIES } from '../../../products/infrastructure/adapters/mock-produ
           />
         </div>
         <div class="divide-y divide-line border-y border-line">
-          @for (cat of categories; track cat.slug; let i = $index) {
+          @for (cat of categories(); track cat.slug; let i = $index) {
             <div class="py-6">
               <button
                 type="button"
@@ -74,10 +74,11 @@ import { CATEGORIES } from '../../../products/infrastructure/adapters/mock-produ
   `,
 })
 export class CategoriesAccordion {
-  protected readonly categories = CATEGORIES;
+  private readonly content = inject(ContentUsecase);
+  protected readonly categories = this.content.categories;
   protected readonly open = signal(0);
 
   protected active() {
-    return this.categories[this.open()];
+    return this.categories()[this.open()];
   }
 }

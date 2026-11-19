@@ -3,7 +3,7 @@
     Compra por antojo <span class="text-muted">de tu peludo.</span>
   </h2>
   <div class="mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 lg:grid lg:grid-cols-8 lg:overflow-visible lg:pb-0">
-    @for (cat of categories; track cat.slug) {
+    @for (cat of categories(); track cat.slug) {
       <a
         [href]="'/catalogo?categoria=' + cat.slug"
         class="group flex w-28 shrink-0 snap-center flex-col items-center gap-3 lg:w-auto"

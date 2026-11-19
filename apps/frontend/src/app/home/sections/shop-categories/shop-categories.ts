@@ -1,6 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgxIconify } from 'ngx-iconify-stack';
-import { SHOP_CATEGORIES } from '../../../products/infrastructure/adapters/mock-product.adapter';
+import { ContentUsecase } from '../../../shared/content/application/content.usecase';
 
 @Component({
   selector: 'app-shop-categories',
@@ -9,5 +9,6 @@ import { SHOP_CATEGORIES } from '../../../products/infrastructure/adapters/mock-
   templateUrl: './shop-categories.html',
 })
 export class ShopCategories {
-  protected readonly categories = SHOP_CATEGORIES;
+  private readonly content = inject(ContentUsecase);
+  protected readonly categories = this.content.shopCategories;
 }

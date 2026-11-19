@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { TESTIMONIALS } from '../../../products/infrastructure/adapters/mock-product.adapter';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ContentUsecase } from '../../../shared/content/application/content.usecase';
 
 @Component({
   selector: 'app-testimonials',
@@ -18,7 +18,7 @@ import { TESTIMONIALS } from '../../../products/infrastructure/adapters/mock-pro
         </h2>
       </div>
       <div class="mt-10 grid gap-5 md:grid-cols-3">
-        @for (t of testimonials; track t.owner) {
+        @for (t of testimonials(); track t.owner) {
           <figure
             class="flex flex-col rounded-2xl border border-line bg-surface p-6"
           >
@@ -44,5 +44,6 @@ import { TESTIMONIALS } from '../../../products/infrastructure/adapters/mock-pro
   `,
 })
 export class Testimonials {
-  protected readonly testimonials = TESTIMONIALS;
+  private readonly content = inject(ContentUsecase);
+  protected readonly testimonials = this.content.testimonials;
 }

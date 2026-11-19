@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { TRUST_STATS } from '../../../products/infrastructure/adapters/home-data.adapter';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ContentUsecase } from '../../../shared/content/application/content.usecase';
 
 @Component({
   selector: 'app-trust-bar',
@@ -13,7 +13,7 @@ import { TRUST_STATS } from '../../../products/infrastructure/adapters/home-data
     >
       <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
-          @for (stat of stats; track stat.label) {
+          @for (stat of stats(); track stat.label) {
             <div>
               <p class="font-display text-3xl font-extrabold md:text-4xl">
                 {{ stat.value
@@ -29,5 +29,6 @@ import { TRUST_STATS } from '../../../products/infrastructure/adapters/home-data
   `,
 })
 export class TrustBar {
-  protected readonly stats = TRUST_STATS;
+  private readonly content = inject(ContentUsecase);
+  protected readonly stats = this.content.trustStats;
 }
