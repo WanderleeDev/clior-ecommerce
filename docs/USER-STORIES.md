@@ -40,7 +40,7 @@ Impl. status: `Mock` (UI only) · `Partial` · `Real` · `Missing` (no UI yet).
 
 | ID | Story | As a… I want… so that… | Routes | Roadmap | Impl. | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| US-012 | Gestionar mi perfil | logged-in customer, view/edit my name and change my password, keep my account up to date and secure | `/cuenta/perfil` | P6-1 | Mock | US-001 |
+| [US-012](user-histories/US-012-profile.md) | Gestionar mi perfil | logged-in customer, view/edit my name and change my password, keep my account up to date and secure | `/cuenta/perfil` | P6-1 | Done | Real |
 | US-013 | Gestionar mis direcciones | logged-in customer, save, edit and default shipping addresses, check out faster next time | `/cuenta/direcciones` | P4-7, P6-3 | Missing | US-001 |
 | US-014 | Reseñar productos | customer with a verified purchase, read and write product reviews, help other pet owners decide | `/producto/:id` (reviews) | P7-1..P7-3, D5 | Mock | US-006, US-009 |
 
