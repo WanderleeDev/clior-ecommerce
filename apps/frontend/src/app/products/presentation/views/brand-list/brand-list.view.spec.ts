@@ -1,6 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { Subject, type Observable } from 'rxjs';
+import { of, Subject, type Observable } from 'rxjs';
 import type { Brand } from '../../../domain/models/product.model';
 import { ViewBrandsUsecase } from '../../../domain/ports/in/view-brands.usecase';
 import { BrandListView } from './brand-list.view';
@@ -12,6 +12,10 @@ class FakeBrands extends ViewBrandsUsecase {
   override list(): Observable<Brand[]> {
     this.listCalls++;
     return this.subject.asObservable();
+  }
+
+  override options(): Observable<Array<{ id: string; name: string }>> {
+    return of([]);
   }
 
   emit(brands: Brand[]): void {

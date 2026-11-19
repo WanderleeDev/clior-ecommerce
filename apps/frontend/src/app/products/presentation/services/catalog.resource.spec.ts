@@ -1,153 +1,90 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import type { Product } from '../../domain/models/product.model';
-import type { ProductPage } from '../data/catalog.models';
-import { CATALOG_PAGE_SIZE, CatalogResource } from './catalog.resource';
+import type { CatalogOption } from '../data/catalog.models';
+import { BrandsResource } from '../resources/brands.resource';
+import { CategoriesResource } from '../resources/categories.resource';
+import { ProductsResource } from '../resources/products.resource';
+import { CatalogResource } from './catalog.resource';
 
-const makeProduct = (id: string, brand = 'Clior'): Product => ({
-  id,
-  brand,
-  name: `Producto ${id}`,
-  price: 10,
-  rating: 4,
-  reviews: 2,
-  image: '/image.png',
-  imageAlt: 'Imagen',
-  category: 'Alimento',
-});
+class FakeProducts {
+  readonly items = signal<Product[]>([]);
+  readonly nextCursor = signal<string | null>(null);
+  readonly hasMore = signal(false);
+  readonly isLoading = signal(false);
+  readonly error = signal<unknown>(undefined);
+  readonly brandFilter = signal<string | null>(null);
+  readonly categoryFilter = signal<string | null>(null);
+  readonly searchTerm = signal('');
+  readonly sortTerm = signal<string | null>(null);
+  readonly setSearch = vi.fn();
+  readonly setSort = vi.fn();
+  readonly setBrand = vi.fn();
+  readonly setCategory = vi.fn();
+  readonly setPriceRange = vi.fn();
+  readonly setInStock = vi.fn();
+  readonly resetFilters = vi.fn();
+  readonly loadMore = vi.fn();
+  readonly page = { isLoading: this.isLoading, error: this.error };
+}
 
-const makePage = (
-  items: Product[],
-  nextCursor: string | null,
-  hasMore: boolean,
-): ProductPage => ({ items, nextCursor, prevCursor: null, hasMore });
-
-async function settle(): Promise<void> {
-  for (let index = 0; index < 6; index++) {
-    await Promise.resolve();
-  }
-  TestBed.flushEffects();
+class FakeOptions {
+  readonly options = signal<CatalogOption[]>([]);
 }
 
 describe('CatalogResource', () => {
+  let products: FakeProducts;
+  let brands: FakeOptions;
+  let categories: FakeOptions;
   let catalog: CatalogResource;
-  let http: HttpTestingController;
 
   beforeEach(() => {
+    products = new FakeProducts();
+    brands = new FakeOptions();
+    categories = new FakeOptions();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        CatalogResource,
+        { provide: ProductsResource, useValue: products },
+        { provide: BrandsResource, useValue: brands },
+        { provide: CategoriesResource, useValue: categories },
+      ],
     });
     catalog = TestBed.inject(CatalogResource);
-    http = TestBed.inject(HttpTestingController);
-    TestBed.flushEffects();
   });
 
-  afterEach(() => http.verify());
-
-  function productRequest(): ReturnType<HttpTestingController['expectOne']> {
-    return http.expectOne((request) => request.url === '/api/products');
-  }
-
-  async function flushOptions(): Promise<void> {
-    http
-      .expectOne((request) => request.url === '/api/brands')
-      .flush([
-        { id: 'b1', name: 'Clior' },
-        { id: 'b2', name: 'Bark' },
-      ]);
-    http
-      .expectOne((request) => request.url === '/api/categories')
-      .flush([
-        { id: 'c1', name: 'Alimento' },
-        { id: 'c2', name: 'Snacks' },
-      ]);
-    await settle();
-  }
-
-  it('loads the first page with the declared limit and exposes real brand and category options', async () => {
-    const first = productRequest();
-    expect(first.request.method).toBe('GET');
-    expect(first.request.params.get('limit')).toBe(String(CATALOG_PAGE_SIZE));
-    expect(first.request.params.has('cursor')).toBe(false);
-    first.flush(makePage([makeProduct('1'), makeProduct('2')], null, false));
-    await flushOptions();
-    await settle();
-
-    expect(catalog.items()).toHaveLength(2);
-    expect(catalog.brandOptions().map((option) => option.name)).toEqual(['Clior', 'Bark']);
-    expect(catalog.categoryOptions().map((option) => option.name)).toEqual(['Alimento', 'Snacks']);
-    expect(catalog.hasMore()).toBe(false);
+  it('exposes product, loading, error and option signals from the three resources', () => {
+    expect(catalog.items).toBe(products.items);
+    expect(catalog.nextCursor).toBe(products.nextCursor);
+    expect(catalog.hasMore).toBe(products.hasMore);
+    expect(catalog.loading).toBe(products.isLoading);
+    expect(catalog.error).toBe(products.error);
+    expect(catalog.brandOptions).toBe(brands.options);
+    expect(catalog.categoryOptions).toBe(categories.options);
+    expect(catalog.brandFilter).toBe(products.brandFilter);
+    expect(catalog.categoryFilter).toBe(products.categoryFilter);
+    expect(catalog.searchTerm).toBe(products.searchTerm);
+    expect(catalog.sortTerm).toBe(products.sortTerm);
   });
 
-  it('re-fetches on search change, replaces items and cancels the previous request', async () => {
-    productRequest().flush(makePage([makeProduct('1')], null, false));
-    await flushOptions();
-
+  it('delegates every filter mutation and loadMore to the products resource', () => {
     catalog.setSearch('pollo');
-    TestBed.flushEffects();
-
-    const requests = http.match((request) => request.url === '/api/products');
-    expect(requests).toHaveLength(1);
-    expect(requests[0].request.params.get('search')).toBe('pollo');
-    requests[0].flush(makePage([makeProduct('9')], null, false));
-    await settle();
-
-    expect(catalog.items().map((product) => product.id)).toEqual(['9']);
-  });
-
-  it('appends the next cursor page instead of replacing accumulated items', async () => {
-    productRequest().flush(makePage([makeProduct('1')], 'cursor-2', true));
-    await flushOptions();
-    expect(catalog.hasMore()).toBe(true);
-
-    catalog.loadMore();
-    TestBed.flushEffects();
-
-    const next = productRequest();
-    expect(next.request.params.get('cursor')).toBe('cursor-2');
-    next.flush(makePage([makeProduct('2')], null, false));
-    await settle();
-
-    expect(catalog.items().map((product) => product.id)).toEqual(['1', '2']);
-    expect(catalog.nextCursor()).toBeNull();
-    expect(catalog.hasMore()).toBe(false);
-  });
-
-  it('ignores loadMore without a next cursor and ignores repeated calls while loading', async () => {
-    productRequest().flush(makePage([makeProduct('1')], null, false));
-    await flushOptions();
-
-    catalog.loadMore();
-    TestBed.flushEffects();
-    expect(http.match((request) => request.url === '/api/products')).toHaveLength(0);
-  });
-
-  it('resolves a selected brand name to its id in the outgoing query', async () => {
-    productRequest().flush(makePage([makeProduct('1')], null, false));
-    await flushOptions();
-
-    catalog.setBrand('Bark');
-    TestBed.flushEffects();
-
-    const filtered = productRequest();
-    expect(filtered.request.params.get('brandId')).toBe('b2');
-    filtered.flush(makePage([makeProduct('2', 'Bark')], null, false));
-    await settle();
-  });
-
-  it('maps sort and category selections to query parameters', async () => {
-    productRequest().flush(makePage([makeProduct('1')], null, false));
-    await flushOptions();
-
     catalog.setSort('price_asc');
+    catalog.setBrand('Bark');
     catalog.setCategory('Snacks');
-    TestBed.flushEffects();
+    catalog.setPriceRange(1, 2);
+    catalog.setInStock(true);
+    catalog.resetFilters();
+    catalog.loadMore();
 
-    const filtered = productRequest();
-    expect(filtered.request.params.get('sort')).toBe('price_asc');
-    expect(filtered.request.params.get('categoryId')).toBe('c2');
-    filtered.flush(makePage([makeProduct('3')], null, false));
-    await settle();
+    expect(products.setSearch).toHaveBeenCalledWith('pollo');
+    expect(products.setSort).toHaveBeenCalledWith('price_asc');
+    expect(products.setBrand).toHaveBeenCalledWith('Bark');
+    expect(products.setCategory).toHaveBeenCalledWith('Snacks');
+    expect(products.setPriceRange).toHaveBeenCalledWith(1, 2);
+    expect(products.setInStock).toHaveBeenCalledWith(true);
+    expect(products.resetFilters).toHaveBeenCalledOnce();
+    expect(products.loadMore).toHaveBeenCalledOnce();
   });
 });

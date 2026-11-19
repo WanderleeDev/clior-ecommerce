@@ -6,8 +6,19 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { vi } from 'vitest';
+import { ViewBrandsUseCase } from '../../../application/view-brands.use-case';
+import { ViewProductsUseCase } from '../../../application/view-products.use-case';
 import type { Product } from '../../../domain/models/product.model';
-import type { ProductPage } from '../../data/catalog.models';
+import { ViewBrandsUsecase } from '../../../domain/ports/in/view-brands.usecase';
+import { ViewProductsUsecase } from '../../../domain/ports/in/view-products.usecase';
+import { BrandRepositoryPort } from '../../../domain/ports/out/brand-repository.port';
+import {
+  type ProductPage,
+  ProductRepositoryPort,
+} from '../../../domain/ports/out/product-repository.port';
+import { ProductDomainService } from '../../../domain/services/product-domain.service';
+import { HttpBrandAdapter } from '../../../infrastructure/adapters/http-brand.adapter';
+import { HttpProductAdapter } from '../../../infrastructure/adapters/http-product.adapter';
 import { CATALOG_ROW_HEIGHT } from '../../services/catalog.resource';
 import { ProductListView } from './product-list.view';
 
@@ -72,6 +83,7 @@ describe('ProductListView', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    vi.useFakeTimers();
     params$ = new BehaviorSubject<ParamMap>(convertToParamMap({}));
     FakeIntersectionObserver.callback = undefined;
     FakeIntersectionObserver.observed = [];
@@ -82,6 +94,11 @@ describe('ProductListView', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        ProductDomainService,
+        { provide: ProductRepositoryPort, useClass: HttpProductAdapter },
+        { provide: BrandRepositoryPort, useClass: HttpBrandAdapter },
+        { provide: ViewProductsUsecase, useClass: ViewProductsUseCase },
+        { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
         { provide: ActivatedRoute, useValue: { queryParamMap: params$ } },
       ],
     }).compileComponents();
@@ -94,14 +111,14 @@ describe('ProductListView', () => {
   });
 
   afterEach(() => {
-    http.verify();
+    vi.useRealTimers();
+    if (http) http.verify();
     vi.unstubAllGlobals();
   });
 
   async function settle(): Promise<void> {
-    for (let index = 0; index < 6; index++) {
-      await Promise.resolve();
-    }
+    TestBed.flushEffects();
+    await vi.advanceTimersByTimeAsync(0);
     TestBed.flushEffects();
     fixture.detectChanges();
   }

@@ -127,12 +127,8 @@ export class ProductListView implements AfterViewInit {
     { initialValue: null as string | null },
   );
 
-  readonly visibleItems = computed(() => {
-    return this.catalog.items();
-  });
-
   readonly rows = computed<Product[][]>(() => {
-    const items = this.visibleItems();
+    const items = this.catalog.items();
     const rows: Product[][] = [];
     for (let index = 0; index < items.length; index += CATALOG_COLUMNS) {
       rows.push(items.slice(index, index + CATALOG_COLUMNS));
@@ -175,7 +171,7 @@ export class ProductListView implements AfterViewInit {
   }
 
   protected trackRow(_: number, row: Product[]): string {
-    return row[0]?.id ?? '';
+    return row.map((product) => product.id).join('|');
   }
 
   private tryLoadMore(scroller: HTMLElement): void {

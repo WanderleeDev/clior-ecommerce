@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import type { Review } from '../../domain/models/product.model';
 import {
   type ProductListQuery,
   type ProductPage,
@@ -120,12 +119,5 @@ describe('HttpProductAdapter', () => {
       imageAlt: 'X',
       category: '',
     });
-  });
-
-  it('getReviews returns a safe empty list without requesting an endpoint', () => {
-    let result: Review[] | undefined;
-    adapter.getReviews('p1').subscribe((value) => (result = value));
-
-    expect(result).toEqual([]);
   });
 });

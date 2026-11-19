@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { debounce, FormField, form } from '@angular/forms/signals';
+import { FormField, form } from '@angular/forms/signals';
 import { NgxIconify } from 'ngx-iconify-stack';
 import { CatalogResource } from '../../services/catalog.resource';
 
@@ -21,9 +21,7 @@ export class ShopFilters {
   private readonly catalog = inject(CatalogResource);
 
   private readonly searchModel = signal({ search: '' });
-  protected readonly searchForm = form(this.searchModel, (path) => {
-    debounce(path.search, 300);
-  });
+  protected readonly searchForm = form(this.searchModel);
 
   protected readonly groups = computed<FilterGroup[]>(() => [
     {
