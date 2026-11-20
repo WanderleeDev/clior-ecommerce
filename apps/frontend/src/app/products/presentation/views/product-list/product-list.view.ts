@@ -64,6 +64,21 @@ import {
       .catalog-row { column-gap: 12px; row-gap: 12px; padding-block: 6px; }
     }
     .catalog-status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+    .catalog-loading-overlay {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-line, #ddd);
+      background: var(--color-surface, #fff);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
     .catalog-spinner { width: 18px; height: 18px; border: 2px solid var(--color-line, #ddd); border-top-color: var(--color-accent, #0a7); border-radius: 50%; animation: catalog-spin 700ms linear infinite; }
     @keyframes catalog-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .catalog-spinner { animation-duration: 2s; } }
@@ -101,21 +116,20 @@ import {
                 Reintentar
               </button>
             </div>
-          } @else {
-            @if (catalog.loading() && catalog.items().length === 0) {
-              <div class="catalog-status mb-4 text-muted" role="status" aria-live="polite">
-                <span class="catalog-spinner" aria-hidden="true"></span>
-                Cargando productos…
-              </div>
-            } @else if (catalog.loading()) {
-              <div class="catalog-status py-2 text-sm text-muted" role="status" aria-live="polite">
-                <span class="catalog-spinner" aria-hidden="true"></span>
-                Cargando más productos…
-              </div>
-            }
+          } @else if (catalog.loading() && catalog.items().length === 0) {
+            <div class="catalog-status mb-4 text-muted" role="status" aria-live="polite">
+              <span class="catalog-spinner" aria-hidden="true"></span>
+              Cargando productos…
+            </div>
           }
 
           <div class="catalog-wrap">
+          @if (catalog.loading() && catalog.items().length > 0) {
+            <div class="catalog-loading-overlay" role="status" aria-live="polite">
+              <span class="catalog-spinner" aria-hidden="true"></span>
+              <span class="text-sm text-muted">Actualizando productos…</span>
+            </div>
+          }
           <cdk-virtual-scroll-viewport
             class="catalog-viewport w-full"
             style="height: 640px"
@@ -169,7 +183,7 @@ export class ProductListView implements AfterViewInit {
   );
 
   protected readonly rowHeight = computed(() =>
-    this.columns() === CATALOG_COLUMNS_MOBILE ? 520 : this.columns() === CATALOG_COLUMNS_TABLET ? 500 : CATALOG_ROW_HEIGHT,
+    this.columns() === CATALOG_COLUMNS_MOBILE ? 560 : this.columns() === CATALOG_COLUMNS_TABLET ? 530 : CATALOG_ROW_HEIGHT,
   );
 
   private readonly viewport = viewChild.required(CdkVirtualScrollViewport);

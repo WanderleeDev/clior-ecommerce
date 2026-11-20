@@ -26,6 +26,7 @@ import { CategoriesResource } from './categories.resource';
 
 export { CATALOG_PAGE_SIZE } from '../data/catalog.models';
 
+
 interface LoadedPage {
   page: ProductPage;
   append: boolean;
