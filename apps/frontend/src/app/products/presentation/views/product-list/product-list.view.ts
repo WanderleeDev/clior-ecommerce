@@ -51,11 +51,18 @@ import {
       scroll-behavior: auto;
     }
     .catalog-row {
-      gap: 20px;
+      column-gap: 20px;
+      row-gap: 20px;
+      padding-block: 10px;
       transition: opacity 180ms ease;
     }
-    @media (max-width: 1023px) { .catalog-row { gap: 16px; } }
-    @media (max-width: 639px) { .catalog-row { gap: 12px; } }
+    .catalog-row:first-child { padding-top: 0; }
+    @media (max-width: 1023px) {
+      .catalog-row { column-gap: 16px; row-gap: 16px; padding-block: 8px; }
+    }
+    @media (max-width: 639px) {
+      .catalog-row { column-gap: 12px; row-gap: 12px; padding-block: 6px; }
+    }
     .catalog-status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
     .catalog-spinner { width: 18px; height: 18px; border: 2px solid var(--color-line, #ddd); border-top-color: var(--color-accent, #0a7); border-radius: 50%; animation: catalog-spin 700ms linear infinite; }
     @keyframes catalog-spin { to { transform: rotate(360deg); } }
@@ -118,7 +125,7 @@ import {
               *cdkVirtualFor="let row of rows(); trackBy: trackRow"
               [style.height.px]="rowHeight()"
               [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'"
-              class="catalog-row grid items-start px-1 py-2"
+              class="catalog-row grid items-start px-1"
             >
               @for (product of row; track product.id) {
                 <app-product-card [product]="product" />
