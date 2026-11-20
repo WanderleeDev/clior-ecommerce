@@ -159,4 +159,18 @@ describe('ProductsResource', () => {
     expect(resource.page.isLoading()).toBe(false);
     expect(resource.page.error()).toBeUndefined();
   });
+
+
+  it('refetches with the new sort when setSort changes', async () => {
+    usecase.pages.push(page([product('1')]));
+    await settle();
+    expect(usecase.queries[0].sort).toBe('newest');
+
+    resource.setSort('price_asc');
+    usecase.pages.push(page([product('2')]));
+    await settle();
+
+    expect(usecase.queries).toHaveLength(2);
+    expect(usecase.queries[1].sort).toBe('price_asc');
+  });
 });
