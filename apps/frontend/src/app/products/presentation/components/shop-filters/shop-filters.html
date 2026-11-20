@@ -6,8 +6,7 @@
         type="search"
         placeholder="Buscar…"
         aria-label="Buscar productos"
-        [formField]="filterForm.search"
-        (input)="onSearch($event)"
+        [formField]="filterForm().search"
         class="w-full bg-transparent text-sm outline-none placeholder:text-muted"
       />
     </label>
@@ -17,8 +16,7 @@
       <select
         class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         aria-label="Ordenar productos"
-        [formField]="filterForm.sort"
-        (change)="onSort($event)"
+        [formField]="filterForm().sort"
       >
         <option value="">Más vendidos</option>
         <option value="price_asc">Menor precio</option>
@@ -27,7 +25,7 @@
     </label>
     <button
       type="button"
-      (click)="clear()"
+      (click)="reset()"
       class="inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent"
     >
       <ngx-iconify icon="lucide:rotate-ccw" [size]="16" />
