@@ -108,23 +108,26 @@ import {
             </p>
           }
 
-          @if (catalog.error()) {
-            <div class="rounded-2xl border border-line bg-surface p-8 text-center" role="alert">
-              <p class="font-display text-xl font-bold">No pudimos cargar el catálogo</p>
-              <p class="mt-2 text-muted">Revisa tu conexión e inténtalo de nuevo.</p>
-              <button type="button" (click)="catalog.reload()" class="mt-4 inline-flex items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-bold text-accent-ink">
-                Reintentar
-              </button>
-            </div>
-          } @else if (catalog.loading() && catalog.items().length === 0) {
-            <div class="catalog-status mb-4 text-muted" role="status" aria-live="polite">
-              <span class="catalog-spinner" aria-hidden="true"></span>
-              Cargando productos…
-            </div>
+          @switch (catalog.status()) {
+            @case ('error') {
+              <div class="rounded-2xl border border-line bg-surface p-8 text-center" role="alert">
+                <p class="font-display text-xl font-bold">No pudimos cargar el catálogo</p>
+                <p class="mt-2 text-muted">Revisa tu conexión e inténtalo de nuevo.</p>
+                <button type="button" (click)="catalog.reload()" class="mt-4 inline-flex items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-bold text-accent-ink">
+                  Reintentar
+                </button>
+              </div>
+            }
+            @case ('loading') {
+              <div class="catalog-status mb-4 text-muted" role="status" aria-live="polite">
+                <span class="catalog-spinner" aria-hidden="true"></span>
+                Cargando productos…
+              </div>
+            }
           }
 
           <div class="catalog-wrap">
-          @if (catalog.loading() && catalog.items().length > 0) {
+          @if (catalog.status() === 'reloading') {
             <div class="catalog-loading-overlay" role="status" aria-live="polite">
               <span class="catalog-spinner" aria-hidden="true"></span>
               <span class="text-sm text-muted">Actualizando productos…</span>

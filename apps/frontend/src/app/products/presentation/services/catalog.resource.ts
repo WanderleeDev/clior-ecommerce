@@ -23,6 +23,7 @@ export class CatalogResource {
   readonly hasMore = this.products.hasMore;
   readonly loading = this.products.page.isLoading;
   readonly error = this.products.page.error;
+  readonly status = this.products.page.status;
   readonly brandOptions = this.brands.options;
   readonly categoryOptions = this.categories.options;
   readonly brandFilter = this.products.brandFilter;
