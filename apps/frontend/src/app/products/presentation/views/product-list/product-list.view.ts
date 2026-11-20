@@ -67,6 +67,38 @@ import {
     .catalog-spinner { width: 18px; height: 18px; border: 2px solid var(--color-line, #ddd); border-top-color: var(--color-accent, #0a7); border-radius: 50%; animation: catalog-spin 700ms linear infinite; }
     @keyframes catalog-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .catalog-spinner { animation-duration: 2s; } }
+    .catalog-skeleton {
+      position: absolute;
+      inset: 0 0 auto 0;
+      z-index: 3;
+      background: var(--color-background, #fff);
+      display: grid;
+      grid-template-columns: repeat(var(--catalog-cols, 3), minmax(0, 1fr));
+      gap: 20px;
+      padding-block: 10px;
+    }
+    .catalog-skeleton:first-child { padding-top: 0; }
+    .skeleton-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--color-line, #ddd);
+      border-radius: 16px;
+      background: var(--color-surface, #fff);
+    }
+    .skeleton-block {
+      border-radius: 8px;
+      background: var(--color-line, #eee);
+      animation: catalog-pulse 1.4s ease-in-out infinite;
+    }
+    .skeleton-image { aspect-ratio: 1; }
+    .skeleton-line { height: 14px; }
+    .skeleton-line.short { width: 60%; }
+    @keyframes catalog-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton-block { animation: none; } }
+    @media (max-width: 1023px) { .catalog-skeleton { gap: 16px; } }
+    @media (max-width: 639px) { .catalog-skeleton { gap: 12px; } }
     @media (prefers-reduced-motion: reduce) {
       .catalog-row {
         transition: none;
@@ -94,6 +126,19 @@ import {
           }
 
           <div class="catalog-wrap">
+          @if (catalog.status() === 'loading') {
+            <div class="catalog-skeleton" [style.--catalog-cols]="columns()" aria-busy="true" aria-label="Cargando productos">
+              @for (n of skeletonRows; track n) {
+                @for (c of skeletonCols; track c) {
+                  <div class="skeleton-card">
+                    <div class="skeleton-block skeleton-image"></div>
+                    <div class="skeleton-block skeleton-line"></div>
+                    <div class="skeleton-block skeleton-line short"></div>
+                  </div>
+                }
+              }
+            </div>
+          }
           <cdk-virtual-scroll-viewport
             class="catalog-viewport w-full"
             style="height: 640px"
@@ -124,12 +169,6 @@ import {
               <div class="catalog-status py-3 text-sm text-red-500" role="alert">
                 <span>No pudimos cargar el catálogo.</span>
                 <button type="button" (click)="catalog.reload()" class="ml-2 font-bold underline">Reintentar</button>
-              </div>
-            }
-            @case ('loading') {
-              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
-                <span class="catalog-spinner" aria-hidden="true"></span>
-                <span>Cargando productos…</span>
               </div>
             }
             @case ('reloading') {
@@ -175,6 +214,9 @@ export class ProductListView implements AfterViewInit {
   protected readonly rowHeight = computed(() =>
     this.columns() === CATALOG_COLUMNS_MOBILE ? 560 : this.columns() === CATALOG_COLUMNS_TABLET ? 530 : CATALOG_ROW_HEIGHT,
   );
+
+  protected readonly skeletonRows = [0, 1];
+  protected readonly skeletonCols = [0, 1, 2];
 
   private readonly viewport = viewChild.required(CdkVirtualScrollViewport);
   private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');

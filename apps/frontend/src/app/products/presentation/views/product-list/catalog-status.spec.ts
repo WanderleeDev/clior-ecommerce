@@ -50,7 +50,8 @@ describe('ProductListView resource status states', () => {
 
     catalog.status.set('loading');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Cargando productos…');
+    expect(fixture.nativeElement.querySelector('.catalog-skeleton')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[aria-label="Cargando productos"]')).toBeTruthy();
 
     catalog.status.set('reloading');
     fixture.detectChanges();
@@ -66,7 +67,7 @@ describe('ProductListView resource status states', () => {
 
     catalog.status.set('resolved');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).not.toContain('Cargando');
+    expect(fixture.nativeElement.querySelector('.catalog-skeleton')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('No pudimos cargar');
   });
 });
