@@ -35,6 +35,10 @@ export class CatalogResource {
     this.products.reload();
   }
 
+  setFilters(filters: { search: string; sort: string; brand: string | null; category: string | null }): void {
+    this.products.setFilters(filters);
+  }
+
   setSearch(search: string): void {
     this.products.setSearch(search);
   }

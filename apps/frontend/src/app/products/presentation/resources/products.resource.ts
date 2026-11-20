@@ -114,6 +114,16 @@ export class ProductsResource {
   readonly searchTerm = computed(() => this.search());
   readonly sortTerm = computed(() => this.filters().sort);
 
+  setFilters(filters: { search: string; sort: string; brand: string | null; category: string | null }): void {
+    this.search.set(filters.search);
+    this.filters.set({
+      ...withoutSearch(EMPTY_FILTERS),
+      sort: filters.sort || null,
+      brand: filters.brand,
+      category: filters.category,
+    });
+  }
+
   setSearch(search: string): void {
     this.search.set(search);
   }
