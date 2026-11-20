@@ -1,39 +1,33 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of, type Observable } from 'rxjs';
 import { vi } from 'vitest';
-import type { Product } from '../../domain/models/product.model';
+import { ViewProductsUsecase } from '../../domain/ports/in/view-products.usecase';
+import type {
+  ProductListQuery,
+  ProductPage,
+} from '../../domain/ports/out/product-repository.port';
 import type { CatalogOption } from '../data/catalog.models';
 import { BrandsResource } from '../resources/brands.resource';
 import { CategoriesResource } from '../resources/categories.resource';
-import { ProductsResource } from '../resources/products.resource';
 import { CatalogResource } from './catalog.resource';
 
+const emptyPage: ProductPage = {
+  items: [],
+  nextCursor: null,
+  prevCursor: null,
+  hasMore: false,
+};
+
 class FakeProducts {
-  readonly items = signal<Product[]>([]);
-  readonly nextCursor = signal<string | null>(null);
-  readonly hasMore = signal(false);
-  readonly isLoading = signal(false);
-  readonly error = signal<unknown>(undefined);
-  readonly brandFilter = signal<string | null>(null);
-  readonly categoryFilter = signal<string | null>(null);
-  readonly searchTerm = signal('');
-  readonly sortTerm = signal<string | null>(null);
-  readonly setSearch = vi.fn();
-  readonly setSort = vi.fn();
-  readonly setBrand = vi.fn();
-  readonly setCategory = vi.fn();
-  readonly setPriceRange = vi.fn();
-  readonly setInStock = vi.fn();
-  readonly resetFilters = vi.fn();
-  readonly loadMore = vi.fn();
-  readonly page = { isLoading: this.isLoading, error: this.error };
+  readonly list = vi.fn((): Observable<ProductPage> => of(emptyPage));
 }
 
 class FakeOptions {
   readonly options = signal<CatalogOption[]>([]);
 }
 
-describe('CatalogResource', () => {
+describe('CatalogResource port', () => {
   let products: FakeProducts;
   let brands: FakeOptions;
   let categories: FakeOptions;
@@ -46,7 +40,7 @@ describe('CatalogResource', () => {
     TestBed.configureTestingModule({
       providers: [
         CatalogResource,
-        { provide: ProductsResource, useValue: products },
+        { provide: ViewProductsUsecase, useValue: products },
         { provide: BrandsResource, useValue: brands },
         { provide: CategoriesResource, useValue: categories },
       ],
@@ -54,37 +48,45 @@ describe('CatalogResource', () => {
     catalog = TestBed.inject(CatalogResource);
   });
 
-  it('exposes product, loading, error and option signals from the three resources', () => {
-    expect(catalog.items).toBe(products.items);
-    expect(catalog.nextCursor).toBe(products.nextCursor);
-    expect(catalog.hasMore).toBe(products.hasMore);
-    expect(catalog.loading).toBe(products.isLoading);
-    expect(catalog.error).toBe(products.error);
-    expect(catalog.brandOptions).toBe(brands.options);
-    expect(catalog.categoryOptions).toBe(categories.options);
-    expect(catalog.brandFilter).toBe(products.brandFilter);
-    expect(catalog.categoryFilter).toBe(products.categoryFilter);
-    expect(catalog.searchTerm).toBe(products.searchTerm);
-    expect(catalog.sortTerm).toBe(products.sortTerm);
+  it('lists products through the usecase with the given query', () => {
+    const query: ProductListQuery = { limit: 24, sort: 'price_asc', search: 'pollo' };
+    let received: ProductPage | undefined;
+
+    catalog.list(query).subscribe((page) => (received = page));
+
+    expect(products.list).toHaveBeenCalledExactlyOnceWith(query);
+    expect(received).toBe(emptyPage);
   });
 
-  it('delegates every filter mutation and loadMore to the products resource', () => {
-    catalog.setSearch('pollo');
-    catalog.setSort('price_asc');
-    catalog.setBrand('Bark');
-    catalog.setCategory('Snacks');
-    catalog.setPriceRange(1, 2);
-    catalog.setInStock(true);
-    catalog.resetFilters();
-    catalog.loadMore();
+  it('exposes brand and category option signals from the read resources', () => {
+    expect(catalog.brandOptions).toBe(brands.options);
+    expect(catalog.categoryOptions).toBe(categories.options);
+  });
 
-    expect(products.setSearch).toHaveBeenCalledWith('pollo');
-    expect(products.setSort).toHaveBeenCalledWith('price_asc');
-    expect(products.setBrand).toHaveBeenCalledWith('Bark');
-    expect(products.setCategory).toHaveBeenCalledWith('Snacks');
-    expect(products.setPriceRange).toHaveBeenCalledWith(1, 2);
-    expect(products.setInStock).toHaveBeenCalledWith(true);
-    expect(products.resetFilters).toHaveBeenCalledOnce();
-    expect(products.loadMore).toHaveBeenCalledOnce();
+  it('does not expose stateful resource members', () => {
+    const stateful = [
+      'items',
+      'status',
+      'loading',
+      'error',
+      'nextCursor',
+      'hasMore',
+      'filterForm',
+      'filterModel',
+      'setFilters',
+      'setSearch',
+      'setSort',
+      'setBrand',
+      'setCategory',
+      'setPriceRange',
+      'setInStock',
+      'resetFilters',
+      'loadMore',
+      'reload',
+    ];
+
+    for (const member of stateful) {
+      expect(member in catalog, `${member} must not be on the facade`).toBe(false);
+    }
   });
 });

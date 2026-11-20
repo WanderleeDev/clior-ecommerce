@@ -1,6 +1,6 @@
-import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { isPlatformServer } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { map } from 'rxjs';
+import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -10,13 +10,28 @@ import {
   effect,
   ElementRef,
   inject,
+  linkedSignal,
+  PLATFORM_ID,
+  resource,
+  signal,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { debounce, form } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
+import { firstValueFrom, map } from 'rxjs';
 import { ProductCard } from '../../components/product-card/product-card';
 import { ShopFilters } from '../../components/shop-filters/shop-filters';
+import {
+  type CatalogFilterValues,
+  EMPTY_CATALOG_FILTERS,
+} from '../../data/catalog.models';
 import type { Product } from '../../../domain/models/product.model';
+import type {
+  ProductListQuery,
+  ProductPage,
+} from '../../../domain/ports/out/product-repository.port';
+import { buildProductQuery, emptyProductPage } from '../../resources/products.resource';
 import {
   CATALOG_COLUMNS,
   CATALOG_ROW_HEIGHT,
@@ -24,6 +39,11 @@ import {
   CATALOG_COLUMNS_TABLET,
   CatalogResource,
 } from '../../services/catalog.resource';
+
+interface LoadedPage {
+  page: ProductPage;
+  append: boolean;
+}
 
 @Component({
   selector: 'app-product-list',
@@ -112,7 +132,11 @@ import {
           aria-label="Filtros de productos"
           class="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
         >
-          <app-shop-filters />
+          <app-shop-filters
+            [filterForm]="filterForm"
+            [brandOptions]="catalog.brandOptions()"
+            [categoryOptions]="catalog.categoryOptions()"
+          />
         </aside>
 
         <div>
@@ -126,7 +150,7 @@ import {
           }
 
           <div class="catalog-wrap">
-          @if (catalog.status() === 'loading') {
+          @if (page.status() === 'loading') {
             <div class="catalog-skeleton" [style.--catalog-cols]="columns()" aria-busy="true" aria-label="Cargando productos">
               @for (n of skeletonRows; track n) {
                 @for (c of skeletonCols; track c) {
@@ -159,7 +183,7 @@ import {
 
           <div #sentinel class="h-px" aria-hidden="true"></div>
 
-          @switch (catalog.status()) {
+          @switch (page.status()) {
             @case ('idle') {
               <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
                 <span>Sin resultados para mostrar.</span>
@@ -168,7 +192,7 @@ import {
             @case ('error') {
               <div class="catalog-status py-3 text-sm text-red-500" role="alert">
                 <span>No pudimos cargar el catálogo.</span>
-                <button type="button" (click)="catalog.reload()" class="ml-2 font-bold underline">Reintentar</button>
+                <button type="button" (click)="page.reload()" class="ml-2 font-bold underline">Reintentar</button>
               </div>
             }
             @case ('reloading') {
@@ -195,7 +219,56 @@ import {
 })
 export class ProductListView implements AfterViewInit {
   readonly catalog = inject(CatalogResource);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly breakpoints = inject(BreakpointObserver);
+
+  protected readonly filterModel = signal<CatalogFilterValues>({ ...EMPTY_CATALOG_FILTERS });
+  protected readonly filterForm = form(this.filterModel, (schema) => {
+    debounce(schema.search, 300);
+  });
+
+  private readonly cursor = linkedSignal({
+    source: () => this.filterForm().value(),
+    computation: (): string | null => null,
+  });
+
+  protected readonly page = resource<LoadedPage, ProductListQuery | undefined>({
+    params: () => {
+      if (isPlatformServer(this.platformId)) return undefined;
+      return buildProductQuery({
+        filters: this.filterForm().value(),
+        brands: this.catalog.brandOptions(),
+        categories: this.catalog.categoryOptions(),
+        cursor: this.cursor(),
+      });
+    },
+    loader: async ({ params }) => {
+      if (!params) return { page: emptyProductPage(), append: false };
+      const page = await firstValueFrom(this.catalog.list(params));
+      return { page, append: params.cursor !== undefined };
+    },
+  });
+
+  protected readonly items = linkedSignal<LoadedPage | undefined, Product[]>({
+    source: () => (this.page.hasValue() ? this.page.value() : undefined),
+    computation: (loaded, previous) => {
+      if (!loaded) return previous?.value ?? [];
+      return loaded.append
+        ? [...(previous?.value ?? []), ...loaded.page.items]
+        : loaded.page.items;
+    },
+  });
+
+  protected readonly nextCursor = computed(() =>
+    this.page.hasValue() ? this.page.value().page.nextCursor : null,
+  );
+
+  protected readonly hasMore = computed(() => {
+    if (!this.page.hasValue()) return false;
+    const { page } = this.page.value();
+    return page.hasMore && page.nextCursor !== null;
+  });
+
   protected readonly columns = toSignal(
     this.breakpoints
       .observe(['(max-width: 639px)', '(max-width: 1023px)'])
@@ -212,7 +285,11 @@ export class ProductListView implements AfterViewInit {
   );
 
   protected readonly rowHeight = computed(() =>
-    this.columns() === CATALOG_COLUMNS_MOBILE ? 560 : this.columns() === CATALOG_COLUMNS_TABLET ? 530 : CATALOG_ROW_HEIGHT,
+    this.columns() === CATALOG_COLUMNS_MOBILE
+      ? 560
+      : this.columns() === CATALOG_COLUMNS_TABLET
+        ? 530
+        : CATALOG_ROW_HEIGHT,
   );
 
   protected readonly skeletonRows = [0, 1];
@@ -228,7 +305,7 @@ export class ProductListView implements AfterViewInit {
   );
 
   readonly rows = computed<Product[][]>(() => {
-    const items = this.catalog.items();
+    const items = this.items();
     const rows: Product[][] = [];
     const columns = this.columns();
     for (let index = 0; index < items.length; index += columns) {
@@ -238,7 +315,7 @@ export class ProductListView implements AfterViewInit {
   });
 
   constructor() {
-    effect(() => this.catalog.setBrand(this.brandFromUrl()));
+    effect(() => this.filterForm.brand().value.set(this.brandFromUrl()));
   }
 
   ngAfterViewInit(): void {
@@ -275,8 +352,14 @@ export class ProductListView implements AfterViewInit {
     return row.map((product) => product.id).join('|');
   }
 
+  protected loadMore(): void {
+    const cursor = this.nextCursor();
+    if (!cursor || !this.hasMore() || this.page.isLoading()) return;
+    this.cursor.set(cursor);
+  }
+
   private tryLoadMore(scroller: HTMLElement): void {
     const remaining = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-    if (remaining <= 400) this.catalog.loadMore();
+    if (remaining <= 400) this.loadMore();
   }
 }

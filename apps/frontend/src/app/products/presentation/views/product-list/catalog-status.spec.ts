@@ -1,73 +1,157 @@
-import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { CatalogResource } from '../../services/catalog.resource';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+import { vi } from 'vitest';
+import { ViewBrandsUseCase } from '../../../application/view-brands.use-case';
+import { ViewCategoriesUseCase } from '../../../application/view-categories.use-case';
+import { ViewProductsUseCase } from '../../../application/view-products.use-case';
+import type { Product } from '../../../domain/models/product.model';
+import { ViewBrandsUsecase } from '../../../domain/ports/in/view-brands.usecase';
+import { ViewCategoriesUsecase } from '../../../domain/ports/in/view-categories.usecase';
+import { ViewProductsUsecase } from '../../../domain/ports/in/view-products.usecase';
+import { BrandRepositoryPort } from '../../../domain/ports/out/brand-repository.port';
+import { CategoryRepositoryPort } from '../../../domain/ports/out/category-repository.port';
+import type { ProductPage } from '../../../domain/ports/out/product-repository.port';
+import { ProductRepositoryPort } from '../../../domain/ports/out/product-repository.port';
+import { ProductDomainService } from '../../../domain/services/product-domain.service';
+import { HttpBrandAdapter } from '../../../infrastructure/adapters/http-brand.adapter';
+import { HttpCategoryAdapter } from '../../../infrastructure/adapters/http-category.adapter';
+import { HttpProductAdapter } from '../../../infrastructure/adapters/http-product.adapter';
 import { ProductListView } from './product-list.view';
 
-type Status = 'idle' | 'error' | 'loading' | 'reloading' | 'resolved' | 'local';
-
-class FakeCatalog {
-  readonly status = signal<Status>('resolved');
-  readonly items = signal([]);
-  readonly error = signal<unknown>(null);
-  readonly loading = signal(false);
-  readonly hasMore = signal(false);
-  readonly nextCursor = signal<string | null>(null);
-  readonly brandOptions = signal([]);
-  readonly categoryOptions = signal([]);
-  readonly brandFilter = signal<string | null>(null);
-  readonly categoryFilter = signal<string | null>(null);
-  readonly searchTerm = signal('');
-  readonly sortTerm = signal<string | null>(null);
-  readonly reload = vi.fn();
-  readonly loadMore = vi.fn();
-  readonly setSearch = vi.fn();
-  readonly setSort = vi.fn();
-  readonly setBrand = vi.fn();
-  readonly setCategory = vi.fn();
-  readonly setPriceRange = vi.fn();
-  readonly setInStock = vi.fn();
-  readonly resetFilters = vi.fn();
-}
-
 class IOStub {
-  observe(): void { return; }
-  unobserve(): void { return; }
-  disconnect(): void { return; }
-  takeRecords(): IntersectionObserverEntry[] { return []; }
+  observe(): void {
+    return;
+  }
+  unobserve(): void {
+    return;
+  }
+  disconnect(): void {
+    return;
+  }
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
 }
 
-describe('ProductListView resource status states', () => {
-  beforeAll(() => { vi.stubGlobal('IntersectionObserver', IOStub); });
+const product: Product = {
+  id: '1',
+  brand: 'Clior',
+  name: 'Producto 1',
+  price: 10,
+  rating: 4,
+  reviews: 2,
+  image: '/image.png',
+  imageAlt: 'Imagen',
+  category: 'Alimento',
+};
+
+const page: ProductPage = {
+  items: [product],
+  nextCursor: null,
+  prevCursor: null,
+  hasMore: false,
+};
+
+describe('ProductListView catalog status states', () => {
+  let fixture: ComponentFixture<ProductListView>;
+  let http: HttpTestingController;
+
+  beforeAll(() => {
+    vi.stubGlobal('IntersectionObserver', IOStub);
+  });
+
   afterAll(() => vi.unstubAllGlobals());
-  it('shows loading, reloading, error and resolved states from status()', async () => {
-    const catalog = new FakeCatalog();
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
     await TestBed.configureTestingModule({
       imports: [ProductListView],
-      providers: [provideRouter([]), { provide: CatalogResource, useValue: catalog }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        ProductDomainService,
+        { provide: ProductRepositoryPort, useClass: HttpProductAdapter },
+        { provide: BrandRepositoryPort, useClass: HttpBrandAdapter },
+        { provide: CategoryRepositoryPort, useClass: HttpCategoryAdapter },
+        { provide: ViewCategoriesUsecase, useClass: ViewCategoriesUseCase },
+        { provide: ViewProductsUsecase, useClass: ViewProductsUseCase },
+        { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: new BehaviorSubject(convertToParamMap({})) },
+        },
+      ],
     }).compileComponents();
-    const fixture = TestBed.createComponent(ProductListView);
-
-    catalog.status.set('loading');
+    fixture = TestBed.createComponent(ProductListView);
+    http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    TestBed.flushEffects();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function products() {
+    return http.match((request) => request.url === '/api/products');
+  }
+
+  async function settle(): Promise<void> {
+    TestBed.flushEffects();
+    await vi.advanceTimersByTimeAsync(0);
+    TestBed.flushEffects();
+    fixture.detectChanges();
+  }
+
+  it('renders the skeleton while the first page is loading', () => {
     expect(fixture.nativeElement.querySelector('.catalog-skeleton')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[aria-label="Cargando productos"]')).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('[aria-label="Cargando productos"]'),
+    ).toBeTruthy();
+  });
 
-    catalog.status.set('reloading');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Actualizando productos…');
+  it('shows the reloading message while a retry is in flight', async () => {
+    products().forEach((request) =>
+      request.flush('boom', { status: 500, statusText: 'Server Error' }),
+    );
+    await settle();
 
-    catalog.status.set('error');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('No pudimos cargar el catálogo');
-    const buttons = fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
-    const retry = Array.from(buttons).find((b) => b.textContent?.includes('Reintentar')) as HTMLButtonElement;
+    const retry = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.includes('Reintentar')) as HTMLButtonElement;
     retry.click();
-    expect(catalog.reload).toHaveBeenCalledTimes(1);
+    await settle();
 
-    catalog.status.set('resolved');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.catalog-skeleton')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Actualizando productos…');
+    products().forEach((request) => request.flush(page));
+    await settle();
+    expect(fixture.nativeElement.textContent).not.toContain('Actualizando productos…');
+  });
+
+  it('shows the error with Reintentar and reloads the resource on click', async () => {
+    products().forEach((request) =>
+      request.flush('boom', { status: 500, statusText: 'Server Error' }),
+    );
+    await settle();
+
+    expect(fixture.nativeElement.textContent).toContain('No pudimos cargar el catálogo');
+    const retry = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.includes('Reintentar')) as HTMLButtonElement;
+    expect(retry).toBeTruthy();
+
+    retry.click();
+    await settle();
+
+    const retried = products();
+    expect(retried).toHaveLength(1);
+    retried[0].flush(page);
+    await settle();
+
     expect(fixture.nativeElement.textContent).not.toContain('No pudimos cargar');
   });
 });

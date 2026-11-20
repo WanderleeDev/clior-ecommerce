@@ -1,7 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { type FieldTree, FormField } from '@angular/forms/signals';
 import { NgxIconify } from 'ngx-iconify-stack';
-import { CatalogResource } from '../../services/catalog.resource';
+import {
+  type CatalogFilterValues,
+  type CatalogOption,
+  EMPTY_CATALOG_FILTERS,
+} from '../../data/catalog.models';
 
 interface FilterGroup {
   title: string;
@@ -18,31 +22,25 @@ interface FilterGroup {
   styleUrl: './shop-filters.css',
 })
 export class ShopFilters {
-  private readonly catalog = inject(CatalogResource);
-
-  private readonly filterModel = signal({
-    search: '',
-    sort: '',
-    brand: null as string | null,
-    category: null as string | null,
-  });
-  protected readonly filterForm = form(this.filterModel);
+  readonly filterForm = input.required<FieldTree<CatalogFilterValues>>();
+  readonly brandOptions = input<CatalogOption[]>([]);
+  readonly categoryOptions = input<CatalogOption[]>([]);
 
   protected readonly groups = computed<FilterGroup[]>(() => [
     {
       title: 'Marca',
-      options: this.catalog.brandOptions().map((option) => option.name),
-      selected: this.filterModel().brand,
+      options: this.brandOptions().map((option) => option.name),
+      selected: this.filterForm()().value().brand,
     },
     {
       title: 'Categoría',
-      options: this.catalog.categoryOptions().map((option) => option.name),
-      selected: this.filterModel().category,
+      options: this.categoryOptions().map((option) => option.name),
+      selected: this.filterForm()().value().category,
     },
   ]);
 
   protected readonly sortLabel = computed(() => {
-    const sort = this.filterModel().sort;
+    const sort = this.filterForm()().value().sort;
     const labels: Record<string, string> = {
       price_asc: 'Menor precio',
       price_desc: 'Mayor precio',
@@ -50,33 +48,14 @@ export class ShopFilters {
     return sort ? labels[sort] ?? 'Más vendidos' : 'Más vendidos';
   });
 
-  protected onSearch(event: Event): void {
-    const search = (event.target as HTMLInputElement).value;
-    this.filterModel.update((value) => ({ ...value, search }));
-    this.apply();
-  }
-
-  protected onSort(event: Event): void {
-    const sort = (event.target as HTMLSelectElement).value;
-    this.filterModel.update((value) => ({ ...value, sort }));
-    this.apply();
-  }
-
   protected toggle(group: FilterGroup, option: string): void {
-    const field = group.title === 'Marca' ? 'brand' : 'category';
-    this.filterModel.update((value) => ({
-      ...value,
-      [field]: value[field] === option ? null : option,
-    }));
-    this.apply();
+    const field =
+      group.title === 'Marca' ? this.filterForm().brand() : this.filterForm().category();
+    field.value.update((current) => (current === option ? null : option));
   }
 
-  protected clear(): void {
-    this.filterModel.set({ search: '', sort: '', brand: null, category: null });
-    this.apply();
-  }
-
-  private apply(): void {
-    this.catalog.setFilters(this.filterModel());
+  protected reset(): void {
+    this.filterForm()().value.set({ ...EMPTY_CATALOG_FILTERS });
+    this.filterForm()().reset();
   }
 }

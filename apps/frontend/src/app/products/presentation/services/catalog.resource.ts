@@ -1,7 +1,13 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, type Signal } from '@angular/core';
+import type { Observable } from 'rxjs';
+import { ViewProductsUsecase } from '../../domain/ports/in/view-products.usecase';
+import type {
+  ProductListQuery,
+  ProductPage,
+} from '../../domain/ports/out/product-repository.port';
+import type { CatalogOption } from '../data/catalog.models';
 import { BrandsResource } from '../resources/brands.resource';
 import { CategoriesResource } from '../resources/categories.resource';
-import { ProductsResource } from '../resources/products.resource';
 
 export {
   CATALOG_COLUMNS,
@@ -14,60 +20,19 @@ export {
 
 @Injectable({ providedIn: 'root' })
 export class CatalogResource {
-  private readonly products = inject(ProductsResource);
+  private readonly products = inject(ViewProductsUsecase);
   private readonly brands = inject(BrandsResource);
   private readonly categories = inject(CategoriesResource);
 
-  readonly items = this.products.items;
-  readonly nextCursor = this.products.nextCursor;
-  readonly hasMore = this.products.hasMore;
-  readonly loading = this.products.page.isLoading;
-  readonly error = this.products.page.error;
-  readonly status = this.products.page.status;
-  readonly brandOptions = this.brands.options;
-  readonly categoryOptions = this.categories.options;
-  readonly brandFilter = this.products.brandFilter;
-  readonly categoryFilter = this.products.categoryFilter;
-  readonly searchTerm = this.products.searchTerm;
-  readonly sortTerm = this.products.sortTerm;
-
-  reload(): void {
-    this.products.reload();
+  list(query: ProductListQuery): Observable<ProductPage> {
+    return this.products.list(query);
   }
 
-  setFilters(filters: { search: string; sort: string; brand: string | null; category: string | null }): void {
-    this.products.setFilters(filters);
+  get brandOptions(): Signal<CatalogOption[]> {
+    return this.brands.options;
   }
 
-  setSearch(search: string): void {
-    this.products.setSearch(search);
-  }
-
-  setSort(sort: string | null): void {
-    this.products.setSort(sort);
-  }
-
-  setBrand(brand: string | null): void {
-    this.products.setBrand(brand);
-  }
-
-  setCategory(category: string | null): void {
-    this.products.setCategory(category);
-  }
-
-  setPriceRange(minPrice: number | null, maxPrice: number | null): void {
-    this.products.setPriceRange(minPrice, maxPrice);
-  }
-
-  setInStock(inStock: boolean | null): void {
-    this.products.setInStock(inStock);
-  }
-
-  resetFilters(): void {
-    this.products.resetFilters();
-  }
-
-  loadMore(): void {
-    this.products.loadMore();
+  get categoryOptions(): Signal<CatalogOption[]> {
+    return this.categories.options;
   }
 }

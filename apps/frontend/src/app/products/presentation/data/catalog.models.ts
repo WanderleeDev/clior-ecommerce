@@ -13,6 +13,20 @@ export interface CatalogFilters {
   inStock: boolean | null;
 }
 
+export interface CatalogFilterValues {
+  search: string;
+  sort: string;
+  brand: string | null;
+  category: string | null;
+}
+
+export const EMPTY_CATALOG_FILTERS: CatalogFilterValues = {
+  search: '',
+  sort: '',
+  brand: null,
+  category: null,
+};
+
 export const CATALOG_PAGE_SIZE = 24;
 export const CATALOG_ROW_HEIGHT = 512;
 export const CATALOG_COLUMNS = 3;
