@@ -22,7 +22,6 @@ import {
   CATALOG_ROW_HEIGHT,
   CATALOG_COLUMNS_MOBILE,
   CATALOG_COLUMNS_TABLET,
-  CATALOG_GAP,
   CatalogResource,
 } from '../../services/catalog.resource';
 
@@ -52,8 +51,15 @@ import {
       scroll-behavior: auto;
     }
     .catalog-row {
+      gap: 20px;
       transition: opacity 180ms ease;
     }
+    @media (max-width: 1023px) { .catalog-row { gap: 16px; } }
+    @media (max-width: 639px) { .catalog-row { gap: 12px; } }
+    .catalog-status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+    .catalog-spinner { width: 18px; height: 18px; border: 2px solid var(--color-line, #ddd); border-top-color: var(--color-accent, #0a7); border-radius: 50%; animation: catalog-spin 700ms linear infinite; }
+    @keyframes catalog-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .catalog-spinner { animation-duration: 2s; } }
     @media (prefers-reduced-motion: reduce) {
       .catalog-row {
         transition: none;
@@ -83,12 +89,23 @@ import {
           @if (catalog.error()) {
             <div class="rounded-2xl border border-line bg-surface p-8 text-center" role="alert">
               <p class="font-display text-xl font-bold">No pudimos cargar el catálogo</p>
-              <p class="mt-2 text-muted">Inténtalo de nuevo más tarde.</p>
+              <p class="mt-2 text-muted">Revisa tu conexión e inténtalo de nuevo.</p>
+              <button type="button" (click)="catalog.reload()" class="mt-4 inline-flex items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-bold text-accent-ink">
+                Reintentar
+              </button>
             </div>
-          }
-
-          @if (catalog.loading() && catalog.items().length === 0) {
-            <p class="mb-4 text-muted" role="status">Cargando productos…</p>
+          } @else {
+            @if (catalog.loading() && catalog.items().length === 0) {
+              <div class="catalog-status mb-4 text-muted" role="status" aria-live="polite">
+                <span class="catalog-spinner" aria-hidden="true"></span>
+                Cargando productos…
+              </div>
+            } @else if (catalog.loading()) {
+              <div class="catalog-status py-2 text-sm text-muted" role="status" aria-live="polite">
+                <span class="catalog-spinner" aria-hidden="true"></span>
+                Cargando más productos…
+              </div>
+            }
           }
 
           <div class="catalog-wrap">
@@ -99,9 +116,8 @@ import {
           >
             <div
               *cdkVirtualFor="let row of rows(); trackBy: trackRow"
-              [style.height.px]="rowHeight"
+              [style.height.px]="rowHeight()"
               [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'"
-              [style.gap.px]="gap"
               class="catalog-row grid items-start px-1 py-2"
             >
               @for (product of row; track product.id) {
@@ -145,7 +161,6 @@ export class ProductListView implements AfterViewInit {
     { initialValue: CATALOG_COLUMNS },
   );
 
-  protected readonly gap = CATALOG_GAP;
   protected readonly rowHeight = computed(() =>
     this.columns() === CATALOG_COLUMNS_MOBILE ? 520 : this.columns() === CATALOG_COLUMNS_TABLET ? 500 : CATALOG_ROW_HEIGHT,
   );

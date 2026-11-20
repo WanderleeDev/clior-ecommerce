@@ -38,4 +38,12 @@ describe('ToastCard (US-002)', () => {
     const withoutDescription = render('info', 'Solo título');
     expect(Array.from(withoutDescription.querySelectorAll('p'), (p) => p.textContent?.trim())).toEqual(['Solo título']);
   });
+
+
+  it('shows the Clior Pets logo instead of an icon', () => {
+    const element = render('info', 'Agregado al carrito');
+    const logo = element.querySelector('img[src="logo-mini.webp"]');
+    expect(logo).toBeTruthy();
+    expect(logo?.getAttribute('alt')).toBe('Clior Pets');
+  });
 });

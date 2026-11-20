@@ -94,6 +94,10 @@ export class ProductsResource {
     },
   });
 
+  reload(): void {
+    this.page.reload();
+  }
+
   readonly nextCursor = computed(() =>
     this.page.hasValue() ? this.page.value().page.nextCursor : null,
   );

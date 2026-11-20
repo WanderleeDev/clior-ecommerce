@@ -30,6 +30,10 @@ export class CatalogResource {
   readonly searchTerm = this.products.searchTerm;
   readonly sortTerm = this.products.sortTerm;
 
+  reload(): void {
+    this.products.reload();
+  }
+
   setSearch(search: string): void {
     this.products.setSearch(search);
   }

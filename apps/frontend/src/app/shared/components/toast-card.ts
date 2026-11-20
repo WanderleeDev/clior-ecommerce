@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { NgxIconify } from 'ngx-iconify-stack';
 
 export type ToastTone = 'info' | 'warning';
 
@@ -14,7 +13,7 @@ export type ToastTone = 'info' | 'warning';
 @Component({
   selector: 'app-toast-card',
   standalone: true,
-  imports: [NgxIconify],
+  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-foreground shadow-lg">
@@ -23,7 +22,7 @@ export type ToastTone = 'info' | 'warning';
         [class]="badgeClass()"
         aria-hidden="true"
       >
-        <ngx-iconify [icon]="icon()" [size]="18" />
+        <img src="logo-mini.webp" alt="Clior Pets" class="size-7 object-contain" />
       </span>
       <div class="min-w-0">
         <p class="font-display text-sm font-bold">{{ title() }}</p>
@@ -38,7 +37,6 @@ export class ToastCard {
   readonly title = input.required<string>();
   readonly description = input<string>();
   readonly tone = input<ToastTone>('info');
-  readonly icon = input('lucide:shield-check');
 
   protected readonly badgeClass = computed(() =>
     this.tone() === 'warning' ? 'bg-star/20 text-star' : 'bg-accent/15 text-accent',
