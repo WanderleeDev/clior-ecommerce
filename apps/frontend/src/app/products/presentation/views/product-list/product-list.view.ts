@@ -64,21 +64,6 @@ import {
       .catalog-row { column-gap: 12px; row-gap: 12px; padding-block: 6px; }
     }
     .catalog-status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
-    .catalog-loading-overlay {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 9999px;
-      border: 1px solid var(--color-line, #ddd);
-      background: var(--color-surface, #fff);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    }
     .catalog-spinner { width: 18px; height: 18px; border: 2px solid var(--color-line, #ddd); border-top-color: var(--color-accent, #0a7); border-radius: 50%; animation: catalog-spin 700ms linear infinite; }
     @keyframes catalog-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .catalog-spinner { animation-duration: 2s; } }
@@ -108,31 +93,7 @@ import {
             </p>
           }
 
-          @switch (catalog.status()) {
-            @case ('error') {
-              <div class="rounded-2xl border border-line bg-surface p-8 text-center" role="alert">
-                <p class="font-display text-xl font-bold">No pudimos cargar el catálogo</p>
-                <p class="mt-2 text-muted">Revisa tu conexión e inténtalo de nuevo.</p>
-                <button type="button" (click)="catalog.reload()" class="mt-4 inline-flex items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-bold text-accent-ink">
-                  Reintentar
-                </button>
-              </div>
-            }
-            @case ('loading') {
-              <div class="catalog-status mb-4 text-muted" role="status" aria-live="polite">
-                <span class="catalog-spinner" aria-hidden="true"></span>
-                Cargando productos…
-              </div>
-            }
-          }
-
           <div class="catalog-wrap">
-          @if (catalog.status() === 'reloading') {
-            <div class="catalog-loading-overlay" role="status" aria-live="polite">
-              <span class="catalog-spinner" aria-hidden="true"></span>
-              <span class="text-sm text-muted">Actualizando productos…</span>
-            </div>
-          }
           <cdk-virtual-scroll-viewport
             class="catalog-viewport w-full"
             style="height: 640px"
@@ -152,6 +113,32 @@ import {
           </div>
 
           <div #sentinel class="h-px" aria-hidden="true"></div>
+
+          @switch (catalog.status()) {
+            @case ('idle') {
+              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
+                <span>Sin resultados para mostrar.</span>
+              </div>
+            }
+            @case ('error') {
+              <div class="catalog-status py-3 text-sm text-red-500" role="alert">
+                <span>No pudimos cargar el catálogo.</span>
+                <button type="button" (click)="catalog.reload()" class="ml-2 font-bold underline">Reintentar</button>
+              </div>
+            }
+            @case ('loading') {
+              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
+                <span class="catalog-spinner" aria-hidden="true"></span>
+                <span>Cargando productos…</span>
+              </div>
+            }
+            @case ('reloading') {
+              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
+                <span class="catalog-spinner" aria-hidden="true"></span>
+                <span>Actualizando productos…</span>
+              </div>
+            }
+          }
 
           <div class="mt-12 rounded-3xl bg-brand-deep p-8 text-center text-white md:p-12">
             <h2 class="font-display text-2xl font-extrabold md:text-3xl">
