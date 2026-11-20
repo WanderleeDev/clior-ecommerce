@@ -1,50 +1,109 @@
-import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { signal, type WritableSignal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { form, type FieldTree } from '@angular/forms/signals';
+import {
+  EMPTY_CATALOG_FILTERS,
+  type CatalogFilterValues,
+  type CatalogOption,
+} from '../../data/catalog.models';
 import { ShopFilters } from './shop-filters';
-import { CatalogResource } from '../../services/catalog.resource';
 
-class FakeCatalog {
-  readonly brandOptions = signal<Array<{ id: string; name: string }>>([]);
-  readonly categoryOptions = signal<Array<{ id: string; name: string }>>([]);
-  readonly brandFilter = signal<string | null>(null);
-  readonly categoryFilter = signal<string | null>(null);
-  readonly sortTerm = signal<string | null>(null);
-  readonly setSearch = vi.fn();
-  readonly setSort = vi.fn();
-  readonly setBrand = vi.fn();
-  readonly setCategory = vi.fn();
-  readonly resetFilters = vi.fn();
+function mount(
+  brands: CatalogOption[] = [],
+  categories: CatalogOption[] = [],
+): {
+  fixture: ComponentFixture<ShopFilters>;
+  model: WritableSignal<CatalogFilterValues>;
+  filterForm: FieldTree<CatalogFilterValues>;
+} {
+  const model = signal<CatalogFilterValues>({ ...EMPTY_CATALOG_FILTERS });
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({ imports: [ShopFilters] });
+  const filterForm = TestBed.runInInjectionContext(() => form(model));
+  const fixture = TestBed.createComponent(ShopFilters);
+  fixture.componentRef.setInput('filterForm', filterForm);
+  fixture.componentRef.setInput('brandOptions', brands);
+  fixture.componentRef.setInput('categoryOptions', categories);
+  fixture.detectChanges();
+  return { fixture, model, filterForm };
 }
 
-describe('ShopFilters search debounce', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      imports: [ShopFilters],
-      providers: [{ provide: CatalogResource, useValue: new FakeCatalog() }],
-    });
+describe('ShopFilters as a presentational component', () => {
+  it('binds search through formField to the shared form without a CatalogResource provider', () => {
+    const { fixture, filterForm } = mount();
+    const input = fixture.nativeElement.querySelector(
+      'input[type="search"]',
+    ) as HTMLInputElement;
+
+    input.value = 'Clior';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(filterForm().value().search).toBe('Clior');
   });
 
-  afterEach(() => vi.useRealTimers());
+  it('writes the selected sort into the shared form', () => {
+    const { fixture, filterForm } = mount();
+    const select = fixture.nativeElement.querySelector(
+      'select[aria-label="Ordenar productos"]',
+    ) as HTMLSelectElement;
 
-  it('delays setSearch until the debounce window elapses and sends only the last value', async () => {
-    const fixture = TestBed.createComponent(ShopFilters);
+    select.value = 'price_desc';
+    select.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    const catalog = TestBed.inject(CatalogResource) as unknown as FakeCatalog;
-    catalog.setSearch.mockClear();
-    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
 
-    for (const value of ['C', 'Cl', 'Clior']) {
-      input.value = value;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(filterForm().value().sort).toBe('price_desc');
+    expect(fixture.nativeElement.textContent).toContain('Ordenar: Mayor precio');
+  });
+
+  it('renders option inputs and toggles brand and category in the shared form', () => {
+    const { fixture, filterForm } = mount(
+      [{ id: 'b1', name: 'Bark' }],
+      [{ id: 'c1', name: 'Snacks' }],
+    );
+    const groups = Array.from(
+      fixture.nativeElement.querySelectorAll('details.filter-item'),
+    ) as HTMLElement[];
+    const text = fixture.nativeElement.textContent ?? '';
+
+    expect(text).toContain('Bark');
+    expect(text).toContain('Snacks');
+
+    for (const group of groups) {
+      const checkbox = group.querySelector(
+        'input[type="checkbox"]',
+      ) as HTMLInputElement;
+      checkbox.click();
       fixture.detectChanges();
     }
-    expect(catalog.setSearch).not.toHaveBeenCalled();
 
-    await vi.advanceTimersByTimeAsync(300);
+    expect(filterForm().value().brand).toBe('Bark');
+    expect(filterForm().value().category).toBe('Snacks');
+  });
+
+  it('clears the whole shared form with the Borrar button', () => {
+    const { fixture, filterForm } = mount();
+    const input = fixture.nativeElement.querySelector(
+      'input[type="search"]',
+    ) as HTMLInputElement;
+    input.value = 'croquetas';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const select = fixture.nativeElement.querySelector(
+      'select[aria-label="Ordenar productos"]',
+    ) as HTMLSelectElement;
+    select.value = 'price_asc';
+    select.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    expect(catalog.setSearch).toHaveBeenCalledTimes(1);
-    expect(catalog.setSearch).toHaveBeenCalledWith('Clior');
+
+    const clear = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.includes('Borrar')) as HTMLButtonElement;
+    clear.click();
+    fixture.detectChanges();
+
+    expect(filterForm().value()).toEqual(EMPTY_CATALOG_FILTERS);
+    expect(input.value).toBe('');
+    expect(select.value).toBe('');
+    expect(fixture.nativeElement.textContent).toContain('Ordenar: Más vendidos');
   });
 });

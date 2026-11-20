@@ -4,11 +4,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
+import { FieldErrors } from '../components/field-errors';
 import { AuthError } from '../../domain/errors/auth.error';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
 import { AuthStore } from '../state/auth.store';
 import { closeSession } from '../state/close-session';
-import { PASSWORD_RULES } from '../state/password-rules';
+import { confirmationMismatchValidator, strongPasswordValidator } from '../state/form-helpers';
 
 type ResetState = 'form' | 'done' | 'invalid' | 'missing';
 
@@ -20,7 +21,7 @@ interface ResetModel {
 @Component({
   selector: 'app-reset-password-view',
   standalone: true,
-  imports: [FormField, RouterLink, SectionTag, AuthShell],
+  imports: [FormField, RouterLink, SectionTag, AuthShell, FieldErrors],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-shell image="/banner-blog.png" imageAlt="Perro golden y gato atigrado descansando juntos sobre el pasto">
@@ -80,11 +81,7 @@ interface ResetModel {
                 class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
               />
               @if (resetForm.password().touched() && resetForm.password().invalid()) {
-                <p class="mt-1 text-sm text-red-500">
-                  @for (e of resetForm.password().errors(); track $index) {
-                    {{ e.message }}
-                  }
-                </p>
+                <app-field-errors [errors]="resetForm.password().errors()" />
               }
             </div>
             <div>
@@ -97,11 +94,7 @@ interface ResetModel {
                 class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
               />
               @if (resetForm.confirmPassword().touched() && resetForm.confirmPassword().invalid()) {
-                <p class="mt-1 text-sm text-red-500">
-                  @for (e of resetForm.confirmPassword().errors(); track $index) {
-                    {{ e.message }}
-                  }
-                </p>
+                <app-field-errors [errors]="resetForm.confirmPassword().errors()" />
               }
             </div>
 
@@ -140,24 +133,8 @@ export class ResetPasswordView {
   protected readonly resetForm = form(this.model, (f) => {
     required(f.password, { message: 'La contraseña es obligatoria' });
     minLength(f.password, 12, { message: 'Mínimo 12 caracteres' });
-    validate(f.password, ({ value }) => {
-      const password = value();
-      if (password.length === 0) return null;
-      const missing = PASSWORD_RULES.filter((rule) => !rule.test.test(password)).map(
-        (rule) => ({ kind: 'password', message: rule.message }),
-      );
-      return missing.length > 0 ? missing : null;
-    });
-    validate(f.confirmPassword, ({ valueOf }) => {
-      if (valueOf(f.confirmPassword) !== valueOf(f.password)) {
-        return {
-          kind: 'mismatch',
-          message: 'Las contraseñas no coinciden',
-          field: f.confirmPassword,
-        };
-      }
-      return null;
-    });
+    validate(f.password, strongPasswordValidator);
+    validate(f.confirmPassword, confirmationMismatchValidator(f.password));
   });
 
   constructor() {

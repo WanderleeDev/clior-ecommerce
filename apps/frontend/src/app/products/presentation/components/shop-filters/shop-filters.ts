@@ -1,7 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { debounce, FormField, form } from '@angular/forms/signals';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { type FieldTree, FormField } from '@angular/forms/signals';
 import { NgxIconify } from 'ngx-iconify-stack';
-import { CatalogResource } from '../../services/catalog.resource';
+import {
+  type CatalogFilterValues,
+  type CatalogOption,
+  EMPTY_CATALOG_FILTERS,
+} from '../../data/catalog.models';
 
 interface FilterGroup {
   title: string;
@@ -18,41 +22,25 @@ interface FilterGroup {
   styleUrl: './shop-filters.css',
 })
 export class ShopFilters {
-  private readonly catalog = inject(CatalogResource);
-
-  private readonly searchModel = signal({ search: '' });
-  protected readonly searchForm = form(this.searchModel, (path) => {
-    debounce(path.search, 300);
-  });
+  readonly filterForm = input.required<FieldTree<CatalogFilterValues>>();
+  readonly brandOptions = input<CatalogOption[]>([]);
+  readonly categoryOptions = input<CatalogOption[]>([]);
 
   protected readonly groups = computed<FilterGroup[]>(() => [
     {
       title: 'Marca',
-      options: this.catalog.brandOptions().map((option) => option.name),
-      selected: this.catalog.brandFilter(),
+      options: this.brandOptions().map((option) => option.name),
+      selected: this.filterForm()().value().brand,
     },
-    { title: 'Mascota', options: ['Perros', 'Gatos'], selected: null },
     {
       title: 'Categoría',
-      options: this.catalog.categoryOptions().map((option) => option.name),
-      selected: this.catalog.categoryFilter(),
+      options: this.categoryOptions().map((option) => option.name),
+      selected: this.filterForm()().value().category,
     },
-    {
-      title: 'Tipo de producto',
-      options: ['Seco', 'Húmedo', 'Premios', 'Accesorios'],
-      selected: null,
-    },
-    { title: 'Edad', options: ['Cachorro', 'Adulto', 'Senior'], selected: null },
-    {
-      title: 'Cuidados específicos',
-      options: ['Piel sensible', 'Control de peso', 'Salud dental'],
-      selected: null,
-    },
-    { title: 'Sabor', options: ['Pollo', 'Carne', 'Pescado', 'Cordero'], selected: null },
   ]);
 
   protected readonly sortLabel = computed(() => {
-    const sort = this.catalog.sortTerm();
+    const sort = this.filterForm()().value().sort;
     const labels: Record<string, string> = {
       price_asc: 'Menor precio',
       price_desc: 'Mayor precio',
@@ -60,23 +48,14 @@ export class ShopFilters {
     return sort ? labels[sort] ?? 'Más vendidos' : 'Más vendidos';
   });
 
-  constructor() {
-    effect(() => this.catalog.setSearch(this.searchModel().search));
-  }
-
-  protected onSort(event: Event): void {
-    this.catalog.setSort((event.target as HTMLSelectElement).value || null);
-  }
-
   protected toggle(group: FilterGroup, option: string): void {
-    if (group.title === 'Marca') {
-      this.catalog.setBrand(this.catalog.brandFilter() === option ? null : option);
-    } else if (group.title === 'Categoría') {
-      this.catalog.setCategory(this.catalog.categoryFilter() === option ? null : option);
-    }
+    const field =
+      group.title === 'Marca' ? this.filterForm().brand() : this.filterForm().category();
+    field.value.update((current) => (current === option ? null : option));
   }
 
-  protected clear(): void {
-    this.catalog.resetFilters();
+  protected reset(): void {
+    this.filterForm()().value.set({ ...EMPTY_CATALOG_FILTERS });
+    this.filterForm()().reset();
   }
 }

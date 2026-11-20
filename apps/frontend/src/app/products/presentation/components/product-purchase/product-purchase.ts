@@ -1,6 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, input, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { NgxIconify } from 'ngx-iconify-stack';
+import { CartStore } from '../../../../cart/state/cart.store';
 import type { Product } from '../../../domain/models/product.model';
 
 @Component({
@@ -48,19 +50,21 @@ import type { Product } from '../../../domain/models/product.model';
       </div>
 
       <div class="mt-5 flex flex-col gap-3">
-        <a
-          href="/carrito"
+        <button
+          type="button"
+          (click)="addToCart()"
           class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 font-bold text-accent-ink"
         >
           <ngx-iconify icon="noto:shopping-cart" [size]="20" />
           Añadir al carrito
-        </a>
-        <a
-          href="/carrito"
+        </button>
+        <button
+          type="button"
+          (click)="buyNow()"
           class="inline-flex w-full items-center justify-center rounded-full border border-line px-6 py-3.5 font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent"
         >
           Comprar ahora
-        </a>
+        </button>
       </div>
 
       <div class="mt-5 space-y-2 border-t border-line pt-4 text-sm text-muted">
@@ -84,11 +88,23 @@ export class ProductPurchase {
   readonly product = input.required<Product>();
   protected readonly qty = signal(1);
 
+  private readonly cart = inject(CartStore);
+  private readonly router = inject(Router);
+
   protected inc(): void {
     this.qty.update((v) => Math.min(v + 1, 12));
   }
 
   protected dec(): void {
     this.qty.update((v) => Math.max(v - 1, 1));
+  }
+
+  protected addToCart(): void {
+    this.cart.add(this.product(), this.qty());
+  }
+
+  protected buyNow(): void {
+    this.cart.add(this.product(), this.qty());
+    void this.router.navigate(['/carrito']);
   }
 }

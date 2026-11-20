@@ -163,8 +163,8 @@ describe('HttpAuthAdapter', () => {
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-1');
     expect(request.request.body).toEqual({ name: 'Maria Nueva' });
 
-    request.flush({ ...apiUser, name: 'Maria Nueva' });
-    expect(user?.name).toBe('Maria Nueva');
+    request.flush({ ...apiUser, name: 'Server Nombre' });
+    expect(user?.name).toBe('Server Nombre');
   });
 
   it('maps an invalid profile name to a typed Spanish AuthError', () => {

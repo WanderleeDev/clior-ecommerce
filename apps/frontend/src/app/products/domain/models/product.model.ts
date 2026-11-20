@@ -32,7 +32,7 @@ export interface Brand {
   tags: string[];
 }
 
-export interface BrandApi {
+export interface BrandRecord {
   id: string;
   name: string;
   slug: string;

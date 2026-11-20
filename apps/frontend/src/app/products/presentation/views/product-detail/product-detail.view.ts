@@ -106,9 +106,5 @@ export class ProductDetailView {
       .view(id)
       .pipe()
       .subscribe((v) => this.view.set(v));
-    this.viewProducts
-      .reviews(id)
-      .pipe()
-      .subscribe((r) => this.reviews.set(r));
   }
 }

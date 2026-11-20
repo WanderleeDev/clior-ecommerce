@@ -1,13 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SectionTag } from '../../../shared/components/section-tag';
 import { AuthShell } from '../components/auth-shell';
+import { FieldErrors } from '../components/field-errors';
 import { AuthUsecase } from '../../domain/ports/in/auth.usecase';
-import { AuthError } from '../../domain/errors/auth.error';
-import { createResendCooldown } from '../state/resend-cooldown';
+import { viewMessage } from '../state/form-helpers';
+import { createResendController } from '../state/resend-cooldown';
 
 type VerifyState = 'verifying' | 'verified' | 'failed' | 'missing';
 
@@ -22,7 +23,7 @@ type VerifyState = 'verifying' | 'verified' | 'failed' | 'missing';
 @Component({
   selector: 'app-verify-email-view',
   standalone: true,
-  imports: [FormField, NgTemplateOutlet, RouterLink, SectionTag, AuthShell],
+  imports: [FormField, NgTemplateOutlet, RouterLink, SectionTag, AuthShell, FieldErrors],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-shell image="/banner-blog.png" imageAlt="Perro golden y gato atigrado descansando juntos sobre el pasto">
@@ -85,11 +86,7 @@ type VerifyState = 'verifying' | 'verified' | 'failed' | 'missing';
               class="mt-1 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
             />
             @if (resendForm.email().touched() && resendForm.email().invalid()) {
-              <p class="mt-1 text-sm text-red-500">
-                @for (e of resendForm.email().errors(); track $index) {
-                  {{ e.message }}
-                }
-              </p>
+              <app-field-errors [errors]="resendForm.email().errors()" />
             }
           </div>
           @if (resendError()) {
@@ -131,7 +128,7 @@ export class VerifyEmailView {
   private readonly auth = inject(AuthUsecase);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly cooldownState = createResendCooldown();
+  private readonly resend = createResendController();
 
   protected readonly state = signal<VerifyState>('verifying');
   protected readonly error = signal<string | null>(null);
@@ -141,15 +138,11 @@ export class VerifyEmailView {
     required(f.email, { message: 'El email es obligatorio' });
     email(f.email, { message: 'Ingresa un email válido' });
   });
-  protected readonly resendBusy = signal(false);
+  protected readonly resendBusy = this.resend.busy;
   protected readonly resendError = signal<string | null>(null);
   protected readonly resendNotice = signal<string | null>(null);
-  protected readonly cooldown = this.cooldownState.remaining;
-  protected readonly resendLabel = computed(() => {
-    if (this.resendBusy()) return 'Reenviando…';
-    const seconds = this.cooldown();
-    return seconds > 0 ? `Reenviar en ${seconds}s` : 'Reenviar correo';
-  });
+  protected readonly cooldown = this.resend.cooldown;
+  protected readonly resendLabel = this.resend.label;
 
   constructor() {
     const token = this.route.snapshot.queryParamMap.get('token')?.trim() ?? '';
@@ -171,38 +164,31 @@ export class VerifyEmailView {
       await firstValueFrom(this.auth.verifyEmail(token));
       this.state.set('verified');
     } catch (error) {
-      this.error.set(
-        error instanceof AuthError
-          ? error.message
-          : 'No pudimos verificar tu correo. Intenta de nuevo.',
-      );
+      this.error.set(viewMessage(error, 'No pudimos verificar tu correo. Intenta de nuevo.'));
       this.state.set('failed');
     } finally {
       this.dropTokenFromUrl();
     }
   }
 
-  protected async onResend(event: Event): Promise<void> {
+  protected onResend(event: Event): Promise<void> {
     event.preventDefault();
-    if (this.resendBusy() || this.cooldown() > 0) return;
-    this.resendBusy.set(true);
-    this.resendError.set(null);
-    this.resendNotice.set(null);
-    try {
-      const ok = await submit(this.resendForm, async () => {
-        await firstValueFrom(this.auth.resendVerification(this.resendModel().email));
-      });
-      if (ok) {
-        this.resendNotice.set('Si el correo está registrado, te enviamos un nuevo enlace.');
+    return this.resend.run(async () => {
+      this.resendError.set(null);
+      this.resendNotice.set(null);
+      try {
+        const ok = await submit(this.resendForm, async () => {
+          await firstValueFrom(this.auth.resendVerification(this.resendModel().email));
+        });
+        if (ok) {
+          this.resendNotice.set('Si el correo está registrado, te enviamos un nuevo enlace.');
+        }
+      } catch (error) {
+        this.resendError.set(
+          viewMessage(error, 'No pudimos reenviar el correo. Intenta de nuevo.'),
+        );
       }
-    } catch (error) {
-      this.resendError.set(
-        error instanceof AuthError ? error.message : 'No pudimos reenviar el correo. Intenta de nuevo.',
-      );
-    } finally {
-      this.resendBusy.set(false);
-      this.cooldownState.start();
-    }
+    });
   }
 
   /** Keeps the one-time token out of the address bar, history and Referer headers. */

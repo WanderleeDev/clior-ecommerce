@@ -1,18 +1,20 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CartStore } from '../../../../cart/state/cart.store';
+import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import type { Product } from '../../../domain/models/product.model';
 
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full' },
   template: `
     <article
       class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface"
     >
-      <div class="relative aspect-square overflow-hidden bg-surface">
+      <a [routerLink]="['/producto', product().id]" class="relative block aspect-square overflow-hidden bg-surface" [attr.aria-label]="'Ver ' + product().name">
         <img
           [src]="product().image"
           [alt]="product().imageAlt"
@@ -28,20 +30,20 @@ import type { Product } from '../../../domain/models/product.model';
             {{ product().badge }}
           </span>
         }
-      </div>
+      </a>
       <div class="flex flex-1 flex-col p-4">
         <p class="text-xs uppercase tracking-wide text-muted">
           {{ product().brand }}
         </p>
         <h3 class="mt-1 line-clamp-2 min-h-11 font-display text-base font-bold leading-snug">
-          <a [href]="'/producto/' + product().id">{{ product().name }}</a>
+          <a [routerLink]="['/producto', product().id]">{{ product().name }}</a>
         </h3>
-        @if (product().rating > 0) {
-          <p class="mt-1 text-sm text-muted">
+        <p class="mt-1 h-5 text-sm text-muted" aria-live="polite">
+          @if (product().rating > 0) {
             ★ {{ product().rating }} ({{ product().reviews }})
-          </p>
-        }
-        <p class="mt-auto flex min-h-7 items-baseline gap-2 pt-2">
+          }
+        </p>
+        <p class="mt-auto flex h-9 items-baseline gap-2 pt-2">
           <span class="font-display text-lg font-extrabold">{{
             product().price | currency: 'PEN' : 'S/ ' : '1.2-2'
           }}</span>
@@ -49,16 +51,22 @@ import type { Product } from '../../../domain/models/product.model';
             <s class="text-sm text-muted">{{ product().oldPrice | currency: 'PEN' : 'S/ ' : '1.2-2' }}</s>
           }
         </p>
-        <a
-          [href]="'/producto/' + product().id"
+        <button
+          type="button"
+          (click)="addToCart()"
           class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2.5 text-sm font-bold capitalize tracking-widest text-accent-ink"
         >
           Comprar
-        </a>
+        </button>
       </div>
     </article>
   `,
 })
 export class ProductCard {
+  private readonly cart = inject(CartStore);
   readonly product = input.required<Product>();
+
+  protected addToCart(): void {
+    this.cart.add(this.product());
+  }
 }

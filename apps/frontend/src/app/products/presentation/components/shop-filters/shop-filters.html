@@ -6,14 +6,18 @@
         type="search"
         placeholder="Buscar…"
         aria-label="Buscar productos"
-        [formField]="searchForm.search"
+        [formField]="filterForm().search"
         class="w-full bg-transparent text-sm outline-none placeholder:text-muted"
       />
     </label>
-    <label class="flex cursor-pointer items-center gap-2 rounded-full border border-line bg-background px-4 py-2.5 text-sm font-medium">
+    <label class="relative flex cursor-pointer items-center gap-2 rounded-full border border-line bg-background px-4 py-2.5 text-sm font-medium">
       <span class="flex-1">Ordenar: {{ sortLabel() }}</span>
       <ngx-iconify icon="lucide:chevron-down" [size]="16" />
-      <select class="sr-only" aria-label="Ordenar productos" (change)="onSort($event)">
+      <select
+        class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        aria-label="Ordenar productos"
+        [formField]="filterForm().sort"
+      >
         <option value="">Más vendidos</option>
         <option value="price_asc">Menor precio</option>
         <option value="price_desc">Mayor precio</option>
@@ -21,7 +25,7 @@
     </label>
     <button
       type="button"
-      (click)="clear()"
+      (click)="reset()"
       class="inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent"
     >
       <ngx-iconify icon="lucide:rotate-ccw" [size]="16" />
