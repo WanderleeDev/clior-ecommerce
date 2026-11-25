@@ -27,8 +27,8 @@ describe('buildProductQuery', () => {
     const filters: CatalogFilterValues = {
       search: 'pollo',
       sort: 'price_asc',
-      brand: 'bark',
-      category: 'Snacks',
+      brands: ['bark'],
+      categories: ['Snacks'],
     };
 
     expect(
@@ -37,15 +37,57 @@ describe('buildProductQuery', () => {
       limit: 24,
       sort: 'price_asc',
       search: 'pollo',
-      brandId: 'b2',
-      categoryId: 'c2',
+      brandIds: ['b2'],
+      categoryIds: ['c2'],
       cursor: 'cursor-2',
     });
   });
 
+  it('resolves two brands and two categories into plural id arrays', () => {
+    const filters: CatalogFilterValues = {
+      ...EMPTY_CATALOG_FILTERS,
+      brands: ['Bark', 'Clior'],
+      categories: ['Snacks', 'Alimento'],
+    };
+
+    const query = buildProductQuery({ filters, brands, categories, cursor: null });
+
+    expect(query.brandIds).toEqual(['b2', 'b1']);
+    expect(query.categoryIds).toEqual(['c2', 'c1']);
+    expect(query.brandId).toBeUndefined();
+    expect(query.categoryId).toBeUndefined();
+  });
+
+  it('dedupes case-insensitive repeated names before resolving them', () => {
+    const query = buildProductQuery({
+      filters: { ...EMPTY_CATALOG_FILTERS, brands: ['Bark', 'bark', 'BARK'] },
+      brands,
+      categories,
+      cursor: null,
+    });
+
+    expect(query.brandIds).toEqual(['b2']);
+  });
+
+  it('ignores unknown names and never sends them to the API', () => {
+    const query = buildProductQuery({
+      filters: {
+        ...EMPTY_CATALOG_FILTERS,
+        brands: ['Unknown', 'Bark'],
+        categories: ['Nope'],
+      },
+      brands,
+      categories,
+      cursor: null,
+    });
+
+    expect(query.brandIds).toEqual(['b2']);
+    expect(query.categoryIds).toBeUndefined();
+  });
+
   it('omits unresolved options and empty search values', () => {
     const query = buildProductQuery({
-      filters: { ...EMPTY_CATALOG_FILTERS, brand: 'Unknown', category: 'Unknown' },
+      filters: { ...EMPTY_CATALOG_FILTERS, brands: ['Unknown'], categories: ['Unknown'] },
       brands,
       categories,
       cursor: null,

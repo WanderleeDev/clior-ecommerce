@@ -24,6 +24,8 @@ export class HttpProductAdapter extends ProductRepositoryPort {
     if (query.cursor !== undefined) params = params.set('cursor', query.cursor);
     if (query.categoryId !== undefined) params = params.set('categoryId', query.categoryId);
     if (query.brandId !== undefined) params = params.set('brandId', query.brandId);
+    for (const id of query.brandIds ?? []) params = params.append('brandIds', id);
+    for (const id of query.categoryIds ?? []) params = params.append('categoryIds', id);
     if (query.search !== undefined) params = params.set('search', query.search);
     if (query.minPrice !== undefined) params = params.set('minPrice', query.minPrice);
     if (query.maxPrice !== undefined) params = params.set('maxPrice', query.maxPrice);

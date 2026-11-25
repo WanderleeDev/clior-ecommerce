@@ -10,8 +10,8 @@ export const appRoutes: Route[] = [
   {
     path: 'catalogo',
     loadComponent: () =>
-      import('./products/presentation/views/product-list/product-list.view').then(
-        (m) => m.ProductListView,
+      import('./products/presentation/views/catalog/catalog-view').then(
+        (m) => m.CatalogView,
       ),
     title: 'Clior Pets | Catálogo',
   },

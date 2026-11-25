@@ -1,11 +1,6 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { form, type FieldTree } from '@angular/forms/signals';
-import {
-  EMPTY_CATALOG_FILTERS,
-  type CatalogFilterValues,
-  type CatalogOption,
-} from '../../data/catalog.models';
+import type { CatalogOption } from '../../data/catalog.models';
 import { ShopFilters } from './shop-filters';
 
 function mount(
@@ -13,24 +8,71 @@ function mount(
   categories: CatalogOption[] = [],
 ): {
   fixture: ComponentFixture<ShopFilters>;
-  model: WritableSignal<CatalogFilterValues>;
-  filterForm: FieldTree<CatalogFilterValues>;
+  brand: WritableSignal<string[]>;
+  category: WritableSignal<string[]>;
+  sort: WritableSignal<string>;
+  q: WritableSignal<string>;
 } {
-  const model = signal<CatalogFilterValues>({ ...EMPTY_CATALOG_FILTERS });
+  const brand = signal<string[]>([]);
+  const category = signal<string[]>([]);
+  const sort = signal('');
+  const q = signal('');
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ imports: [ShopFilters] });
-  const filterForm = TestBed.runInInjectionContext(() => form(model));
   const fixture = TestBed.createComponent(ShopFilters);
-  fixture.componentRef.setInput('filterForm', filterForm);
+  fixture.componentRef.setInput('brand', brand);
+  fixture.componentRef.setInput('category', category);
+  fixture.componentRef.setInput('sort', sort);
+  fixture.componentRef.setInput('q', q);
   fixture.componentRef.setInput('brandOptions', brands);
   fixture.componentRef.setInput('categoryOptions', categories);
   fixture.detectChanges();
-  return { fixture, model, filterForm };
+  return { fixture, brand, category, sort, q };
+}
+
+function checkboxFor(
+  fixture: ComponentFixture<ShopFilters>,
+  title: string,
+  option: string,
+): HTMLInputElement {
+  const groups = Array.from(
+    fixture.nativeElement.querySelectorAll('details.filter-item'),
+  ) as HTMLElement[];
+  const group = groups.find(
+    (candidate) => candidate.querySelector('summary')?.textContent?.trim() === title,
+  )!;
+  const label = Array.from(group.querySelectorAll('label')).find(
+    (candidate) => candidate.textContent?.trim() === option,
+  )!;
+  return label.querySelector('input[type="checkbox"]') as HTMLInputElement;
 }
 
 describe('ShopFilters as a presentational component', () => {
-  it('binds search through formField to the shared form without a CatalogResource provider', () => {
-    const { fixture, filterForm } = mount();
+  it('offers a direct Clior link that replaces the selection with the house brand', () => {
+    const { fixture, brand } = mount([
+      { id: 'b1', name: 'Clior' },
+      { id: 'b2', name: 'Bark' },
+    ]);
+    brand.set(['Bark']);
+    fixture.detectChanges();
+    const link = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.includes('Ver productos Clior'));
+
+    expect(link).toBeTruthy();
+    link!.click();
+    fixture.detectChanges();
+
+    expect(brand()).toEqual(['Clior']);
+  });
+
+  it('hides the Clior link when the house brand is not among the options', () => {
+    const { fixture } = mount([{ id: 'b2', name: 'Bark' }]);
+    expect(fixture.nativeElement.textContent).not.toContain('Ver productos Clior');
+  });
+
+  it('writes search into the q signal from the URL', () => {
+    const { fixture, q } = mount();
     const input = fixture.nativeElement.querySelector(
       'input[type="search"]',
     ) as HTMLInputElement;
@@ -39,61 +81,88 @@ describe('ShopFilters as a presentational component', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
 
-    expect(filterForm().value().search).toBe('Clior');
+    expect(q()).toBe('Clior');
   });
 
-  it('writes the selected sort into the shared form', () => {
-    const { fixture, filterForm } = mount();
+  it('writes the selected sort into the sort signal', () => {
+    const { fixture, sort } = mount();
     const select = fixture.nativeElement.querySelector(
       'select[aria-label="Ordenar productos"]',
     ) as HTMLSelectElement;
 
     select.value = 'price_desc';
-    select.dispatchEvent(new Event('input', { bubbles: true }));
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
 
-    expect(filterForm().value().sort).toBe('price_desc');
+    expect(sort()).toBe('price_desc');
     expect(fixture.nativeElement.textContent).toContain('Ordenar: Mayor precio');
   });
 
-  it('renders option inputs and toggles brand and category in the shared form', () => {
-    const { fixture, filterForm } = mount(
+  it('renders option inputs and toggles brand and category signals into arrays', () => {
+    const { fixture, brand, category } = mount(
       [{ id: 'b1', name: 'Bark' }],
       [{ id: 'c1', name: 'Snacks' }],
     );
-    const groups = Array.from(
-      fixture.nativeElement.querySelectorAll('details.filter-item'),
-    ) as HTMLElement[];
     const text = fixture.nativeElement.textContent ?? '';
 
     expect(text).toContain('Bark');
     expect(text).toContain('Snacks');
 
-    for (const group of groups) {
-      const checkbox = group.querySelector(
-        'input[type="checkbox"]',
-      ) as HTMLInputElement;
-      checkbox.click();
-      fixture.detectChanges();
-    }
+    checkboxFor(fixture, 'Marca', 'Bark').click();
+    checkboxFor(fixture, 'Categoría', 'Snacks').click();
+    fixture.detectChanges();
 
-    expect(filterForm().value().brand).toBe('Bark');
-    expect(filterForm().value().category).toBe('Snacks');
+    expect(brand()).toEqual(['Bark']);
+    expect(category()).toEqual(['Snacks']);
   });
 
-  it('clears the whole shared form with the Borrar button', () => {
-    const { fixture, filterForm } = mount();
-    const input = fixture.nativeElement.querySelector(
-      'input[type="search"]',
-    ) as HTMLInputElement;
-    input.value = 'croquetas';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    const select = fixture.nativeElement.querySelector(
-      'select[aria-label="Ordenar productos"]',
-    ) as HTMLSelectElement;
-    select.value = 'price_asc';
-    select.dispatchEvent(new Event('input', { bubbles: true }));
+  it('adds a second brand without dropping the first one', () => {
+    const { fixture, brand } = mount([
+      { id: 'b1', name: 'Clior' },
+      { id: 'b2', name: 'Bark' },
+    ]);
+
+    checkboxFor(fixture, 'Marca', 'Clior').click();
+    checkboxFor(fixture, 'Marca', 'Bark').click();
     fixture.detectChanges();
+
+    expect(brand()).toEqual(['Clior', 'Bark']);
+  });
+
+  it('toggling a selected value removes only that value', () => {
+    const { fixture, brand } = mount([
+      { id: 'b1', name: 'Clior' },
+      { id: 'b2', name: 'Bark' },
+    ]);
+    brand.set(['Clior', 'Bark']);
+    fixture.detectChanges();
+
+    checkboxFor(fixture, 'Marca', 'Clior').click();
+    fixture.detectChanges();
+
+    expect(brand()).toEqual(['Bark']);
+  });
+
+  it('checks only the boxes whose value is in the selected array', () => {
+    const { fixture, brand } = mount([
+      { id: 'b1', name: 'Clior' },
+      { id: 'b2', name: 'Bark' },
+    ]);
+
+    brand.set(['Bark']);
+    fixture.detectChanges();
+    expect(checkboxFor(fixture, 'Marca', 'Bark').checked).toBe(true);
+    expect(checkboxFor(fixture, 'Marca', 'Clior').checked).toBe(false);
+
+    brand.set(['Bark', 'Clior']);
+    fixture.detectChanges();
+    expect(checkboxFor(fixture, 'Marca', 'Clior').checked).toBe(true);
+  });
+
+  it('emits clear with the Borrar button so the owner can push a URL reset', () => {
+    const { fixture } = mount();
+    let emits = 0;
+    fixture.componentInstance.clear.subscribe(() => emits++);
 
     const clear = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
@@ -101,9 +170,6 @@ describe('ShopFilters as a presentational component', () => {
     clear.click();
     fixture.detectChanges();
 
-    expect(filterForm().value()).toEqual(EMPTY_CATALOG_FILTERS);
-    expect(input.value).toBe('');
-    expect(select.value).toBe('');
-    expect(fixture.nativeElement.textContent).toContain('Ordenar: Más vendidos');
+    expect(emits).toBe(1);
   });
 });

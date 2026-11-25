@@ -28,7 +28,9 @@ La grilla usa `cdk-virtual-scroll-viewport` con `*cdkVirtualFor` y `itemSize` ex
 ## Current state
 
 - Frontend: `ProductRepositoryPort.findPage` + `HttpProductAdapter` + `ViewProductsUseCase.list(query)` para la capa de dominio; `CatalogResource` con `httpResource` para los reads reactivos de la vista.
-- Dependencia: `@angular/cdk@21.2.14` agregada para la grilla virtual.
+- Dependencia: `@angular/cdk@21.2.14` agregada para la grilla virtual; `ngxtension@7.3.1` para los `linkedQueryParam` del catálogo.
+- Estado de filtros: la URL es la fuente de verdad (`marca`, `categoria`, `orden`, `q`). El `resource` lee esos signals directamente; `q` usa `replaceUrl` y `debounced(300)`, mientras marca/categoría/orden escriben historial para que back/forward restaure los filtros.
+- Multi-selección: `marca`/`categoria` aceptan varios nombres separados por coma (`?marca=Clior,Bark`), se resuelven a ids y viajan como `brandIds`/`categoryIds` repetidos; el backend valida arrays, los aplica con `in` y liga el cursor al conjunto exacto de filtros. El formulario singular `?marca=Bark` y los parámetros `brandId`/`categoryId` siguen funcionando.
 - Verificado en vivo: tarjetas con productos de la BD, viewport con `scrollHeight` 2880 y solo 2 filas montadas en el DOM, 43 marcas y 10 categorías en filtros, 0 errores de consola.
 
 ## Known gaps (deferred)

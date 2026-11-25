@@ -1,0 +1,97 @@
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div class="grid gap-10 lg:grid-cols-[260px_1fr]">
+        <aside
+          aria-label="Filtros de productos"
+          class="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
+        >
+          <app-shop-filters
+            [brand]="brand"
+            [category]="category"
+            [sort]="sort"
+            [q]="q"
+            (clear)="resetFilters()"
+            [brandOptions]="catalog.brandOptions()"
+            [categoryOptions]="catalog.categoryOptions()"
+          />
+        </aside>
+
+        <div>
+          @if (brand().length) {
+            <p class="mb-4 text-sm text-muted">
+              Mostrando productos de
+              <span class="font-bold text-foreground">{{ brandLabel() }}</span>
+            </p>
+          }
+
+          <div class="catalog-wrap">
+          @if (page.status() === 'loading') {
+            <div class="catalog-skeleton" [style.--catalog-cols]="columns()" aria-busy="true" aria-label="Cargando productos">
+              @for (n of skeletonRows; track n) {
+                @for (c of skeletonCols; track c) {
+                  <div class="skeleton-card">
+                    <div class="skeleton-block skeleton-image"></div>
+                    <div class="skeleton-block skeleton-line"></div>
+                    <div class="skeleton-block skeleton-line short"></div>
+                  </div>
+                }
+              }
+            </div>
+          }
+          <cdk-virtual-scroll-viewport
+            class="catalog-viewport w-full"
+            style="height: 640px"
+            [itemSize]="rowHeight()"
+          >
+            <div
+              *cdkVirtualFor="let row of rows(); trackBy: trackRow"
+              [style.height.px]="rowHeight()"
+              [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'"
+              class="catalog-row grid items-start px-1"
+            >
+              @for (product of row; track product.id) {
+                <app-product-card [product]="product" />
+              }
+            </div>
+          </cdk-virtual-scroll-viewport>
+          </div>
+
+          @if (isEmpty()) {
+            <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
+              <span>No encontramos productos con estos filtros.</span>
+            </div>
+          }
+
+          <div #sentinel class="h-px" aria-hidden="true"></div>
+
+          @switch (page.status()) {
+            @case ('idle') {
+              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
+                <span>Preparando el catálogo…</span>
+              </div>
+            }
+            @case ('error') {
+              <div class="catalog-status py-3 text-sm text-red-500" role="alert">
+                <span>No pudimos cargar el catálogo.</span>
+                <button type="button" (click)="page.reload()" class="ml-2 font-bold underline">Reintentar</button>
+              </div>
+            }
+            @case ('reloading') {
+              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
+                <span class="catalog-spinner" aria-hidden="true"></span>
+                <span>Actualizando productos…</span>
+              </div>
+            }
+          }
+
+          <div class="mt-12 rounded-3xl bg-brand-deep p-8 text-center text-white md:p-12">
+            <h2 class="font-display text-2xl font-extrabold md:text-3xl">
+              ¿Primera compra? Te regalamos el snack
+            </h2>
+            <p class="mx-auto mt-3 max-w-xl text-white/70">
+              En pedidos desde S/ 99 el envío es gratis y sumas puntos Huella en
+              cada compra.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>

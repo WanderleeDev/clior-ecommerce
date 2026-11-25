@@ -19,7 +19,7 @@ import { ProductDomainService } from '../../../domain/services/product-domain.se
 import { HttpBrandAdapter } from '../../../infrastructure/adapters/http-brand.adapter';
 import { HttpCategoryAdapter } from '../../../infrastructure/adapters/http-category.adapter';
 import { HttpProductAdapter } from '../../../infrastructure/adapters/http-product.adapter';
-import { ProductListView } from './product-list.view';
+import { CatalogView } from './catalog-view';
 
 class IOStub {
   observe(): void {
@@ -55,8 +55,8 @@ const page: ProductPage = {
   hasMore: false,
 };
 
-describe('ProductListView catalog status states', () => {
-  let fixture: ComponentFixture<ProductListView>;
+describe('CatalogView catalog status states', () => {
+  let fixture: ComponentFixture<CatalogView>;
   let http: HttpTestingController;
 
   beforeAll(() => {
@@ -68,7 +68,7 @@ describe('ProductListView catalog status states', () => {
   beforeEach(async () => {
     vi.useFakeTimers();
     await TestBed.configureTestingModule({
-      imports: [ProductListView],
+      imports: [CatalogView],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -82,11 +82,11 @@ describe('ProductListView catalog status states', () => {
         { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
         {
           provide: ActivatedRoute,
-          useValue: { queryParamMap: new BehaviorSubject(convertToParamMap({})) },
+          useValue: { snapshot: { queryParams: {} }, queryParams: new BehaviorSubject({}), queryParamMap: new BehaviorSubject(convertToParamMap({})) },
         },
       ],
     }).compileComponents();
-    fixture = TestBed.createComponent(ProductListView);
+    fixture = TestBed.createComponent(CatalogView);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     TestBed.flushEffects();

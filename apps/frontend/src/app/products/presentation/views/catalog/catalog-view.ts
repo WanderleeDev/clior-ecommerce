@@ -6,26 +6,23 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  debounced,
   DestroyRef,
-  effect,
   ElementRef,
   inject,
   linkedSignal,
+  output,
   PLATFORM_ID,
   resource,
   signal,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { debounce, form } from '@angular/forms/signals';
-import { ActivatedRoute } from '@angular/router';
+import { linkedQueryParam } from 'ngxtension/linked-query-param';
+import { Router } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { ProductCard } from '../../components/product-card/product-card';
 import { ShopFilters } from '../../components/shop-filters/shop-filters';
-import {
-  type CatalogFilterValues,
-  EMPTY_CATALOG_FILTERS,
-} from '../../data/catalog.models';
 import type { Product } from '../../../domain/models/product.model';
 import type {
   ProductListQuery,
@@ -45,8 +42,16 @@ interface LoadedPage {
   append: boolean;
 }
 
+const parseCatalogNames = (value: string | null): string[] =>
+  value
+    ? [...new Set(value.split(',').map((name) => name.trim()).filter(Boolean))]
+    : [];
+
+const stringifyCatalogNames = (names: string[]): string | null =>
+  names.length ? names.join(',') : null;
+
 @Component({
-  selector: 'app-product-list',
+  selector: 'app-catalog',
   standalone: true,
   imports: [ScrollingModule, ShopFilters, ProductCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -125,110 +130,45 @@ interface LoadedPage {
       }
     }
   `,
-  template: `
-    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div class="grid gap-10 lg:grid-cols-[260px_1fr]">
-        <aside
-          aria-label="Filtros de productos"
-          class="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
-        >
-          <app-shop-filters
-            [filterForm]="filterForm"
-            [brandOptions]="catalog.brandOptions()"
-            [categoryOptions]="catalog.categoryOptions()"
-          />
-        </aside>
-
-        <div>
-          @if (brandFromUrl()) {
-            <p class="mb-4 text-sm text-muted">
-              Mostrando productos de
-              <span class="font-bold text-foreground">{{ brandFromUrl() }}</span>
-              ·
-              <a href="/catalogo" class="text-accent hover:underline">Ver todo</a>
-            </p>
-          }
-
-          <div class="catalog-wrap">
-          @if (page.status() === 'loading') {
-            <div class="catalog-skeleton" [style.--catalog-cols]="columns()" aria-busy="true" aria-label="Cargando productos">
-              @for (n of skeletonRows; track n) {
-                @for (c of skeletonCols; track c) {
-                  <div class="skeleton-card">
-                    <div class="skeleton-block skeleton-image"></div>
-                    <div class="skeleton-block skeleton-line"></div>
-                    <div class="skeleton-block skeleton-line short"></div>
-                  </div>
-                }
-              }
-            </div>
-          }
-          <cdk-virtual-scroll-viewport
-            class="catalog-viewport w-full"
-            style="height: 640px"
-            [itemSize]="rowHeight()"
-          >
-            <div
-              *cdkVirtualFor="let row of rows(); trackBy: trackRow"
-              [style.height.px]="rowHeight()"
-              [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'"
-              class="catalog-row grid items-start px-1"
-            >
-              @for (product of row; track product.id) {
-                <app-product-card [product]="product" />
-              }
-            </div>
-          </cdk-virtual-scroll-viewport>
-          </div>
-
-          <div #sentinel class="h-px" aria-hidden="true"></div>
-
-          @switch (page.status()) {
-            @case ('idle') {
-              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
-                <span>Sin resultados para mostrar.</span>
-              </div>
-            }
-            @case ('error') {
-              <div class="catalog-status py-3 text-sm text-red-500" role="alert">
-                <span>No pudimos cargar el catálogo.</span>
-                <button type="button" (click)="page.reload()" class="ml-2 font-bold underline">Reintentar</button>
-              </div>
-            }
-            @case ('reloading') {
-              <div class="catalog-status py-3 text-sm text-muted" role="status" aria-live="polite">
-                <span class="catalog-spinner" aria-hidden="true"></span>
-                <span>Actualizando productos…</span>
-              </div>
-            }
-          }
-
-          <div class="mt-12 rounded-3xl bg-brand-deep p-8 text-center text-white md:p-12">
-            <h2 class="font-display text-2xl font-extrabold md:text-3xl">
-              ¿Primera compra? Te regalamos el snack
-            </h2>
-            <p class="mx-auto mt-3 max-w-xl text-white/70">
-              En pedidos desde S/ 99 el envío es gratis y sumas puntos Huella en
-              cada compra.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  `,
+  templateUrl: './catalog-view.html',
 })
-export class ProductListView implements AfterViewInit {
+export class CatalogView implements AfterViewInit {
   readonly catalog = inject(CatalogResource);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly router = inject(Router);
 
-  protected readonly filterModel = signal<CatalogFilterValues>({ ...EMPTY_CATALOG_FILTERS });
-  protected readonly filterForm = form(this.filterModel, (schema) => {
-    debounce(schema.search, 300);
+  protected readonly brand = linkedQueryParam<string[]>('marca', {
+    parse: parseCatalogNames,
+    stringify: stringifyCatalogNames,
   });
+  protected readonly category = linkedQueryParam<string[]>('categoria', {
+    parse: parseCatalogNames,
+    stringify: stringifyCatalogNames,
+  });
+  protected readonly sort = linkedQueryParam<string>('orden', {
+    parse: (value) => (['price_asc', 'price_desc'].includes(value ?? '') ? value! : ''),
+    stringify: (value) => value || null,
+  });
+  protected readonly q = linkedQueryParam<string>('q', {
+    parse: (value) => value ?? '',
+    stringify: (value) => value || null,
+    replaceUrl: true,
+  });
+  private readonly debouncedQ = debounced(this.q, 300);
+  private readonly search = computed(() =>
+    this.debouncedQ.hasValue() ? this.debouncedQ.value() : this.q(),
+  );
+
+  protected resetFilters(): void {
+    void this.router.navigate([], {
+      queryParams: { marca: null, categoria: null, orden: null, q: null },
+      queryParamsHandling: 'merge',
+    });
+  }
 
   private readonly cursor = linkedSignal({
-    source: () => this.filterForm().value(),
+    source: () => ({ brand: this.brand(), category: this.category(), sort: this.sort(), search: this.search() }),
     computation: (): string | null => null,
   });
 
@@ -236,7 +176,12 @@ export class ProductListView implements AfterViewInit {
     params: () => {
       if (isPlatformServer(this.platformId)) return undefined;
       return buildProductQuery({
-        filters: this.filterForm().value(),
+        filters: {
+          brands: this.brand(),
+          categories: this.category(),
+          sort: this.sort(),
+          search: this.search(),
+        },
         brands: this.catalog.brandOptions(),
         categories: this.catalog.categoryOptions(),
         cursor: this.cursor(),
@@ -261,6 +206,15 @@ export class ProductListView implements AfterViewInit {
 
   protected readonly nextCursor = computed(() =>
     this.page.hasValue() ? this.page.value().page.nextCursor : null,
+  );
+
+  protected readonly brandLabel = computed(() => this.brand().join(', '));
+
+  protected readonly isEmpty = computed(
+    () =>
+      this.page.status() === 'resolved' &&
+      this.page.hasValue() &&
+      this.page.value().page.items.length === 0,
   );
 
   protected readonly hasMore = computed(() => {
@@ -299,11 +253,6 @@ export class ProductListView implements AfterViewInit {
   private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly brandFromUrl = toSignal(
-    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('marca'))),
-    { initialValue: null as string | null },
-  );
-
   readonly rows = computed<Product[][]>(() => {
     const items = this.items();
     const rows: Product[][] = [];
@@ -313,10 +262,6 @@ export class ProductListView implements AfterViewInit {
     }
     return rows;
   });
-
-  constructor() {
-    effect(() => this.filterForm.brand().value.set(this.brandFromUrl()));
-  }
 
   ngAfterViewInit(): void {
     const scroller = this.viewport().getElementRef().nativeElement;

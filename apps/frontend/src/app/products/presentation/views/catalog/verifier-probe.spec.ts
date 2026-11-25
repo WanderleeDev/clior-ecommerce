@@ -23,7 +23,7 @@ import { buildProductQuery } from '../../resources/products.resource';
 import { BrandsResource } from '../../resources/brands.resource';
 import { CategoriesResource } from '../../resources/categories.resource';
 import { CatalogResource } from '../../services/catalog.resource';
-import { ProductListView } from './product-list.view';
+import { CatalogView } from './catalog-view';
 
 class FakeIO {
   static callback: IntersectionObserverCallback | undefined;
@@ -66,24 +66,24 @@ describe('Form values map to the resource query with boundaries', () => {
   });
   it('price_desc, case-insensitive option names, search and cursor resolve to ids', () => {
     expect(buildProductQuery({
-      filters: { search: 'pollo', sort: 'price_desc', brand: 'bark', category: 'snacks' },
+      filters: { search: 'pollo', sort: 'price_desc', brands: ['bark'], categories: ['snacks'] },
       brands: [{ id: 'b2', name: 'Bark' }],
       categories: [{ id: 'c2', name: 'Snacks' }],
       cursor: 'cur-2',
-    })).toEqual({ limit: 24, sort: 'price_desc', brandId: 'b2', categoryId: 'c2', search: 'pollo', cursor: 'cur-2' });
+    })).toEqual({ limit: 24, sort: 'price_desc', brandIds: ['b2'], categoryIds: ['c2'], search: 'pollo', cursor: 'cur-2' });
   });
   it('an unresolvable brand is omitted rather than sent as a raw name', () => {
     const q = buildProductQuery({
-      filters: { ...EMPTY_CATALOG_FILTERS, brand: 'Unknown' },
+      filters: { ...EMPTY_CATALOG_FILTERS, brands: ['Unknown'] },
       brands: [{ id: 'b2', name: 'Bark' }], categories: [], cursor: null,
     });
-    expect(q.brandId).toBeUndefined();
+    expect(q.brandIds).toBeUndefined();
     expect('search' in q).toBe(false);
   });
 });
 
 describe('Component-owned resource: debounce boundary and retry', () => {
-  let fixture: ComponentFixture<ProductListView>;
+  let fixture: ComponentFixture<CatalogView>;
   let http: HttpTestingController;
   let el: HTMLElement;
 
@@ -92,7 +92,7 @@ describe('Component-owned resource: debounce boundary and retry', () => {
     FakeIO.callback = undefined;
     vi.stubGlobal('IntersectionObserver', FakeIO);
     await TestBed.configureTestingModule({
-      imports: [ProductListView],
+      imports: [CatalogView],
       providers: [
         provideHttpClient(), provideHttpClientTesting(), ProductDomainService,
         { provide: ProductRepositoryPort, useClass: HttpProductAdapter },
@@ -101,10 +101,10 @@ describe('Component-owned resource: debounce boundary and retry', () => {
         { provide: ViewCategoriesUsecase, useClass: ViewCategoriesUseCase },
         { provide: ViewProductsUsecase, useClass: ViewProductsUseCase },
         { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
-        { provide: ActivatedRoute, useValue: { queryParamMap: new BehaviorSubject(convertToParamMap({})) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, queryParams: new BehaviorSubject({}), queryParamMap: new BehaviorSubject(convertToParamMap({})) } },
       ],
     }).compileComponents();
-    fixture = TestBed.createComponent(ProductListView);
+    fixture = TestBed.createComponent(CatalogView);
     el = fixture.nativeElement;
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
@@ -143,7 +143,7 @@ describe('Component-owned resource: debounce boundary and retry', () => {
   it('shows a retry action on error and reloads the resource when clicked', async () => {
     const select = el.querySelector('select[aria-label="Ordenar productos"]') as HTMLSelectElement;
     select.value = 'price_desc';
-    select.dispatchEvent(new Event('input', { bubbles: true }));
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     TestBed.flushEffects();
     const reqs = http.match((r) => r.url === '/api/products');
     reqs.forEach((r) => r.error(new ProgressEvent('error')));

@@ -6,17 +6,29 @@
         type="search"
         placeholder="Buscar…"
         aria-label="Buscar productos"
-        [formField]="filterForm().search"
+        [value]="q()()"
+        (input)="onSearch($event)"
         class="w-full bg-transparent text-sm outline-none placeholder:text-muted"
       />
     </label>
+    @if (houseBrand(); as name) {
+      <button
+        type="button"
+        (click)="selectHouseBrand()"
+        class="flex items-center justify-center gap-2 rounded-full border border-line bg-background px-4 py-2.5 text-sm font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent"
+      >
+        <ngx-iconify icon="lucide:sparkles" [size]="16" />
+        Ver productos {{ name }}
+      </button>
+    }
     <label class="relative flex cursor-pointer items-center gap-2 rounded-full border border-line bg-background px-4 py-2.5 text-sm font-medium">
       <span class="flex-1">Ordenar: {{ sortLabel() }}</span>
       <ngx-iconify icon="lucide:chevron-down" [size]="16" />
       <select
         class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         aria-label="Ordenar productos"
-        [formField]="filterForm().sort"
+        [value]="sort()()"
+        (change)="onSort($event)"
       >
         <option value="">Más vendidos</option>
         <option value="price_asc">Menor precio</option>
@@ -51,7 +63,7 @@
             <label class="flex cursor-pointer items-center gap-3 text-sm text-muted">
               <input
                 type="checkbox"
-                [checked]="group.selected === option"
+                [checked]="group.selected.includes(option)"
                 (change)="toggle(group, option)"
                 class="h-4 w-4 rounded border-line accent-[var(--accent)]"
               />

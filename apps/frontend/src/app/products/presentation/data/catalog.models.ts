@@ -16,15 +16,15 @@ export interface CatalogFilters {
 export interface CatalogFilterValues {
   search: string;
   sort: string;
-  brand: string | null;
-  category: string | null;
+  brands: string[];
+  categories: string[];
 }
 
 export const EMPTY_CATALOG_FILTERS: CatalogFilterValues = {
   search: '',
   sort: '',
-  brand: null,
-  category: null,
+  brands: [],
+  categories: [],
 };
 
 export const CATALOG_PAGE_SIZE = 24;

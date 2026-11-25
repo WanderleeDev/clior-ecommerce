@@ -89,6 +89,25 @@ describe('HttpProductAdapter', () => {
     });
   });
 
+  it('findPage appends every plural brand and category id as a repeated param', () => {
+    let result: ProductPage | undefined;
+    adapter
+      .findPage({
+        limit: 5,
+        sort: 'newest',
+        brandIds: ['b1', 'b2'],
+        categoryIds: ['c1', 'c2'],
+      })
+      .subscribe((value) => (result = value));
+
+    const request = http.expectOne((req) => req.url === '/api/products');
+    expect(request.request.params.getAll('brandIds')).toEqual(['b1', 'b2']);
+    expect(request.request.params.getAll('categoryIds')).toEqual(['c1', 'c2']);
+    request.flush({ items: [], nextCursor: null, prevCursor: null, hasMore: false });
+
+    expect(result).toEqual({ items: [], nextCursor: null, prevCursor: null, hasMore: false });
+  });
+
   it('findPage omits optional params that are not supplied', () => {
     let result: ProductPage | undefined;
     adapter.findPage({ limit: 5, sort: 'newest' }).subscribe((value) => (result = value));

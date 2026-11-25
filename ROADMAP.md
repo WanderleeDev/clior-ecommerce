@@ -231,7 +231,7 @@ If front and API are on different hostnames, the refresh cookie becomes cross-si
 - [x] **P2-1** Backend `GET /api/categories` and `GET /api/brands` (public, DTOs, tests). *(US-007, US-020.)*
 - [ ] **P2-2** Extend `ProductDto` with `stock`, `categoryId`, `brandId`, and resolved `categoryName`/`brandName`. Update Swagger + controller tests. *(Still pending: US-005 adapter uses safe defaults for the missing fields.)*
 - [x] **P2-3** `HttpProductAdapter` implementing `ProductRepositoryPort` (list with cursor, filters, sort; get by id).
-- [ ] **P2-4** Catalog pagination ("load more" with `nextCursor`) and filters bound to URL query params. *(US-005 covers cursor + reactive filters via signals; URL query-param binding remains pending.)*
+- [x] **P2-4** Catalog pagination ("load more" with `nextCursor`) and filters bound to URL query params. *(US-005: cursor + reactive filters; `marca`/`categoria`/`orden`/`q` are now `linkedQueryParam` signals, so the URL is the source of truth and deep links/back-forward restore the filters. Multiple brands and categories are supported end to end: CSV in the URL, repeated `brandIds`/`categoryIds` in the API, `in` filters in Prisma.)*
 - [x] **P2-5** Real brand list on `/marcas`. *(US-007.)*
 - [ ] **P2-6** Decide home data source (D3): API-driven featured/specials vs curated static with real links.
 - [x] **P2-7** Remove `MockProductAdapter` from default providers (keep for tests).

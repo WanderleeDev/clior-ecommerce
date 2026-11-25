@@ -3,8 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, Router, type ParamMap } from '@angular/router';
+import { BehaviorSubject, map } from 'rxjs';
 import { vi } from 'vitest';
 import { ViewBrandsUseCase } from '../../../application/view-brands.use-case';
 import { ViewCategoriesUseCase } from '../../../application/view-categories.use-case';
@@ -24,7 +24,7 @@ import { HttpBrandAdapter } from '../../../infrastructure/adapters/http-brand.ad
 import { HttpCategoryAdapter } from '../../../infrastructure/adapters/http-category.adapter';
 import { HttpProductAdapter } from '../../../infrastructure/adapters/http-product.adapter';
 import { CATALOG_ROW_HEIGHT } from '../../services/catalog.resource';
-import { ProductListView } from './product-list.view';
+import { CatalogView } from './catalog-view';
 
 class FakeIntersectionObserver {
   static callback: IntersectionObserverCallback | undefined;
@@ -80,21 +80,23 @@ const makePage = (
 const manyProducts = (count: number): Product[] =>
   Array.from({ length: count }, (_, index) => makeProduct(String(index)));
 
-describe('ProductListView owning the catalog resource', () => {
+describe('CatalogView owning the catalog resource', () => {
   let params$: BehaviorSubject<ParamMap>;
-  let fixture: ComponentFixture<ProductListView>;
+  let fixture: ComponentFixture<CatalogView>;
   let el: HTMLElement;
   let http: HttpTestingController;
+  let queryParams$: BehaviorSubject<Record<string, string>>;
 
   beforeEach(async () => {
     vi.useFakeTimers();
     params$ = new BehaviorSubject<ParamMap>(convertToParamMap({}));
+    queryParams$ = new BehaviorSubject<Record<string, string>>({});
     FakeIntersectionObserver.callback = undefined;
     FakeIntersectionObserver.observed = [];
     vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
 
     await TestBed.configureTestingModule({
-      imports: [ProductListView],
+      imports: [CatalogView],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -105,11 +107,11 @@ describe('ProductListView owning the catalog resource', () => {
         { provide: ViewCategoriesUsecase, useClass: ViewCategoriesUseCase },
         { provide: ViewProductsUsecase, useClass: ViewProductsUseCase },
         { provide: ViewBrandsUsecase, useClass: ViewBrandsUseCase },
-        { provide: ActivatedRoute, useValue: { queryParamMap: params$ } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, queryParams: queryParams$, queryParamMap: params$ } },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProductListView);
+    fixture = TestBed.createComponent(CatalogView);
     el = fixture.nativeElement;
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
@@ -129,12 +131,30 @@ describe('ProductListView owning the catalog resource', () => {
     fixture.detectChanges();
   }
 
+  async function pushUrl(next: Record<string, string>): Promise<void> {
+    params$.next(convertToParamMap(next));
+    queryParams$.next(next);
+    TestBed.flushEffects();
+    await settle();
+  }
+
   function productsRequests() {
     return http.match((request) => request.url === '/api/products');
   }
 
   function last<T>(items: T[]): T | undefined {
     return items[items.length - 1];
+  }
+
+  function checkboxFor(title: string, option: string): HTMLInputElement {
+    const groups = Array.from(el.querySelectorAll('details.filter-item')) as HTMLElement[];
+    const group = groups.find((candidate) =>
+      candidate.querySelector('summary')?.textContent?.includes(title),
+    )!;
+    const label = Array.from(group.querySelectorAll('label')).find(
+      (candidate) => candidate.textContent?.trim() === option,
+    )!;
+    return label.querySelector('input[type="checkbox"]') as HTMLInputElement;
   }
 
   async function flushProducts(page: ProductPage): Promise<void> {
@@ -184,6 +204,13 @@ describe('ProductListView owning the catalog resource', () => {
     viewport.checkViewportSize();
     fixture.detectChanges();
   }
+
+  it('shows an empty state when the catalog resolves with no products', async () => {
+    await flushProducts(makePage([], null, false));
+    await flushOptions();
+
+    expect(el.textContent).toContain('No encontramos productos con estos filtros.');
+  });
 
   it('renders a fixed-size virtual viewport and mounts only visible rows from the page', async () => {
     await flushProducts(makePage(manyProducts(400), null, false));
@@ -239,7 +266,7 @@ describe('ProductListView owning the catalog resource', () => {
       'select[aria-label="Ordenar productos"]',
     ) as HTMLSelectElement;
     select.value = 'price_desc';
-    select.dispatchEvent(new Event('input', { bubbles: true }));
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     await settle();
 
     const filtered = productsRequests();
@@ -250,25 +277,17 @@ describe('ProductListView owning the catalog resource', () => {
     expect(el.textContent).toContain('Ordenar: Mayor precio');
   });
 
-  it('resolves brand and category names chosen in the form to ids in the query', async () => {
+  it('resolves a single brand and category chosen in the form to plural ids', async () => {
     await flushProducts(makePage([makeProduct('1')], null, false));
     await flushOptions();
 
-    for (const group of Array.from(el.querySelectorAll('details.filter-item'))) {
-      const labels = Array.from(group.querySelectorAll('label')) as HTMLLabelElement[];
-      const target = labels.find((label) =>
-        ['Bark', 'Snacks'].includes(label.textContent?.trim() ?? ''),
-      );
-      const checkbox = (target ?? labels[0]).querySelector(
-        'input[type="checkbox"]',
-      ) as HTMLInputElement;
-      checkbox.click();
-    }
+    checkboxFor('Marca', 'Bark').click();
+    checkboxFor('Categoría', 'Snacks').click();
     await settle();
 
     const filtered = productsRequests();
-    expect(last(filtered)?.request.params.get('brandId')).toBe('b2');
-    expect(last(filtered)?.request.params.get('categoryId')).toBe('c2');
+    expect(last(filtered)?.request.params.getAll('brandIds')).toEqual(['b2']);
+    expect(last(filtered)?.request.params.getAll('categoryIds')).toEqual(['c2']);
     filtered.forEach((request) => request.flush(makePage([makeProduct('2')], null, false)));
     await settle();
   });
@@ -284,7 +303,7 @@ describe('ProductListView owning the catalog resource', () => {
       'select[aria-label="Ordenar productos"]',
     ) as HTMLSelectElement;
     select.value = 'price_asc';
-    select.dispatchEvent(new Event('input', { bubbles: true }));
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     await vi.advanceTimersByTimeAsync(300);
     await settle();
     productsRequests().forEach((request) => request.flush(makePage([], null, false)));
@@ -294,6 +313,12 @@ describe('ProductListView owning the catalog resource', () => {
       button.textContent?.includes('Borrar'),
     ) as HTMLButtonElement;
     clear.click();
+    // simulate the browser round-trip: the URL held the typed values, then Borrar cleared it
+    queryParams$.next({ q: 'croquetas', orden: 'price_asc' });
+    queryParams$.next({});
+    params$.next(convertToParamMap({}));
+    TestBed.flushEffects();
+    await vi.advanceTimersByTimeAsync(300);
     await settle();
 
     expect(input.value).toBe('');
@@ -302,29 +327,181 @@ describe('ProductListView owning the catalog resource', () => {
     const reset = productsRequests();
     expect(last(reset)?.request.params.get('search')).toBeNull();
     expect(last(reset)?.request.params.get('sort')).toBe('newest');
-    expect(last(reset)?.request.params.get('brandId')).toBeNull();
+    expect(last(reset)?.request.params.get('brandIds')).toBeNull();
     reset.forEach((request) => request.flush(makePage([makeProduct('3')], null, false)));
     await settle();
   });
 
-  it('keeps /catalogo?marca=<name> by sending the resolved brandId to the API', async () => {
+  it('keeps /catalogo?marca=<name> by parsing the singular URL form as one brand', async () => {
     await flushProducts(makePage([makeProduct('1')], null, false));
     await flushOptions();
 
-    params$.next(convertToParamMap({ marca: 'Bark' }));
-    TestBed.flushEffects();
-    await settle();
+    await pushUrl({ marca: 'Bark' });
 
     const filtered = productsRequests();
-    expect(last(filtered)?.request.params.get('brandId')).toBe('b2');
+    expect(last(filtered)?.request.params.getAll('brandIds')).toEqual(['b2']);
     filtered.forEach((request) =>
       request.flush(makePage([makeProduct('2', 'Bark'), makeProduct('3', 'Clior')], null, false)),
     );
     await settle();
 
     expect(el.textContent).toContain('Mostrando productos de Bark');
+    expect(el.textContent).not.toContain('Ver todo');
     expect(el.querySelectorAll('app-product-card').length).toBeGreaterThan(0);
     expect(el.textContent).toContain('Producto 3');
+  });
+
+  it('parses comma-separated brands and categories from a deep link', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+
+    await pushUrl({ marca: 'Bark,Clior', categoria: 'Snacks,Alimento' });
+
+    const filtered = productsRequests();
+    expect(last(filtered)?.request.params.getAll('brandIds')).toEqual(['b2', 'b1']);
+    expect(last(filtered)?.request.params.getAll('categoryIds')).toEqual(['c2', 'c1']);
+    filtered.forEach((request) => request.flush(makePage([makeProduct('2')], null, false)));
+    await settle();
+
+    expect(el.textContent).toContain('Mostrando productos de Bark, Clior');
+  });
+
+  it('trims, drops empty segments and dedupes comma-separated URL names', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+
+    await pushUrl({ marca: ' Bark , ,Clior,Bark, ' });
+
+    const filtered = productsRequests();
+    expect(last(filtered)?.request.params.getAll('brandIds')).toEqual(['b2', 'b1']);
+    filtered.forEach((request) => request.flush(makePage([makeProduct('2')], null, false)));
+    await settle();
+
+    expect(el.textContent).toContain('Mostrando productos de Bark, Clior');
+  });
+
+  it('round-trips CSV values through the URL, back/forward and checkbox toggle off', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+
+    await pushUrl({ marca: 'Bark,Clior' });
+    expect(checkboxFor('Marca', 'Bark').checked).toBe(true);
+    expect(checkboxFor('Marca', 'Clior').checked).toBe(true);
+
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    checkboxFor('Marca', 'Bark').click();
+    await settle();
+    expect(
+      navigate.mock.calls.some(([, extras]) => extras?.queryParams?.['marca'] === 'Clior'),
+    ).toBe(true);
+    navigate.mockRestore();
+
+    await pushUrl({ marca: 'Clior' });
+    await pushUrl({ marca: 'Bark,Clior' });
+    expect(checkboxFor('Marca', 'Bark').checked).toBe(true);
+    expect(last(productsRequests())?.request.params.getAll('brandIds')).toEqual(['b2', 'b1']);
+    productsRequests().forEach((request) => request.flush(makePage([makeProduct('2')], null, false)));
+    await settle();
+
+    const finalNavigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    checkboxFor('Marca', 'Bark').click();
+    checkboxFor('Marca', 'Clior').click();
+    await settle();
+    expect(
+      finalNavigate.mock.calls.some(
+        ([, extras]) =>
+          extras?.queryParams?.['marca'] === null && !extras?.replaceUrl,
+      ),
+    ).toBe(true);
+    finalNavigate.mockRestore();
+    productsRequests().forEach((request) => request.flush(makePage([], null, false)));
+    await settle();
+  });
+
+  it('never sends unknown names from the URL to the API', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+
+    await pushUrl({ marca: 'Unknown,Bark' });
+
+    const filtered = productsRequests();
+    expect(last(filtered)?.request.params.getAll('brandIds')).toEqual(['b2']);
+    filtered.forEach((request) => request.flush(makePage([makeProduct('2')], null, false)));
+    await settle();
+
+    expect(el.textContent).toContain('Producto 2');
+  });
+
+  it('hides the brand banner when no brand is selected', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+
+    expect(el.textContent).not.toContain('Mostrando productos de');
+  });
+
+  it('still selects only the house brand from the Clior shortcut', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+
+    const shortcut = Array.from(el.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Ver productos Clior'),
+    ) as HTMLButtonElement;
+    shortcut.click();
+    await settle();
+
+    expect(last(productsRequests())?.request.params.getAll('brandIds')).toEqual(['b1']);
+  });
+
+  it('Borrar pushes a URL reset instead of inheriting q replaceUrl', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const clear = Array.from(el.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Borrar'),
+    ) as HTMLButtonElement;
+    clear.click();
+    await settle();
+
+    expect(
+      navigate.mock.calls.some(
+        ([, extras]) =>
+          !extras?.replaceUrl &&
+          extras?.queryParams?.['marca'] === null &&
+          extras?.queryParams?.['categoria'] === null &&
+          extras?.queryParams?.['orden'] === null &&
+          extras?.queryParams?.['q'] === null,
+      ),
+    ).toBe(true);
+    navigate.mockRestore();
+  });
+
+  it('does not fire a stale search request when typing after pagination', async () => {
+    const firstPage = makePage([makeProduct('1')], 'cursor-2', true);
+    await flushProducts(firstPage);
+    await flushOptions(firstPage);
+    FakeIntersectionObserver.callback?.(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+    await settle();
+    productsRequests().forEach((request) =>
+      request.flush(makePage([makeProduct('2')], 'cursor-3', true)),
+    );
+    await settle();
+
+    const before = productsRequests().length;
+    const input = el.querySelector('input[type="search"]') as HTMLInputElement;
+    input.value = 'x';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(productsRequests().length).toBe(before);
+
+    await vi.advanceTimersByTimeAsync(300);
+    await settle();
+    expect(last(productsRequests())?.request.params.get('search')).toBe('x');
+    productsRequests().forEach((request) => request.flush(makePage([], null, false)));
+    await settle();
   });
 
   it('loads the next cursor page when the sentinel intersects', async () => {

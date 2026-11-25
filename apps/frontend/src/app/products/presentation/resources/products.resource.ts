@@ -25,14 +25,16 @@ export function buildProductQuery({
     limit: CATALOG_PAGE_SIZE,
     sort: (filters.sort || 'newest') as ProductListQuery['sort'],
   };
-  const brandId = brands.find(
-    (option) => option.name.toLowerCase() === filters.brand?.toLowerCase(),
-  )?.id;
-  if (brandId) query.brandId = brandId;
-  const categoryId = categories.find(
-    (option) => option.name.toLowerCase() === filters.category?.toLowerCase(),
-  )?.id;
-  if (categoryId) query.categoryId = categoryId;
+  const resolveIds = (names: string[], options: CatalogOption[]): string[] => {
+    const ids = names
+      .map((name) => options.find((option) => option.name.toLowerCase() === name.toLowerCase())?.id)
+      .filter((id): id is string => Boolean(id));
+    return [...new Set(ids)];
+  };
+  const brandIds = resolveIds(filters.brands ?? [], brands);
+  if (brandIds.length) query.brandIds = brandIds;
+  const categoryIds = resolveIds(filters.categories ?? [], categories);
+  if (categoryIds.length) query.categoryIds = categoryIds;
   if (filters.search) query.search = filters.search;
   if (cursor) query.cursor = cursor;
   return query;
