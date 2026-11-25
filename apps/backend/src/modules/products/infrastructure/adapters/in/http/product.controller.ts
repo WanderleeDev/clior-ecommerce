@@ -60,6 +60,8 @@ export class ProductController {
       cursor: query.cursor,
       categoryId: query.categoryId,
       brandId: query.brandId,
+      categoryIds: query.categoryIds,
+      brandIds: query.brandIds,
       search: query.search,
       minPrice: query.minPrice,
       maxPrice: query.maxPrice,

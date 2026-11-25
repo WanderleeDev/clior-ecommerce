@@ -15,6 +15,8 @@ export class PrismaProductRepository implements ProductRepositoryPort {
     const where: Prisma.ProductWhereInput = {};
     if (query.categoryId) where.categoryId = query.categoryId;
     if (query.brandId) where.brandId = query.brandId;
+    if (query.categoryIds?.length) where.categoryId = { in: query.categoryIds };
+    if (query.brandIds?.length) where.brandId = { in: query.brandIds };
     if (query.search) {
       where.OR = [
         { name: { contains: query.search, mode: 'insensitive' } },

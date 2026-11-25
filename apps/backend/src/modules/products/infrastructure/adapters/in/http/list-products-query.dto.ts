@@ -1,7 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import type { ProductSort } from '../../../../application/types/product.types';
+
+// Express yields a scalar string for a single repeated param and an array for
+// several; normalize both shapes before class-validator checks each member.
+const asStringArray = ({ value }: { value: unknown }): unknown =>
+  value === undefined ? undefined : Array.isArray(value) ? value : [value];
 
 export class ListProductsQueryDto {
   @ApiPropertyOptional({ example: 20, minimum: 1, maximum: 50 })
@@ -26,6 +31,20 @@ export class ListProductsQueryDto {
   @IsOptional()
   @IsString()
   brandId?: string;
+
+  @ApiPropertyOptional({ example: ['cat-1', 'cat-2'], description: 'Repeat categoryIds to select several categories' })
+  @Transform(asStringArray)
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  categoryIds?: string[];
+
+  @ApiPropertyOptional({ example: ['brand-1', 'brand-2'], description: 'Repeat brandIds to select several brands' })
+  @Transform(asStringArray)
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  brandIds?: string[];
 
   @ApiPropertyOptional({ example: 'croquetas' })
   @IsOptional()

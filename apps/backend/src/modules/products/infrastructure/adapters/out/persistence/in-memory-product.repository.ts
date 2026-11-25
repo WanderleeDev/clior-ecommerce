@@ -85,6 +85,16 @@ export class InMemoryProductRepository implements ProductRepositoryPort {
       const needle = query.search.toLowerCase();
       if (!p.name.toLowerCase().includes(needle) && !p.description.toLowerCase().includes(needle)) return false;
     }
+    if (query.categoryIds?.length) {
+      if (!p.categoryId || !query.categoryIds.includes(p.categoryId)) return false;
+    } else if (query.categoryId && p.categoryId !== query.categoryId) {
+      return false;
+    }
+    if (query.brandIds?.length) {
+      if (!p.brandId || !query.brandIds.includes(p.brandId)) return false;
+    } else if (query.brandId && p.brandId !== query.brandId) {
+      return false;
+    }
     return true;
   }
 

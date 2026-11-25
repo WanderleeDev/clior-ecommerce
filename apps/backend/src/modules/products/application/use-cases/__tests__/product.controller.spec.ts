@@ -15,6 +15,7 @@ import { GetProductPort } from '../../ports/in/get-product.port';
 import { CreateProductPort } from '../../ports/in/create-product.port';
 import { DeleteProductPort, UpdateProductPort, UpdateStockPort } from '../../ports/in/manage-products.port';
 import { InMemoryProductRepository } from '../../../infrastructure/adapters/out/persistence/in-memory-product.repository';
+import { ListProductsQueryDto } from '../../../infrastructure/adapters/in/http/list-products-query.dto';
 
 describe('ProductController', () => {
   let controller: ProductController;
@@ -105,6 +106,106 @@ describe('ProductController', () => {
 
   it('throws ProductNotFoundError for unknown id', async () => {
     await expect(controller.get('missing')).rejects.toThrow(ProductNotFoundError);
+  });
+
+  const addProduct = (name: string, priceCents: number, brandId: string, categoryId?: string) =>
+    controller.create({ name, description: `${name} description`, priceCents, brandId, categoryId });
+
+  it('returns products from either selected brand', async () => {
+    await addProduct('Bark A', 100, 'b1');
+    await addProduct('Clior A', 200, 'b2');
+    await addProduct('Other A', 300, 'b3');
+
+    const result = await controller.list({ limit: 20, sort: 'price_asc', brandIds: ['b1', 'b2'] } as ListProductsQueryDto);
+
+    expect(result.items.map((p) => p.name).sort()).toEqual(['Bark A', 'Clior A']);
+  });
+
+  it('returns products from either selected category', async () => {
+    await addProduct('Snack A', 100, 'b1', 'c1');
+    await addProduct('Food A', 200, 'b1', 'c2');
+    await addProduct('Toy A', 300, 'b1', 'c3');
+
+    const result = await controller.list({ limit: 20, sort: 'price_asc', categoryIds: ['c1', 'c2'] } as ListProductsQueryDto);
+
+    expect(result.items.map((p) => p.name).sort()).toEqual(['Food A', 'Snack A']);
+  });
+
+  it('combines plural brands with a singular category (AND across facets)', async () => {
+    await addProduct('Bark Snack', 100, 'b1', 'c1');
+    await addProduct('Clior Snack', 200, 'b2', 'c1');
+    await addProduct('Bark Toy', 300, 'b1', 'c2');
+
+    const result = await controller.list(
+      { limit: 20, sort: 'price_asc', brandIds: ['b1', 'b2'], categoryId: 'c1' } as ListProductsQueryDto,
+    );
+
+    expect(result.items.map((p) => p.name).sort()).toEqual(['Bark Snack', 'Clior Snack']);
+  });
+
+  it('keeps the singular brandId filter working', async () => {
+    await addProduct('Bark B', 100, 'b1');
+    await addProduct('Clior B', 200, 'b2');
+
+    const result = await controller.list({ limit: 20, sort: 'price_asc', brandId: 'b1' } as ListProductsQueryDto);
+
+    expect(result.items.map((p) => p.name)).toEqual(['Bark B']);
+  });
+
+  it('keeps cursor pagination working with only the singular brandId filter', async () => {
+    await addProduct('A', 100, 'b1');
+    await addProduct('B', 200, 'b2');
+    await addProduct('C', 300, 'b1');
+    await addProduct('D', 400, 'b1');
+
+    const first = await controller.list({ limit: 2, sort: 'price_asc', brandId: 'b1' } as ListProductsQueryDto);
+    expect(first.items.map((p) => p.name)).toEqual(['A', 'C']);
+    expect(first.nextCursor).not.toBeNull();
+
+    const second = await controller.list({
+      limit: 2,
+      sort: 'price_asc',
+      brandId: 'b1',
+      cursor: first.nextCursor as string,
+    } as ListProductsQueryDto);
+    expect(second.items.map((p) => p.name)).toEqual(['D']);
+  });
+
+  it('rejects a cursor issued for a different multi-selection', async () => {
+    await addProduct('A', 100, 'b1');
+    await addProduct('B', 200, 'b2');
+    await addProduct('C', 300, 'b1');
+    await addProduct('D', 400, 'b3');
+
+    const first = await controller.list({ limit: 2, sort: 'price_asc', brandIds: ['b1', 'b2'] } as ListProductsQueryDto);
+    expect(first.items.map((p) => p.name)).toEqual(['A', 'B']);
+    expect(first.nextCursor).not.toBeNull();
+
+    await expect(
+      controller.list({
+        limit: 2,
+        sort: 'price_asc',
+        brandIds: ['b1', 'b3'],
+        cursor: first.nextCursor as string,
+      } as ListProductsQueryDto),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('does not invalidate a cursor when the multi-selection is reordered', async () => {
+    await addProduct('A', 100, 'b1');
+    await addProduct('B', 200, 'b2');
+    await addProduct('C', 300, 'b1');
+    await addProduct('D', 400, 'b3');
+
+    const first = await controller.list({ limit: 2, sort: 'price_asc', brandIds: ['b1', 'b2'] } as ListProductsQueryDto);
+    const second = await controller.list({
+      limit: 2,
+      sort: 'price_asc',
+      brandIds: ['b2', 'b1'],
+      cursor: first.nextCursor as string,
+    } as ListProductsQueryDto);
+
+    expect(second.items.map((p) => p.name)).toEqual(['C']);
   });
 });
 

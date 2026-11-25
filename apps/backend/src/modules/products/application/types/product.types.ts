@@ -7,6 +7,8 @@ export interface ListProductsQuery {
   cursor?: string;
   categoryId?: string;
   brandId?: string;
+  categoryIds?: string[];
+  brandIds?: string[];
   search?: string;
   minPrice?: number;
   maxPrice?: number;

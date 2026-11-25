@@ -9,9 +9,23 @@ interface DecodedCursor {
   filtersHash: string;
 }
 
-export function filtersHash(query: Partial<Pick<ListProductsQuery, 'categoryId' | 'brandId' | 'search' | 'minPrice' | 'maxPrice' | 'inStock'>>): string {
+// Sorting a copy keeps the hash stable when the same ids arrive in a different
+// order, without changing the arrays owned by the caller.
+const normalizeIds = (ids: string[] | undefined): string[] | null =>
+  ids ? [...ids].sort() : null;
+
+export function filtersHash(query: Partial<Pick<ListProductsQuery, 'categoryId' | 'brandId' | 'categoryIds' | 'brandIds' | 'search' | 'minPrice' | 'maxPrice' | 'inStock'>>): string {
   return createHash('sha256')
-    .update(JSON.stringify([query.categoryId ?? null, query.brandId ?? null, query.search ?? null, query.minPrice ?? null, query.maxPrice ?? null, query.inStock ?? null]))
+    .update(JSON.stringify([
+      query.categoryId ?? null,
+      query.brandId ?? null,
+      normalizeIds(query.categoryIds),
+      normalizeIds(query.brandIds),
+      query.search ?? null,
+      query.minPrice ?? null,
+      query.maxPrice ?? null,
+      query.inStock ?? null,
+    ]))
     .digest('hex')
     .slice(0, 16);
 }
@@ -22,7 +36,7 @@ export function encodeCursor(input: { createdAt: Date; id: string; sort: Product
   ).toString('base64url');
 }
 
-export function decodeCursor(raw: string, query: Partial<Pick<ListProductsQuery, 'sort' | 'categoryId' | 'brandId' | 'search' | 'minPrice' | 'maxPrice' | 'inStock'>>): DecodedCursor {
+export function decodeCursor(raw: string, query: Partial<Pick<ListProductsQuery, 'sort' | 'categoryId' | 'brandId' | 'categoryIds' | 'brandIds' | 'search' | 'minPrice' | 'maxPrice' | 'inStock'>>): DecodedCursor {
   let parsed: DecodedCursor;
   try {
     parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as DecodedCursor;
