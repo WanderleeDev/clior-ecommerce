@@ -16,26 +16,9 @@
         </aside>
 
         <div>
-          @if (brand().length) {
-            <p class="mb-4 text-sm text-muted">
-              Mostrando productos de
-              <span class="font-bold text-foreground">{{ brandLabel() }}</span>
-            </p>
-          }
-
           <div class="catalog-wrap">
           @if (page.status() === 'loading') {
-            <div class="catalog-skeleton" [style.--catalog-cols]="columns()" aria-busy="true" aria-label="Cargando productos">
-              @for (n of skeletonRows; track n) {
-                @for (c of skeletonCols; track c) {
-                  <div class="skeleton-card">
-                    <div class="skeleton-block skeleton-image"></div>
-                    <div class="skeleton-block skeleton-line"></div>
-                    <div class="skeleton-block skeleton-line short"></div>
-                  </div>
-                }
-              }
-            </div>
+            <app-product-skeleton [columns]="columns()" />
           }
           <cdk-virtual-scroll-viewport
             class="catalog-viewport w-full"
@@ -53,6 +36,12 @@
               }
             </div>
           </cdk-virtual-scroll-viewport>
+            <div
+              appObserveIntersection
+              (intersecting)="onSentinelIntersect($event)"
+              class="h-px"
+              aria-hidden="true"
+            ></div>
           </div>
 
           @if (isEmpty()) {
@@ -60,8 +49,6 @@
               <span>No encontramos productos con estos filtros.</span>
             </div>
           }
-
-          <div #sentinel class="h-px" aria-hidden="true"></div>
 
           @switch (page.status()) {
             @case ('idle') {
@@ -72,7 +59,7 @@
             @case ('error') {
               <div class="catalog-status py-3 text-sm text-red-500" role="alert">
                 <span>No pudimos cargar el catálogo.</span>
-                <button type="button" (click)="page.reload()" class="ml-2 font-bold underline">Reintentar</button>
+                <button type="button" (click)="page.reload()" class="cta-feedback ml-2 font-bold underline">Reintentar</button>
               </div>
             }
             @case ('reloading') {

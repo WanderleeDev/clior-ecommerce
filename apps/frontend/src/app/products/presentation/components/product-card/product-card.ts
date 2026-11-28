@@ -54,7 +54,7 @@ import type { Product } from '../../../domain/models/product.model';
         <button
           type="button"
           (click)="addToCart()"
-          class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2.5 text-sm font-bold capitalize tracking-widest text-accent-ink"
+          class="cta-feedback mt-4 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2.5 text-sm font-bold capitalize tracking-widest text-accent-ink"
         >
           Comprar
         </button>

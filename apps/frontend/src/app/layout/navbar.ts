@@ -62,7 +62,7 @@ import { ThemeSelect } from './theme-select';
           <app-theme-select />
           <a
             routerLink="/catalogo"
-            class="hidden items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-accent-ink sm:inline-flex"
+            class="cta-feedback hidden items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-accent-ink sm:inline-flex"
           >
             <span>Comprar ahora</span>
             <ngx-iconify icon="lucide:arrow-right" [size]="18" />

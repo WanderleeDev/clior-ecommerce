@@ -1,28 +1,26 @@
 import { isPlatformServer } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
   debounced,
-  DestroyRef,
-  ElementRef,
   inject,
   linkedSignal,
   output,
   PLATFORM_ID,
   resource,
   signal,
-  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { linkedQueryParam } from 'ngxtension/linked-query-param';
 import { Router } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { ProductCard } from '../../components/product-card/product-card';
+import { ProductSkeleton } from '../../components/product-skeleton/product-skeleton';
 import { ShopFilters } from '../../components/shop-filters/shop-filters';
+import { ObserveIntersection } from '../../../../shared/directives/observe-intersection';
 import type { Product } from '../../../domain/models/product.model';
 import type {
   ProductListQuery,
@@ -50,89 +48,20 @@ const parseCatalogNames = (value: string | null): string[] =>
 const stringifyCatalogNames = (names: string[]): string | null =>
   names.length ? names.join(',') : null;
 
+// Signals compare with Object.is; without this, setting ['Clior'] again would
+// create a new array and retrigger the resource even though nothing changed.
+const sameCatalogNames = (a: string[], b: string[]): boolean =>
+  a.length === b.length && a.every((name, index) => name === b[index]);
+
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [ScrollingModule, ShopFilters, ProductCard],
+  imports: [ScrollingModule, ShopFilters, ProductCard, ProductSkeleton, ObserveIntersection],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    .catalog-wrap {
-      position: relative;
-    }
-    .catalog-wrap::after {
-      content: '';
-      position: absolute;
-      inset: auto 0 0;
-      height: 96px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--color-background, #fff) 72%);
-      pointer-events: none;
-      z-index: 2;
-    }
-    :host-context(.dark) .catalog-wrap::after,
-    :host(.dark) .catalog-wrap::after {
-      background: linear-gradient(to bottom, rgba(17, 24, 24, 0), var(--color-background, #111818) 72%);
-    }
-    .catalog-viewport {
-      scroll-behavior: auto;
-    }
-    .catalog-row {
-      column-gap: 20px;
-      row-gap: 20px;
-      padding-block: 10px;
-      transition: opacity 180ms ease;
-    }
-    .catalog-row:first-child { padding-top: 0; }
-    @media (max-width: 1023px) {
-      .catalog-row { column-gap: 16px; row-gap: 16px; padding-block: 8px; }
-    }
-    @media (max-width: 639px) {
-      .catalog-row { column-gap: 12px; row-gap: 12px; padding-block: 6px; }
-    }
-    .catalog-status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
-    .catalog-spinner { width: 18px; height: 18px; border: 2px solid var(--color-line, #ddd); border-top-color: var(--color-accent, #0a7); border-radius: 50%; animation: catalog-spin 700ms linear infinite; }
-    @keyframes catalog-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .catalog-spinner { animation-duration: 2s; } }
-    .catalog-skeleton {
-      position: absolute;
-      inset: 0 0 auto 0;
-      z-index: 3;
-      background: var(--color-background, #fff);
-      display: grid;
-      grid-template-columns: repeat(var(--catalog-cols, 3), minmax(0, 1fr));
-      gap: 20px;
-      padding-block: 10px;
-    }
-    .catalog-skeleton:first-child { padding-top: 0; }
-    .skeleton-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 12px;
-      border: 1px solid var(--color-line, #ddd);
-      border-radius: 16px;
-      background: var(--color-surface, #fff);
-    }
-    .skeleton-block {
-      border-radius: 8px;
-      background: var(--color-line, #eee);
-      animation: catalog-pulse 1.4s ease-in-out infinite;
-    }
-    .skeleton-image { aspect-ratio: 1; }
-    .skeleton-line { height: 14px; }
-    .skeleton-line.short { width: 60%; }
-    @keyframes catalog-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-    @media (prefers-reduced-motion: reduce) { .skeleton-block { animation: none; } }
-    @media (max-width: 1023px) { .catalog-skeleton { gap: 16px; } }
-    @media (max-width: 639px) { .catalog-skeleton { gap: 12px; } }
-    @media (prefers-reduced-motion: reduce) {
-      .catalog-row {
-        transition: none;
-      }
-    }
-  `,
+  styleUrl: './catalog-view.css',
   templateUrl: './catalog-view.html',
 })
-export class CatalogView implements AfterViewInit {
+export class CatalogView {
   readonly catalog = inject(CatalogResource);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -141,10 +70,12 @@ export class CatalogView implements AfterViewInit {
   protected readonly brand = linkedQueryParam<string[]>('marca', {
     parse: parseCatalogNames,
     stringify: stringifyCatalogNames,
+    equal: sameCatalogNames,
   });
   protected readonly category = linkedQueryParam<string[]>('categoria', {
     parse: parseCatalogNames,
     stringify: stringifyCatalogNames,
+    equal: sameCatalogNames,
   });
   protected readonly sort = linkedQueryParam<string>('orden', {
     parse: (value) => (['price_asc', 'price_desc'].includes(value ?? '') ? value! : ''),
@@ -208,8 +139,6 @@ export class CatalogView implements AfterViewInit {
     this.page.hasValue() ? this.page.value().page.nextCursor : null,
   );
 
-  protected readonly brandLabel = computed(() => this.brand().join(', '));
-
   protected readonly isEmpty = computed(
     () =>
       this.page.status() === 'resolved' &&
@@ -246,12 +175,6 @@ export class CatalogView implements AfterViewInit {
         : CATALOG_ROW_HEIGHT,
   );
 
-  protected readonly skeletonRows = [0, 1];
-  protected readonly skeletonCols = [0, 1, 2];
-
-  private readonly viewport = viewChild.required(CdkVirtualScrollViewport);
-  private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
-  private readonly destroyRef = inject(DestroyRef);
 
   readonly rows = computed<Product[][]>(() => {
     const items = this.items();
@@ -263,34 +186,8 @@ export class CatalogView implements AfterViewInit {
     return rows;
   });
 
-  ngAfterViewInit(): void {
-    const scroller = this.viewport().getElementRef().nativeElement;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) this.tryLoadMore(scroller);
-      },
-      { root: null, rootMargin: '200px' },
-    );
-    observer.observe(this.sentinel().nativeElement);
-
-    const onScrollEnd = () => this.tryLoadMore(scroller);
-    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
-    const onScroll = () => {
-      clearTimeout(fallbackTimer);
-      fallbackTimer = setTimeout(onScrollEnd, 120);
-    };
-    if ('onscrollend' in window) {
-      scroller.addEventListener('scrollend', onScrollEnd);
-    } else {
-      scroller.addEventListener('scroll', onScroll);
-    }
-
-    this.destroyRef.onDestroy(() => {
-      observer.disconnect();
-      scroller.removeEventListener('scrollend', onScrollEnd);
-      scroller.removeEventListener('scroll', onScroll);
-      clearTimeout(fallbackTimer);
-    });
+  protected onSentinelIntersect(isIntersecting: boolean): void {
+    if (isIntersecting) this.loadMore();
   }
 
   protected trackRow(_: number, row: Product[]): string {
@@ -303,8 +200,4 @@ export class CatalogView implements AfterViewInit {
     this.cursor.set(cursor);
   }
 
-  private tryLoadMore(scroller: HTMLElement): void {
-    const remaining = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-    if (remaining <= 400) this.loadMore();
-  }
 }

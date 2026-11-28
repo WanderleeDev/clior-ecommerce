@@ -48,6 +48,17 @@ function checkboxFor(
 }
 
 describe('ShopFilters as a presentational component', () => {
+  it('renders the Clior shortcut as a prominent, keyboard-visible action', () => {
+    const { fixture } = mount([{ id: 'b1', name: 'Clior' }]);
+    const button = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((candidate) => candidate.textContent?.includes('Clior'))!;
+
+    expect(button.classList.contains('bg-accent')).toBe(true);
+    expect(button.classList.contains('text-accent-ink')).toBe(true);
+    expect(button.classList.contains('cta-feedback')).toBe(true);
+  });
+
   it('offers a direct Clior link that replaces the selection with the house brand', () => {
     const { fixture, brand } = mount([
       { id: 'b1', name: 'Clior' },

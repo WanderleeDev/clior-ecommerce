@@ -1,0 +1,14 @@
+<div
+  class="catalog-skeleton"
+  [style.--catalog-cols]="columns()"
+  aria-busy="true"
+  aria-label="Cargando productos"
+>
+  @for (cell of cells(); track cell) {
+    <div class="skeleton-card">
+      <div class="skeleton-block skeleton-image"></div>
+      <div class="skeleton-block skeleton-line"></div>
+      <div class="skeleton-block skeleton-line short"></div>
+    </div>
+  }
+</div>

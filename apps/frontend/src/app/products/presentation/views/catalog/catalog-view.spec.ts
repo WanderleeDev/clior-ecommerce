@@ -345,7 +345,7 @@ describe('CatalogView owning the catalog resource', () => {
     );
     await settle();
 
-    expect(el.textContent).toContain('Mostrando productos de Bark');
+    expect(el.textContent).not.toContain('Mostrando productos de');
     expect(el.textContent).not.toContain('Ver todo');
     expect(el.querySelectorAll('app-product-card').length).toBeGreaterThan(0);
     expect(el.textContent).toContain('Producto 3');
@@ -363,7 +363,10 @@ describe('CatalogView owning the catalog resource', () => {
     filtered.forEach((request) => request.flush(makePage([makeProduct('2')], null, false)));
     await settle();
 
-    expect(el.textContent).toContain('Mostrando productos de Bark, Clior');
+    expect(checkboxFor('Categoría', 'Snacks').checked).toBe(true);
+    expect(checkboxFor('Categoría', 'Alimento').checked).toBe(true);
+    expect(checkboxFor('Marca', 'Bark').checked).toBe(true);
+    expect(checkboxFor('Marca', 'Clior').checked).toBe(true);
   });
 
   it('trims, drops empty segments and dedupes comma-separated URL names', async () => {
@@ -377,7 +380,8 @@ describe('CatalogView owning the catalog resource', () => {
     filtered.forEach((request) => request.flush(makePage([makeProduct('2')], null, false)));
     await settle();
 
-    expect(el.textContent).toContain('Mostrando productos de Bark, Clior');
+    expect(checkboxFor('Marca', 'Bark').checked).toBe(true);
+    expect(checkboxFor('Marca', 'Clior').checked).toBe(true);
   });
 
   it('round-trips CSV values through the URL, back/forward and checkbox toggle off', async () => {
@@ -432,13 +436,6 @@ describe('CatalogView owning the catalog resource', () => {
     expect(el.textContent).toContain('Producto 2');
   });
 
-  it('hides the brand banner when no brand is selected', async () => {
-    await flushProducts(makePage([makeProduct('1')], null, false));
-    await flushOptions();
-
-    expect(el.textContent).not.toContain('Mostrando productos de');
-  });
-
   it('still selects only the house brand from the Clior shortcut', async () => {
     await flushProducts(makePage([makeProduct('1')], null, false));
     await flushOptions();
@@ -450,6 +447,30 @@ describe('CatalogView owning the catalog resource', () => {
     await settle();
 
     expect(last(productsRequests())?.request.params.getAll('brandIds')).toEqual(['b1']);
+  });
+
+  it('does not refetch when the Clior shortcut is clicked twice with the same value', async () => {
+    await flushProducts(makePage([makeProduct('1')], null, false));
+    await flushOptions();
+    productsRequests().forEach((request) =>
+      request.flush(makePage([makeProduct('1')], null, false)),
+    );
+    await settle();
+
+    const shortcut = Array.from(el.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Ver productos Clior'),
+    ) as HTMLButtonElement;
+    shortcut.click();
+    await settle();
+    expect(productsRequests().length).toBe(1);
+    productsRequests().forEach((request) =>
+      request.flush(makePage([makeProduct('1')], null, false)),
+    );
+    await settle();
+
+    shortcut.click();
+    await settle();
+    expect(productsRequests().length).toBe(0);
   });
 
   it('Borrar pushes a URL reset instead of inheriting q replaceUrl', async () => {

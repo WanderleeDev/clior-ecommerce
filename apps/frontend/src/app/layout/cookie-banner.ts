@@ -19,14 +19,14 @@ import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
           <button
             type="button"
             (click)="visible.set(false)"
-            class="flex-1 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink"
+            class="cta-feedback flex-1 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink"
           >
             Aceptar todo
           </button>
           <button
             type="button"
             (click)="visible.set(false)"
-            class="flex-1 rounded-full border border-line px-4 py-2 text-sm"
+            class="cta-feedback flex-1 rounded-full border border-line px-4 py-2 text-sm"
           >
             Rechazar
           </button>

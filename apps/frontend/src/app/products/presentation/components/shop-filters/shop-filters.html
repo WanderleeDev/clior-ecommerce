@@ -15,7 +15,7 @@
       <button
         type="button"
         (click)="selectHouseBrand()"
-        class="flex items-center justify-center gap-2 rounded-full border border-line bg-background px-4 py-2.5 text-sm font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent"
+        class="cta-feedback flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-bold text-accent-ink shadow-sm"
       >
         <ngx-iconify icon="lucide:sparkles" [size]="16" />
         Ver productos {{ name }}
@@ -38,7 +38,7 @@
     <button
       type="button"
       (click)="reset()"
-      class="inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-bold transition-colors motion-reduce:transition-none hover:border-accent hover:text-accent"
+      class="cta-feedback inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-bold hover:border-accent hover:text-accent"
     >
       <ngx-iconify icon="lucide:rotate-ccw" [size]="16" />
       Borrar

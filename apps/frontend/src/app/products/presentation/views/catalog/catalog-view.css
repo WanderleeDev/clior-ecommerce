@@ -1,0 +1,39 @@
+.catalog-wrap {
+  position: relative;
+}
+.catalog-wrap::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--color-background, #fff) 72%);
+  pointer-events: none;
+  z-index: 2;
+}
+:host-context(.dark) .catalog-wrap::after,
+:host(.dark) .catalog-wrap::after {
+  background: linear-gradient(to bottom, rgba(17, 24, 24, 0), var(--color-background, #111818) 72%);
+}
+.catalog-viewport {
+  scroll-behavior: auto;
+}
+.catalog-row {
+  column-gap: 20px;
+  row-gap: 20px;
+  padding-block: 10px;
+  transition: opacity 180ms ease;
+}
+.catalog-row:first-child { padding-top: 0; }
+@media (max-width: 1023px) {
+  .catalog-row { column-gap: 16px; row-gap: 16px; padding-block: 8px; }
+}
+@media (max-width: 639px) {
+  .catalog-row { column-gap: 12px; row-gap: 12px; padding-block: 6px; }
+}
+.catalog-status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+.catalog-spinner { width: 18px; height: 18px; border: 2px solid var(--color-line, #ddd); border-top-color: var(--color-accent, #0a7); border-radius: 50%; animation: catalog-spin 700ms linear infinite; }
+@keyframes catalog-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-spinner { animation-duration: 2s; }
+  .catalog-row { transition: none; }
+}
