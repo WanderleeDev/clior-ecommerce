@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { catchError, finalize, map, of, throwError, type Observable } from 'rxjs';
+import { catchError, finalize, map, of, switchMap, throwError, type Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../shared/http/api-base-url.token';
 import type { LoginCredentials, RecoverData, User } from '../../domain/models/auth.model';
 import { AuthRepositoryPort } from '../../domain/ports/out/auth-repository.port';
@@ -8,9 +8,9 @@ import { SessionService } from '../session/session.service';
 import { toAuthError } from './auth-error.mapper';
 import { toUser, type ApiUser } from './auth-user.mapper';
 
-interface SessionResponse {
+interface TokenResponse {
   accessToken: string;
-  user: ApiUser;
+  expiresIn?: number;
 }
 
 @Injectable()
@@ -21,11 +21,13 @@ export class HttpAuthAdapter extends AuthRepositoryPort {
 
   override login(credentials: LoginCredentials): Observable<User> {
     return this.http
-      .post<SessionResponse>(`${this.baseUrl}/auth/login`, credentials, { withCredentials: true })
+      .post<TokenResponse>(`${this.baseUrl}/auth/sign-in`, credentials, { withCredentials: true })
       .pipe(
-        map((response) => {
+        switchMap((response) => {
           this.session.setToken(response.accessToken);
-          return toUser(response.user);
+          return this.http
+            .get<ApiUser>(`${this.baseUrl}/me`)
+            .pipe(map((apiUser) => toUser(apiUser)));
         }),
         catchError((error: unknown) => throwError(() => toAuthError(error))),
       );
@@ -33,19 +35,19 @@ export class HttpAuthAdapter extends AuthRepositoryPort {
 
   override recover(data: RecoverData): Observable<void> {
     return this.http
-      .post<void>(`${this.baseUrl}/auth/forgot-password`, data, { withCredentials: true })
+      .post<void>(`${this.baseUrl}/auth/password/forgot`, data, { withCredentials: true })
       .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
   }
 
   override resetPassword(token: string, password: string): Observable<void> {
     return this.http
-      .post<void>(`${this.baseUrl}/auth/reset-password`, { token, password }, { withCredentials: true })
+      .post<void>(`${this.baseUrl}/auth/password/reset`, { token, password }, { withCredentials: true })
       .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
   }
 
   override currentUser(): Observable<User | null> {
     if (!this.session.token()) return of(null);
-    return this.http.get<ApiUser>(`${this.baseUrl}/auth/me`).pipe(
+    return this.http.get<ApiUser>(`${this.baseUrl}/me`).pipe(
       map(toUser),
       catchError(() => of(null)),
     );
@@ -62,7 +64,7 @@ export class HttpAuthAdapter extends AuthRepositoryPort {
 
   override updateProfile(name: string): Observable<User> {
     return this.http
-      .patch<ApiUser>(`${this.baseUrl}/auth/me`, { name }, { withCredentials: true })
+      .patch<ApiUser>(`${this.baseUrl}/profile`, { name }, { withCredentials: true })
       .pipe(
         map(toUser),
         catchError((error: unknown) => throwError(() => toAuthError(error))),
@@ -71,8 +73,8 @@ export class HttpAuthAdapter extends AuthRepositoryPort {
 
   override changePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.http
-      .patch<void>(
-        `${this.baseUrl}/auth/me/password`,
+      .post<void>(
+        `${this.baseUrl}/auth/password/change`,
         { currentPassword, newPassword },
         { withCredentials: true },
       )

@@ -11,5 +11,5 @@ import { PLATFORM_ID, inject, InjectionToken } from '@angular/core';
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
   factory: () =>
-    isPlatformServer(inject(PLATFORM_ID)) ? 'http://127.0.0.1:3001/api' : '/api',
+    isPlatformServer(inject(PLATFORM_ID)) ? 'http://127.0.0.1:4000' : '/api',
 });

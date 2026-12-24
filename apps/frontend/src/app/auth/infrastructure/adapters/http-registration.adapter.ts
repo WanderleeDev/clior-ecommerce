@@ -13,19 +13,19 @@ export class HttpRegistrationAdapter extends RegistrationRepositoryPort {
 
   register(data: RegisterData): Observable<RegisterResult> {
     return this.http
-      .post<RegisterResult>(`${this.baseUrl}/auth/register`, data, { withCredentials: true })
+      .post<RegisterResult>(`${this.baseUrl}/auth/sign-up`, data, { withCredentials: true })
       .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
   }
 
   verifyEmail(token: string): Observable<void> {
     return this.http
-      .post<void>(`${this.baseUrl}/auth/verify-email`, { token })
+      .post<void>(`${this.baseUrl}/auth/email/verify`, { token })
       .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
   }
 
   resendVerification(email: string): Observable<void> {
     return this.http
-      .post<void>(`${this.baseUrl}/auth/resend-verification`, { email })
+      .post<void>(`${this.baseUrl}/auth/email/verification`, { email })
       .pipe(catchError((error: unknown) => throwError(() => toAuthError(error))));
   }
 }

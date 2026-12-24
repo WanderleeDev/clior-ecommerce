@@ -1,20 +1,23 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { catchError, finalize, map, shareReplay, throwError, type Observable } from 'rxjs';
+import { catchError, finalize, map, of, shareReplay, switchMap, throwError, type Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../shared/http/api-base-url.token';
 import type { User } from '../../domain/models/auth.model';
 import { toAuthError } from '../adapters/auth-error.mapper';
 import { toUser, type ApiUser } from '../adapters/auth-user.mapper';
 
-interface SessionResponse {
+interface RefreshResponse {
   accessToken: string;
-  user: ApiUser;
+  expiresIn?: number;
 }
 
 /**
  * In-memory access token plus the single-flight refresh used by both the
  * app bootstrap and the 401 interceptor. The refresh token itself never
  * reaches JavaScript: it lives in the httpOnly cookie.
+ *
+ * The gateway refresh endpoint returns only a new access token (no user),
+ * so after refreshing we hydrate the identity via GET /me.
  */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
@@ -40,12 +43,17 @@ export class SessionService {
     if (this.inFlight) return this.inFlight;
 
     this.inFlight = this.http
-      .post<SessionResponse | null>(`${this.baseUrl}/auth/refresh`, {}, { withCredentials: true })
+      .post<RefreshResponse | null>(`${this.baseUrl}/auth/token/refresh`, null, {
+        withCredentials: true,
+      })
       .pipe(
-        map((response) => {
-          if (!response) return null;
+        switchMap((response) => {
+          if (!response?.accessToken) return of(null);
           this.accessToken = response.accessToken;
-          return toUser(response.user);
+          return this.http.get<ApiUser>(`${this.baseUrl}/me`).pipe(
+            map((apiUser) => toUser(apiUser)),
+            catchError(() => of(null)),
+          );
         }),
         catchError((error: unknown) => {
           this.clear();

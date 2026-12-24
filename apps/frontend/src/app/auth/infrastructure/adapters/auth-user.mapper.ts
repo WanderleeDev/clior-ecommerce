@@ -1,13 +1,14 @@
 import type { PetType, User } from '../../domain/models/auth.model';
 
-/** Shape delivered by `POST /auth/login`, `POST /auth/refresh` and `GET /auth/me`. */
+/** Shape delivered by the gateway: sign-in/refresh return tokens; GET /me returns identity. */
 export interface ApiUser {
   id: string;
   email: string;
   name: string;
-  role: string;
-  petType: string | null;
-  createdAt: string;
+  role?: string;
+  roles?: string[];
+  petType?: string | null;
+  createdAt?: string;
   emailVerifiedAt?: string | null;
 }
 
@@ -20,16 +21,17 @@ const PET_LABELS: Record<PetType, string> = {
 const MEMBER_SINCE = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' });
 
 export function toUser(api: ApiUser): User {
-  const petType = isPetType(api.petType) ? api.petType : null;
+  const petType = isPetType(api.petType ?? null) ? (api.petType as PetType) : null;
+  const createdAt = api.createdAt ?? new Date(0).toISOString();
   return {
     id: api.id,
     email: api.email,
     name: api.name,
-    role: api.role,
+    role: api.role ?? api.roles?.[0] ?? 'customer',
     petType,
-    createdAt: api.createdAt,
+    createdAt,
     pet: petType ? PET_LABELS[petType] : undefined,
-    memberSince: MEMBER_SINCE.format(new Date(api.createdAt)),
+    memberSince: api.createdAt ? MEMBER_SINCE.format(new Date(api.createdAt)) : undefined,
   };
 }
 

@@ -1,8 +1,11 @@
 {
   "/api": {
-    "target": "http://127.0.0.1:3001",
+    "target": "http://127.0.0.1:4000",
     "secure": false,
-    "changeOrigin": false,
-    "logLevel": "warn"
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": { "^/api": "" },
+    "cookiePathRewrite": { "/auth": "/api/auth" },
+    "cookieDomainRewrite": { "*": "" }
   }
 }

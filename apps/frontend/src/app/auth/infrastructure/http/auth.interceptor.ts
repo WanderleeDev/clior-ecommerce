@@ -7,8 +7,11 @@ import { SessionService } from '../session/session.service';
 
 const RETRIED = new HttpContextToken<boolean>(() => false);
 
+// Public/cookie-based auth routes that must NOT carry the in-memory bearer
+// token and must not trigger the 401 refresh loop. Protected resources like
+// /me are NOT listed here: they require the bearer token.
 const AUTH_ENDPOINTS =
-  /\/auth\/(login|refresh|register|verify-email|resend-verification|forgot-password|reset-password|logout)$/;
+  /\/auth\/(sign-in|sign-up|logout|token\/refresh|email\/verify|email\/verification|password\/forgot|password\/reset)(\/|$)/;
 
 /**
  * Attaches the in-memory bearer token to API calls and, on a 401, runs the
