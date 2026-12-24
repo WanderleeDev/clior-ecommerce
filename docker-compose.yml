@@ -1,24 +1,296 @@
-# Development infrastructure for the microservices.
-# Usage: docker compose up -d
+# Local reproducible stack (same-origin): http://localhost:8080
+# - nginx fronts the Angular SSR web and proxies /api -> api-gateway
+# - api-gateway proxies to the NestJS microservices
+# - one Postgres with one DB per service (created by docker/init-databases.sql)
+# - each DB service applies its Prisma schema on start (migrate deploy if migrations exist, else db push)
+#
+# Usage:
+#   cp .env.example .env   # fill secrets (sandbox keys, RESEND, etc.)
+#   docker compose up --build
+#
+# The postgres data volume is named "clior-dev-pgdata" to reuse the existing dev DB
+# volume on this machine. To start fresh, remove that volume or change the name.
+
+name: clior
+
+x-node-env: &node-env
+  NODE_ENV: production
+  JWT_SECRET: ${JWT_SECRET:-dev-secret-at-least-32-chars-long!!}
+  APP_URL: ${APP_URL:-http://localhost:8080}
+
+x-service-base: &service-base
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks:
+    - clior-net
+
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: clior-postgres
-    restart: unless-stopped
     environment:
-      POSTGRES_USER: clior
-      POSTGRES_PASSWORD: clior
-      POSTGRES_DB: clior
+      POSTGRES_USER: ${POSTGRES_USER:-clior}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clior}
+      POSTGRES_DB: postgres
     ports:
-      - "5434:5432"
+      - "${POSTGRES_PORT:-5434}:5432"
     volumes:
-      - clior_pg_data:/var/lib/postgresql/data
-      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - clior-dev-pgdata:/var/lib/postgresql/data
+      - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/00-init-databases.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U clior -d clior"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-clior} -d postgres"]
       interval: 5s
-      timeout: 5s
-      retries: 10
+      timeout: 3s
+      retries: 20
+    networks:
+      - clior-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: api-gateway
+    environment:
+      <<: *node-env
+      PORT: 4000
+      AUTH_SERVICE_URL: http://auth-service:3001
+      USER_SERVICE_URL: http://user-service:3002
+      NOTIFICATION_SERVICE_URL: http://notification-service:3003
+      PAYMENT_SERVICE_URL: http://payment-service:3008
+      SUBSCRIPTION_SERVICE_URL: http://subscription-service:3005
+      CATALOG_SERVICE_URL: http://catalog-service:3009
+      REVIEW_SERVICE_URL: http://review-service:3011
+      ORDER_SERVICE_URL: http://order-service:3010
+    ports:
+      - "4000:4000"
+    <<: *service-base
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: auth-service
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d prisma/migrations ] && [ "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+          npx --no-install prisma migrate deploy
+        else
+          npx --no-install prisma db push --accept-data-loss
+        fi
+        exec node dist/src/main.js
+    environment:
+      <<: *node-env
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/auth_db
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-3600}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_VERIFICATION_TEMPLATE_ID: ${RESEND_VERIFICATION_TEMPLATE_ID:-}
+      RESEND_PASSWORD_RESET_TEMPLATE_ID: ${RESEND_PASSWORD_RESET_TEMPLATE_ID:-}
+      MAIL_FROM: ${MAIL_FROM:-Clio <onboarding@resend.dev>}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-soporte@clior.dev}
+      USER_SERVICE_URL: http://user-service:3002
+      NOTIFICATION_SERVICE_URL: http://notification-service:3003
+    <<: *service-base
+
+  user-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: user-service
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d prisma/migrations ] && [ "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+          npx --no-install prisma migrate deploy
+        else
+          npx --no-install prisma db push --accept-data-loss
+        fi
+        exec node dist/src/main.js
+    environment:
+      <<: *node-env
+      PORT: 3002
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/users_db
+    <<: *service-base
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: notification-service
+    environment:
+      <<: *node-env
+      PORT: 3003
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_VERIFICATION_TEMPLATE_ID: ${RESEND_VERIFICATION_TEMPLATE_ID:-}
+      RESEND_PASSWORD_RESET_TEMPLATE_ID: ${RESEND_PASSWORD_RESET_TEMPLATE_ID:-}
+      MAIL_FROM: ${MAIL_FROM:-Clio <onboarding@resend.dev>}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-soporte@clior.dev}
+    <<: *service-base
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: catalog-service
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d prisma/migrations ] && [ "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+          npx --no-install prisma migrate deploy
+        else
+          npx --no-install prisma db push --accept-data-loss
+        fi
+        exec node dist/src/main.js
+    environment:
+      <<: *node-env
+      PORT: 3009
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/catalog_db
+    <<: *service-base
+
+  order-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: order-service
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d prisma/migrations ] && [ "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+          npx --no-install prisma migrate deploy
+        else
+          npx --no-install prisma db push --accept-data-loss
+        fi
+        exec node dist/src/main.js
+    environment:
+      <<: *node-env
+      PORT: 3010
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/orders_db
+      CATALOG_SERVICE_URL: http://catalog-service:3009
+      CATALOG_MOCK: ${CATALOG_MOCK:-false}
+    <<: *service-base
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: payment-service
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d prisma/migrations ] && [ "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+          npx --no-install prisma migrate deploy
+        else
+          npx --no-install prisma db push --accept-data-loss
+        fi
+        exec node dist/src/main.js
+    environment:
+      <<: *node-env
+      PORT: 3008
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/payments_db
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      CULQI_SECRET_KEY: ${CULQI_SECRET_KEY:-}
+      CULQI_PUBLIC_KEY: ${CULQI_PUBLIC_KEY:-}
+      CULQI_WEBHOOK_SECRET: ${CULQI_WEBHOOK_SECRET:-}
+    <<: *service-base
+
+  subscription-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: subscription-service
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d prisma/migrations ] && [ "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+          npx --no-install prisma migrate deploy
+        else
+          npx --no-install prisma db push --accept-data-loss
+        fi
+        exec node dist/src/main.js
+    environment:
+      <<: *node-env
+      PORT: 3005
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/subscriptions_db
+      POLAR_ACCESS_TOKEN: ${POLAR_ACCESS_TOKEN:-}
+      POLAR_WEBHOOK_SECRET: ${POLAR_WEBHOOK_SECRET:-}
+      POLAR_SERVER: ${POLAR_SERVER:-sandbox}
+    <<: *service-base
+
+  review-service:
+    build:
+      context: .
+      dockerfile: docker/nest.Dockerfile
+      args:
+        SERVICE: review-service
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d prisma/migrations ] && [ "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+          npx --no-install prisma migrate deploy
+        else
+          npx --no-install prisma db push --accept-data-loss
+        fi
+        exec node dist/src/main.js
+    environment:
+      <<: *node-env
+      PORT: 3011
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/reviews_db
+      ORDER_SERVICE_URL: http://order-service:3010
+      CATALOG_SERVICE_URL: http://catalog-service:3009
+      USER_SERVICE_URL: http://user-service:3002
+      REVIEW_MOCK: ${REVIEW_MOCK:-false}
+    <<: *service-base
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      # SSR calls the gateway by its internal docker name (same-origin from browser is /api via nginx).
+      API_URL: http://api-gateway:4000
+    depends_on:
+      api-gateway:
+        condition: service_started
+    networks:
+      - clior-net
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - web
+      - api-gateway
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - clior-net
+    restart: unless-stopped
+
+networks:
+  clior-net:
+    driver: bridge
 
 volumes:
-  clior_pg_data:
+  clior-dev-pgdata:
+    name: clior-dev-pgdata
