@@ -1,8 +1,0 @@
-node_modules/
-dist/
-build/
-coverage/
-.env
-*.log
-# Prisma generated client (Prisma 7 `prisma-client` generator output)
-src/generated/

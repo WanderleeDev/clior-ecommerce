@@ -1,8 +1,6 @@
-# Workspace packages. pnpm auto-installs before `pnpm run`, so without this
-# list pnpm does not recognize apps/backend, prunes it from the lockfile and
-# the store on every run (jest and friends disappear).
+# Workspace packages. pnpm auto-installs before `pnpm run`.
+# The legacy monolith apps/backend was removed; auth/products/etc split into microservices.
 packages:
-  - 'apps/backend'
   - 'apps/auth-service'
   - 'apps/api-gateway'
   - 'apps/user-service'
