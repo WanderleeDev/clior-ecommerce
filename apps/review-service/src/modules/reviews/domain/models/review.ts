@@ -7,6 +7,9 @@ export interface Review {
   title: string | null;
   comment: string | null;
   verifiedPurchase: boolean;
+  userName: string | null;
+  productName: string | null;
+  productImageUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,4 +26,8 @@ export interface CreateReviewInput {
   rating: number;
   title?: string | null;
   comment?: string | null;
+  verifiedPurchase?: boolean;
+  userName?: string | null;
+  productName?: string | null;
+  productImageUrl?: string | null;
 }

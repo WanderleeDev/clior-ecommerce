@@ -102,4 +102,16 @@ describe('Review e2e', () => {
     expect(r2.body.summary.count).toBe(1);
     expect(r2.body.summary.averageRating).toBe(3);
   });
+
+  it('verifies purchase and stores snapshots via external clients', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/reviews')
+      .set('Authorization', `Bearer ${token('u3')}`)
+      .send({ productId: 'prod-test-verified-1', rating: 4, comment: 'Lo compré y lo reseño' });
+    expect(res.status).toBe(201);
+    expect(res.body.verifiedPurchase).toBe(true);
+    expect(res.body.orderId).toBe('order-verified-1');
+    expect(res.body.productName).toContain('prod-test-verified-1');
+    expect(res.body.userName).toContain('u3');
+  });
 });

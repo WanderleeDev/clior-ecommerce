@@ -11,7 +11,9 @@ Reseñas y calificaciones de productos. Microservicio NestJS + Prisma + Postgres
 | GET | `/reviews?productId=` | Pública | Reseñas + resumen (avg, count) de un producto |
 | POST | `/reviews` | Bearer (cliente) | Crear reseña (1 por usuario/producto; rating 1-5) |
 
-`verifiedPurchase` queda reservado para la verificación de compra (order-service); hoy se guarda `false`.
+`verifiedPurchase` se verifica contra order-service (`POST /internal/orders/verify-purchase`) al crear la reseña; si el usuario tiene una orden pagada/enviada/completada con ese producto, se marca `true` y se guarda el `orderId`. La reseña guarda snapshots `userName`, `productName`, `productImageUrl` (vía user-service y catalog-service) para que el listado no dependa de llamadas en caliente.
+
+Los clientes externos tienen adaptador **Http** (dev/prod) y **Mock** (tests/CI o `REVIEW_MOCK=true`), seleccionados por `NODE_ENV`/`REVIEW_MOCK`. URLs: `ORDER_SERVICE_URL`, `CATALOG_SERVICE_URL`, `USER_SERVICE_URL`.
 
 ## Reglas
 

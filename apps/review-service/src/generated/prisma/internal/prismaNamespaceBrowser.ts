@@ -79,6 +79,9 @@ export const ReviewScalarFieldEnum = {
   title: 'title',
   comment: 'comment',
   verifiedPurchase: 'verifiedPurchase',
+  userName: 'userName',
+  productName: 'productName',
+  productImageUrl: 'productImageUrl',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

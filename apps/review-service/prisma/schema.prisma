@@ -17,6 +17,9 @@ model Review {
   title             String?
   comment           String?
   verifiedPurchase  Boolean  @default(false)
+  userName          String?
+  productName       String?
+  productImageUrl   String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

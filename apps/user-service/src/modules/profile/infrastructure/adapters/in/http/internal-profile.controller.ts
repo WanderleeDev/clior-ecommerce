@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '@nestjs/authentication';
 import { ProfileService } from 'src/modules/profile/application/services/profile.service';
@@ -15,5 +15,12 @@ export class InternalProfileController {
   @ApiOperation({ summary: 'Internal: create profile (called by auth-service)' })
   async create(@Body({ schema: internalProfileSchema }) body: InternalProfileDto) {
     return this.profileService.create(body.userId, body.name);
+  }
+
+  @Get(':userId')
+  @ApiOperation({ summary: 'Internal: get profile display data (service-to-service)' })
+  async getOne(@Param('userId') userId: string) {
+    const profile = await this.profileService.get(userId);
+    return profile ? { userId: profile.userId, name: profile.name } : { userId, name: null };
   }
 }

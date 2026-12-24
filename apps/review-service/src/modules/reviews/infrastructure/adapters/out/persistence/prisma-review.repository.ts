@@ -11,7 +11,9 @@ export class PrismaReviewRepository extends ReviewRepositoryPort {
     return {
       id: row.id, productId: row.productId, userId: row.userId, orderId: row.orderId,
       rating: row.rating, title: row.title, comment: row.comment,
-      verifiedPurchase: row.verifiedPurchase, createdAt: row.createdAt, updatedAt: row.updatedAt,
+      verifiedPurchase: row.verifiedPurchase, userName: row.userName,
+      productName: row.productName, productImageUrl: row.productImageUrl,
+      createdAt: row.createdAt, updatedAt: row.updatedAt,
     };
   }
 
@@ -41,7 +43,10 @@ export class PrismaReviewRepository extends ReviewRepositoryPort {
       data: {
         productId: input.productId, userId: input.userId, orderId: input.orderId ?? null,
         rating: input.rating, title: input.title ?? null, comment: input.comment ?? null,
-        verifiedPurchase: false,
+        verifiedPurchase: input.verifiedPurchase ?? false,
+        userName: input.userName ?? null,
+        productName: input.productName ?? null,
+        productImageUrl: input.productImageUrl ?? null,
       },
     });
     return this.toDomain(row);

@@ -20,6 +20,7 @@ export abstract class OrderRepositoryPort {
   }): Promise<Order>;
   abstract listByUser(userId: string): Promise<Order[]>;
   abstract findById(id: string): Promise<Order | null>;
+  abstract findPurchasedOrderId(userId: string, productId: string): Promise<string | null>;
 }
 
 export abstract class CatalogProviderPort {

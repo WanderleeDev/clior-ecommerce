@@ -9,6 +9,7 @@ import { CartService } from './application/services/cart.service';
 import { OrderService } from './application/services/order.service';
 import { CartController } from './infrastructure/adapters/in/http/cart.controller';
 import { OrderController } from './infrastructure/adapters/in/http/order.controller';
+import { InternalOrderController } from './infrastructure/adapters/in/http/internal-order.controller';
 import { JwtAuth } from './infrastructure/adapters/out/security/jwt-auth.provider';
 
 @Module({
@@ -28,7 +29,7 @@ import { JwtAuth } from './infrastructure/adapters/out/security/jwt-auth.provide
       inject: [ConfigService],
     }),
   ],
-  controllers: [CartController, OrderController],
+  controllers: [CartController, OrderController, InternalOrderController],
   providers: [
     { provide: CartRepositoryPort, useClass: PrismaShopRepository },
     { provide: OrderRepositoryPort, useClass: PrismaShopRepository },

@@ -43,6 +43,9 @@ export type ReviewMinAggregateOutputType = {
   title: string | null
   comment: string | null
   verifiedPurchase: boolean | null
+  userName: string | null
+  productName: string | null
+  productImageUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +59,9 @@ export type ReviewMaxAggregateOutputType = {
   title: string | null
   comment: string | null
   verifiedPurchase: boolean | null
+  userName: string | null
+  productName: string | null
+  productImageUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +75,9 @@ export type ReviewCountAggregateOutputType = {
   title: number
   comment: number
   verifiedPurchase: number
+  userName: number
+  productName: number
+  productImageUrl: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +101,9 @@ export type ReviewMinAggregateInputType = {
   title?: true
   comment?: true
   verifiedPurchase?: true
+  userName?: true
+  productName?: true
+  productImageUrl?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +117,9 @@ export type ReviewMaxAggregateInputType = {
   title?: true
   comment?: true
   verifiedPurchase?: true
+  userName?: true
+  productName?: true
+  productImageUrl?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +133,9 @@ export type ReviewCountAggregateInputType = {
   title?: true
   comment?: true
   verifiedPurchase?: true
+  userName?: true
+  productName?: true
+  productImageUrl?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +236,9 @@ export type ReviewGroupByOutputType = {
   title: string | null
   comment: string | null
   verifiedPurchase: boolean
+  userName: string | null
+  productName: string | null
+  productImageUrl: string | null
   createdAt: Date
   updatedAt: Date
   _count: ReviewCountAggregateOutputType | null
@@ -254,6 +275,9 @@ export type ReviewWhereInput = {
   title?: Prisma.StringNullableFilter<"Review"> | string | null
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
   verifiedPurchase?: Prisma.BoolFilter<"Review"> | boolean
+  userName?: Prisma.StringNullableFilter<"Review"> | string | null
+  productName?: Prisma.StringNullableFilter<"Review"> | string | null
+  productImageUrl?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
 }
@@ -267,6 +291,9 @@ export type ReviewOrderByWithRelationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedPurchase?: Prisma.SortOrder
+  userName?: Prisma.SortOrderInput | Prisma.SortOrder
+  productName?: Prisma.SortOrderInput | Prisma.SortOrder
+  productImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -284,6 +311,9 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringNullableFilter<"Review"> | string | null
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
   verifiedPurchase?: Prisma.BoolFilter<"Review"> | boolean
+  userName?: Prisma.StringNullableFilter<"Review"> | string | null
+  productName?: Prisma.StringNullableFilter<"Review"> | string | null
+  productImageUrl?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
 }, "id" | "userId_productId">
@@ -297,6 +327,9 @@ export type ReviewOrderByWithAggregationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedPurchase?: Prisma.SortOrder
+  userName?: Prisma.SortOrderInput | Prisma.SortOrder
+  productName?: Prisma.SortOrderInput | Prisma.SortOrder
+  productImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ReviewCountOrderByAggregateInput
@@ -318,6 +351,9 @@ export type ReviewScalarWhereWithAggregatesInput = {
   title?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
   comment?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
   verifiedPurchase?: Prisma.BoolWithAggregatesFilter<"Review"> | boolean
+  userName?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  productName?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  productImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
 }
@@ -331,6 +367,9 @@ export type ReviewCreateInput = {
   title?: string | null
   comment?: string | null
   verifiedPurchase?: boolean
+  userName?: string | null
+  productName?: string | null
+  productImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -344,6 +383,9 @@ export type ReviewUncheckedCreateInput = {
   title?: string | null
   comment?: string | null
   verifiedPurchase?: boolean
+  userName?: string | null
+  productName?: string | null
+  productImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -357,6 +399,9 @@ export type ReviewUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedPurchase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -370,6 +415,9 @@ export type ReviewUncheckedUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedPurchase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -383,6 +431,9 @@ export type ReviewCreateManyInput = {
   title?: string | null
   comment?: string | null
   verifiedPurchase?: boolean
+  userName?: string | null
+  productName?: string | null
+  productImageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -396,6 +447,9 @@ export type ReviewUpdateManyMutationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedPurchase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -409,6 +463,9 @@ export type ReviewUncheckedUpdateManyInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedPurchase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -427,6 +484,9 @@ export type ReviewCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   verifiedPurchase?: Prisma.SortOrder
+  userName?: Prisma.SortOrder
+  productName?: Prisma.SortOrder
+  productImageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -444,6 +504,9 @@ export type ReviewMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   verifiedPurchase?: Prisma.SortOrder
+  userName?: Prisma.SortOrder
+  productName?: Prisma.SortOrder
+  productImageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -457,6 +520,9 @@ export type ReviewMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   verifiedPurchase?: Prisma.SortOrder
+  userName?: Prisma.SortOrder
+  productName?: Prisma.SortOrder
+  productImageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -500,6 +566,9 @@ export type ReviewSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   title?: boolean
   comment?: boolean
   verifiedPurchase?: boolean
+  userName?: boolean
+  productName?: boolean
+  productImageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["review"]>
@@ -513,6 +582,9 @@ export type ReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   comment?: boolean
   verifiedPurchase?: boolean
+  userName?: boolean
+  productName?: boolean
+  productImageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["review"]>
@@ -526,6 +598,9 @@ export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   comment?: boolean
   verifiedPurchase?: boolean
+  userName?: boolean
+  productName?: boolean
+  productImageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["review"]>
@@ -539,11 +614,14 @@ export type ReviewSelectScalar = {
   title?: boolean
   comment?: boolean
   verifiedPurchase?: boolean
+  userName?: boolean
+  productName?: boolean
+  productImageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "userId" | "orderId" | "rating" | "title" | "comment" | "verifiedPurchase" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
+export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "userId" | "orderId" | "rating" | "title" | "comment" | "verifiedPurchase" | "userName" | "productName" | "productImageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
 
 export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Review"
@@ -557,6 +635,9 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     title: string | null
     comment: string | null
     verifiedPurchase: boolean
+    userName: string | null
+    productName: string | null
+    productImageUrl: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["review"]>
@@ -990,6 +1071,9 @@ export interface ReviewFieldRefs {
   readonly title: Prisma.FieldRef<"Review", 'String'>
   readonly comment: Prisma.FieldRef<"Review", 'String'>
   readonly verifiedPurchase: Prisma.FieldRef<"Review", 'Boolean'>
+  readonly userName: Prisma.FieldRef<"Review", 'String'>
+  readonly productName: Prisma.FieldRef<"Review", 'String'>
+  readonly productImageUrl: Prisma.FieldRef<"Review", 'String'>
   readonly createdAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Review", 'DateTime'>
 }

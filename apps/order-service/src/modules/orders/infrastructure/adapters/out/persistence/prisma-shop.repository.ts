@@ -97,4 +97,17 @@ export class PrismaShopRepository extends CartRepositoryPort implements OrderRep
     const r = await this.prisma.order.findUnique({ where: { id }, include: { items: true } });
     return r ? this.mapOrder(r) : null;
   }
+
+  async findPurchasedOrderId(userId: string, productId: string): Promise<string | null> {
+    const order = await this.prisma.order.findFirst({
+      where: {
+        userId,
+        status: { in: ['paid', 'shipped', 'completed'] },
+        items: { some: { productId } },
+      },
+      select: { id: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return order?.id ?? null;
+  }
 }

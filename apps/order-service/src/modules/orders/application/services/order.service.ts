@@ -54,4 +54,9 @@ export class OrderService {
     if (!order || order.userId !== userId) throw new NotFoundException('Order not found');
     return order;
   }
+
+  async verifyPurchase(userId: string, productId: string): Promise<{ purchased: boolean; orderId: string | null }> {
+    const orderId = await this.orders.findPurchasedOrderId(userId, productId);
+    return { purchased: orderId !== null, orderId };
+  }
 }
