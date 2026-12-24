@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Public, TokenService } from '@nestjs/authentication';
+import { EmailVerificationService, Public, TokenService } from '@nestjs/authentication';
 import type { Request, Response } from 'express';
 import { CredentialsService } from '../../../../application/services/credentials.service';
 import { signUpSchema, signInSchema, type SignUpDto, type SignInDto } from './auth.schemas';
@@ -20,7 +20,12 @@ function clearRefreshCookie(res: Response) {
 @Public()
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly credentialsService: CredentialsService, private readonly tokenService: TokenService, private readonly config: ConfigService) {}
+  constructor(
+    private readonly credentialsService: CredentialsService,
+    private readonly tokenService: TokenService,
+    private readonly emailVerificationService: EmailVerificationService,
+    private readonly config: ConfigService,
+  ) {}
 
   private get isProd(): boolean {
     return this.config.get<string>('NODE_ENV') === 'production';
@@ -42,8 +47,17 @@ export class AuthController {
         body: JSON.stringify({ userId: user.id, name: body.name ?? user.email.split('@')[0] }),
       });
     } catch {
-      // best-effort
+      // best-effort: profile creation must not block registration
     }
+
+    // Queue the email-verification link (best-effort). The handler persists the
+    // token and publishes the event that notification-service delivers via Resend.
+    try {
+      await this.emailVerificationService.send(user);
+    } catch {
+      // best-effort: the account is already created; resend is available later.
+    }
+
     return { id: user.id, email: user.email, name: user.name };
   }
 
