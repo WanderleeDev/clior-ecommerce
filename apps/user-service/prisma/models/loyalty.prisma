@@ -1,0 +1,27 @@
+model LoyaltyAccount {
+  userId    String   @id
+  balance   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions LoyaltyTransaction[]
+
+  @@map("loyalty_accounts")
+}
+
+model LoyaltyTransaction {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String
+  points      Int
+  orderId     String?
+  tier        String?
+  description String?
+  createdAt   DateTime @default(now())
+
+  account LoyaltyAccount? @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("loyalty_transactions")
+}

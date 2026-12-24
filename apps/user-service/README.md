@@ -18,6 +18,10 @@ Microservicio de perfil de usuario y libretas de direcciones. No gestiona creden
 | DELETE | `/addresses/:id` | Bearer | Elimina dirección (solo owner). |
 | PATCH | `/addresses/:id/default` | Bearer | Marca como default. |
 | POST | `/internal/profiles` | Pública (interna) | Crea perfil (llamado por auth-service en registro). |
+| GET | `/loyalty` | Bearer | Saldo de puntos Huella. |
+| GET | `/loyalty/transactions` | Bearer | Historial de puntos. |
+| POST | `/loyalty/redeem` | Bearer | Canjea puntos por descuento (valida saldo). |
+| POST | `/internal/loyalty/earn` | Pública (interna) | Acredita puntos por compra; aplica multiplicador por tier (Huella 1.5×, Compañero 2×, Manada 3×). |
 | GET | `/health` | Pública | Liveness. |
 
 ## Variables de entorno

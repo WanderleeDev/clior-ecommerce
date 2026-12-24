@@ -9,5 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Address.js'
+export type * from './models/LoyaltyAccount.js'
+export type * from './models/LoyaltyTransaction.js'
 export type * from './models/Profile.js'
 export type * from './commonInputTypes.js'

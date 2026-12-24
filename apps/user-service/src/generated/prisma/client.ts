@@ -45,6 +45,16 @@ export { Prisma }
  */
 export type Address = Prisma.AddressModel
 /**
+ * Model LoyaltyAccount
+ * 
+ */
+export type LoyaltyAccount = Prisma.LoyaltyAccountModel
+/**
+ * Model LoyaltyTransaction
+ * 
+ */
+export type LoyaltyTransaction = Prisma.LoyaltyTransactionModel
+/**
  * Model Profile
  * 
  */
