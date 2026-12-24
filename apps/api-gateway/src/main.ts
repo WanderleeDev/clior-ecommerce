@@ -17,6 +17,8 @@ async function bootstrap() {
   const authUrl = config.getOrThrow<string>('AUTH_SERVICE_URL');
   const userServiceUrl = config.getOrThrow<string>('USER_SERVICE_URL');
   const notificationUrl = config.getOrThrow<string>('NOTIFICATION_SERVICE_URL');
+  const paymentUrl = config.getOrThrow<string>('PAYMENT_SERVICE_URL');
+  const subscriptionUrl = config.getOrThrow<string>('SUBSCRIPTION_SERVICE_URL');
   const appUrl = config.getOrThrow<string>('APP_URL');
   const port = config.getOrThrow<number>('PORT');
 
@@ -53,6 +55,27 @@ async function bootstrap() {
     on: { error: (_err: any, _req: any, res: any) => res.status(502).json({ statusCode: 502, message: 'notification-service unavailable' }) },
   });
   express.use(notifProxy);
+
+  // Proxy payment-service routes
+  const paymentFilter = (pathname: string) => pathname.startsWith('/payments');
+  const paymentProxy = createProxyMiddleware({
+    target: paymentUrl,
+    changeOrigin: true,
+    pathFilter: paymentFilter,
+    on: { error: (_err: any, _req: any, res: any) => res.status(502).json({ statusCode: 502, message: 'payment-service unavailable' }) },
+  });
+  express.use(paymentProxy);
+
+  // Proxy subscription-service routes (tiers + subscriptions + Polar webhook)
+  const subscriptionFilter = (pathname: string) =>
+    pathname.startsWith('/subscriptions') || pathname === '/tiers';
+  const subscriptionProxy = createProxyMiddleware({
+    target: subscriptionUrl,
+    changeOrigin: true,
+    pathFilter: subscriptionFilter,
+    on: { error: (_err: any, _req: any, res: any) => res.status(502).json({ statusCode: 502, message: 'subscription-service unavailable' }) },
+  });
+  express.use(subscriptionProxy);
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.enableCors({ origin: appUrl, credentials: true });

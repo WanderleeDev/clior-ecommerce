@@ -5,6 +5,8 @@ export const environmentSchema = z.object({
   AUTH_SERVICE_URL: z.string().url().default('http://localhost:3001'),
   USER_SERVICE_URL: z.string().url().default('http://localhost:3002'),
   NOTIFICATION_SERVICE_URL: z.string().url().default('http://localhost:3003'),
+  PAYMENT_SERVICE_URL: z.string().url().default('http://localhost:3008'),
+  SUBSCRIPTION_SERVICE_URL: z.string().url().default('http://localhost:3005'),
   APP_URL: z.string().url().default('http://localhost:4200'),
 });
 
