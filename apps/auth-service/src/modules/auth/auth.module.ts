@@ -19,10 +19,12 @@ import { TokensController } from './infrastructure/adapters/in/http/tokens.contr
 import { MeController } from './infrastructure/adapters/in/http/me.controller';
 import { EmailVerificationController } from './infrastructure/adapters/in/http/email-verification.controller';
 import { PasswordResetController } from './infrastructure/adapters/in/http/password-reset.controller';
+import { PasswordChangeController } from './infrastructure/adapters/in/http/password-change.controller';
+import { PasswordChangeService } from './application/services/password-change.service';
 
 @Module({
   imports: [PrismaModule, ConfigModule],
-  controllers: [AuthController, TokensController, MeController, EmailVerificationController, PasswordResetController],
+  controllers: [AuthController, TokensController, MeController, EmailVerificationController, PasswordResetController, PasswordChangeController],
   providers: [
     { provide: UserRepositoryPort, useClass: PrismaUserRepository },
     { provide: EventBusPort, useClass: NestEventBusAdapter },
@@ -33,6 +35,7 @@ import { PasswordResetController } from './infrastructure/adapters/in/http/passw
     EmailVerificationMailHandler,
     PasswordResetMailHandler,
     EmailListener,
+    PasswordChangeService,
   ],
   exports: [UserRepositoryPort, EventBusPort],
 })

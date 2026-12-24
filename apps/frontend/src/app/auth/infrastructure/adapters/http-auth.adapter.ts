@@ -64,9 +64,17 @@ export class HttpAuthAdapter extends AuthRepositoryPort {
 
   override updateProfile(name: string): Observable<User> {
     return this.http
-      .patch<ApiUser>(`${this.baseUrl}/profile`, { name }, { withCredentials: true })
+      .patch<{ userId: string; name: string; petType?: string | null; memberSince?: string }>(
+        `${this.baseUrl}/profile`,
+        { name },
+        { withCredentials: true },
+      )
       .pipe(
-        map(toUser),
+        switchMap((profile) =>
+          this.http.get<ApiUser>(`${this.baseUrl}/me`).pipe(
+            map((me) => toUser({ ...me, name: profile.name, petType: profile.petType ?? me.petType })),
+          ),
+        ),
         catchError((error: unknown) => throwError(() => toAuthError(error))),
       );
   }

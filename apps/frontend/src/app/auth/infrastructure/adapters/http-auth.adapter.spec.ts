@@ -158,24 +158,25 @@ describe('HttpAuthAdapter', () => {
     expect((caught as AuthError).message).toBe('El enlace no es válido o ya venció. Pide uno nuevo.');
   });
 
-  // DEFERRED (backend identity contract): PATCH /profile (user-service) returns
-  // {userId,name,petType} without email/roles/createdAt, so mapping it straight to
-  // the auth User loses identity. The name is also owned by auth-service at
-  // registration. Enable once profile identity is merged across auth/user services
-  // (or auth-service exposes PATCH /me and user-service syncs the name).
-  it.skip('updates the profile name via PATCH /profile and returns the updated user', () => {
+  it('updates the profile name via PATCH /profile and merges identity from /me', () => {
     session.setToken('access-1');
     let user: User | undefined;
     adapter.updateProfile('Maria Nueva').subscribe((value) => (user = value));
 
-    const request = http.expectOne('/api/profile');
-    expect(request.request.method).toBe('PATCH');
-    expect(request.request.withCredentials).toBe(true);
-    expect(request.request.headers.get('Authorization')).toBe('Bearer access-1');
-    expect(request.request.body).toEqual({ name: 'Maria Nueva' });
+    const patch = http.expectOne('/api/profile');
+    expect(patch.request.method).toBe('PATCH');
+    expect(patch.request.withCredentials).toBe(true);
+    expect(patch.request.headers.get('Authorization')).toBe('Bearer access-1');
+    expect(patch.request.body).toEqual({ name: 'Maria Nueva' });
+    patch.flush({ userId: 'user-1', name: 'Server Nombre', petType: 'cat', memberSince: '2024-01-15T12:00:00.000Z' });
 
-    request.flush({ userId: 'user-1', name: 'Server Nombre', petType: 'cat' });
+    const me = http.expectOne('/api/me');
+    expect(me.request.method).toBe('GET');
+    me.flush(apiUser);
+
     expect(user?.name).toBe('Server Nombre');
+    expect(user?.email).toBe('maria@example.com');
+    expect(user?.id).toBe('user-1');
   });
 
   it('maps an invalid profile name to a typed Spanish AuthError', () => {
@@ -190,11 +191,7 @@ describe('HttpAuthAdapter', () => {
     expect((caught as AuthError).code).toBe('validation');
   });
 
-  // DEFERRED (missing backend feature): authenticated password change
-  // (verify current password + set a new one) does not exist in auth-service yet.
-  // Today only email reset (forgot/reset) is implemented. Enable these when
-  // POST /auth/password/change is built in auth-service and exposed via gateway.
-  it.skip('changes the password via POST /auth/password/change with credentials', () => {
+  it('changes the password via POST /auth/password/change with credentials', () => {
     session.setToken('access-1');
     let completed = false;
     adapter.changePassword('Old-password1!', 'New-secure-password1!').subscribe(() => (completed = true));
@@ -211,7 +208,7 @@ describe('HttpAuthAdapter', () => {
     expect(completed).toBe(true);
   });
 
-  it.skip.each([
+  it.each([
     ['Current password is incorrect', 'current_password_incorrect', 'La contraseña actual es incorrecta'],
     ['Password does not meet the security policy', 'password_policy', 'La contraseña no cumple con la política de seguridad'],
   ] as const)(
