@@ -1,0 +1,6 @@
+model RevokedRefreshFamily {
+  familyId   String   @id
+  revokedAt  DateTime @default(now())
+
+  @@map("revoked_refresh_families")
+}

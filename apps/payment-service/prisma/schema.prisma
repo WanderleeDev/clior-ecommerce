@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model PaymentStatus {
+  id       String    @id @default(uuid())
+  code     String    @unique
+  label    String
+  payments Payment[]
+  @@map("payment_statuses")
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  orderId     String
+  provider    String
+  statusId    String
+  reference   String?
+  amountCents Int
+  idempotencyKey String?   @unique
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  status      PaymentStatus @relation(fields: [statusId], references: [id])
+  @@index([orderId])
+  @@index([statusId])
+  @@map("payments")
+}

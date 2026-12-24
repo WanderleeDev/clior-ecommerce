@@ -1,0 +1,606 @@
+{
+  "partition": 38,
+  "count": 100,
+  "images": [
+    {
+      "sku": "higiene-bravecto-0925",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Peine Antinudos — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-bravecto-0925",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Peine Antinudos — perro'"
+    },
+    {
+      "sku": "higiene-bravecto-0925",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Peine Antinudos — perro'"
+    },
+    {
+      "sku": "higiene-bravecto-0925",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Peine Antinudos — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-brit-care-0926",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Salmón 12 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-brit-care-0926",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Salmón 12 kg — gato'"
+    },
+    {
+      "sku": "alimento-brit-care-0926",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Salmón 12 kg — gato'"
+    },
+    {
+      "sku": "alimento-brit-care-0926",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Salmón 12 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-canbo-0927",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Premios de Pollo 4 uds — gato', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-canbo-0927",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Premios de Pollo 4 uds — gato'"
+    },
+    {
+      "sku": "snacks-canbo-0927",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Premios de Pollo 4 uds — gato'"
+    },
+    {
+      "sku": "snacks-canbo-0927",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Premios de Pollo 4 uds — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-clior-0928",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Pavo 15 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-clior-0928",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Pavo 15 kg — gato'"
+    },
+    {
+      "sku": "alimento-clior-0928",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Pavo 15 kg — gato'"
+    },
+    {
+      "sku": "alimento-clior-0928",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Pavo 15 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-churu-0929",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Peine Antinudos — gato', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-churu-0929",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Peine Antinudos — gato'"
+    },
+    {
+      "sku": "higiene-churu-0929",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Peine Antinudos — gato'"
+    },
+    {
+      "sku": "higiene-churu-0929",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Peine Antinudos — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-dentastix-0930",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Galletas de Avena 340 g — gato', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-dentastix-0930",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Galletas de Avena 340 g — gato'"
+    },
+    {
+      "sku": "snacks-dentastix-0930",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Galletas de Avena 340 g — gato'"
+    },
+    {
+      "sku": "snacks-dentastix-0930",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Galletas de Avena 340 g — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-dog-chow-0931",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Snack Cremoso 180 g — gato', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-dog-chow-0931",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Snack Cremoso 180 g — gato'"
+    },
+    {
+      "sku": "snacks-dog-chow-0931",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Snack Cremoso 180 g — gato'"
+    },
+    {
+      "sku": "snacks-dog-chow-0931",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Snack Cremoso 180 g — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-clior-0932",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Cachorro Cordero 12 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-clior-0932",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Cachorro Cordero 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-clior-0932",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Cachorro Cordero 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-clior-0932",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Cachorro Cordero 12 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-eukanuba-0933",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Cepillo Deslanador M — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-eukanuba-0933",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Cepillo Deslanador M — perro'"
+    },
+    {
+      "sku": "higiene-eukanuba-0933",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Cepillo Deslanador M — perro'"
+    },
+    {
+      "sku": "higiene-eukanuba-0933",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Cepillo Deslanador M — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-fancy-feast-0934",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Dental Sticks 4 uds — gato', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-fancy-feast-0934",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Dental Sticks 4 uds — gato'"
+    },
+    {
+      "sku": "snacks-fancy-feast-0934",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Dental Sticks 4 uds — gato'"
+    },
+    {
+      "sku": "snacks-fancy-feast-0934",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Dental Sticks 4 uds — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-felix-0935",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Arena Aglomerante 10 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-felix-0935",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-felix-0935",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-felix-0935",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Arena Aglomerante 10 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-clior-0936",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Arena Aglomerante 10 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-clior-0936",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-clior-0936",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-clior-0936",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Arena Aglomerante 10 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-fresh-step-0937",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Collar Antipulgas — gato', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-fresh-step-0937",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Collar Antipulgas — gato'"
+    },
+    {
+      "sku": "higiene-fresh-step-0937",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Collar Antipulgas — gato'"
+    },
+    {
+      "sku": "higiene-fresh-step-0937",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Collar Antipulgas — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-friskies-0938",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Temptations Pollo 250 g — gato', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-friskies-0938",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Temptations Pollo 250 g — gato'"
+    },
+    {
+      "sku": "snacks-friskies-0938",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Temptations Pollo 250 g — gato'"
+    },
+    {
+      "sku": "snacks-friskies-0938",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Temptations Pollo 250 g — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-frontline-0939",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Toallitas Húmedas 80 uds — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-frontline-0939",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Toallitas Húmedas 80 uds — perro'"
+    },
+    {
+      "sku": "higiene-frontline-0939",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Toallitas Húmedas 80 uds — perro'"
+    },
+    {
+      "sku": "higiene-frontline-0939",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Toallitas Húmedas 80 uds — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-clior-0940",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Premios de Pollo 21 uds — gato', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-clior-0940",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Premios de Pollo 21 uds — gato'"
+    },
+    {
+      "sku": "snacks-clior-0940",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Premios de Pollo 21 uds — gato'"
+    },
+    {
+      "sku": "snacks-clior-0940",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Premios de Pollo 21 uds — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-greenies-0941",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Cepillo Deslanador M — gato', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-greenies-0941",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Cepillo Deslanador M — gato'"
+    },
+    {
+      "sku": "higiene-greenies-0941",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Cepillo Deslanador M — gato'"
+    },
+    {
+      "sku": "higiene-greenies-0941",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Cepillo Deslanador M — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "descanso-hartz-0942",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Cueva Gato — perro y gato', fondo neutro claro"
+    },
+    {
+      "sku": "descanso-hartz-0942",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Cueva Gato — perro y gato'"
+    },
+    {
+      "sku": "descanso-hartz-0942",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Cueva Gato — perro y gato'"
+    },
+    {
+      "sku": "descanso-hartz-0942",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Cueva Gato — perro y gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-hills-0943",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Shampoo Hipoalergénico 400 ml — gato', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-hills-0943",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Shampoo Hipoalergénico 400 ml — gato'"
+    },
+    {
+      "sku": "higiene-hills-0943",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Shampoo Hipoalergénico 400 ml — gato'"
+    },
+    {
+      "sku": "higiene-hills-0943",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Shampoo Hipoalergénico 400 ml — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-clior-0944",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Conejo 12 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-clior-0944",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Conejo 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-clior-0944",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Conejo 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-clior-0944",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Conejo 12 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-lickimat-0945",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Peine Antinudos — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-lickimat-0945",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Peine Antinudos — perro'"
+    },
+    {
+      "sku": "higiene-lickimat-0945",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Peine Antinudos — perro'"
+    },
+    {
+      "sku": "higiene-lickimat-0945",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Peine Antinudos — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-meow-mix-0946",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Snack Dental 250 g — perro', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-meow-mix-0946",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Snack Dental 250 g — perro'"
+    },
+    {
+      "sku": "snacks-meow-mix-0946",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Snack Dental 250 g — perro'"
+    },
+    {
+      "sku": "snacks-meow-mix-0946",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Snack Dental 250 g — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-mimaskot-0947",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Gatito Salmón 21 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-mimaskot-0947",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Gatito Salmón 21 kg — gato'"
+    },
+    {
+      "sku": "alimento-mimaskot-0947",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Gatito Salmón 21 kg — gato'"
+    },
+    {
+      "sku": "alimento-mimaskot-0947",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Gatito Salmón 21 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-clior-0948",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Res 8 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-clior-0948",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Res 8 kg — gato'"
+    },
+    {
+      "sku": "alimento-clior-0948",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Res 8 kg — gato'"
+    },
+    {
+      "sku": "alimento-clior-0948",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Res 8 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-nexgard-0949",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Res 8 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-nexgard-0949",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Res 8 kg — gato'"
+    },
+    {
+      "sku": "alimento-nexgard-0949",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Res 8 kg — gato'"
+    },
+    {
+      "sku": "alimento-nexgard-0949",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Res 8 kg — gato' en uso con perro o gato en ambiente hogareño"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SubscriptionTier {
+  id             String             @id @default(uuid())
+  polarProductId String?            @unique
+  name           String             @unique
+  priceCents     Int
+  interval       String             @default("month")
+  description    String?
+  benefits       Json?
+  subscriptions  UserSubscription[]
+  createdAt      DateTime           @default(now())
+  @@map("subscription_tiers")
+}
+
+model UserSubscription {
+  id                  String           @id @default(uuid())
+  userId              String
+  polarSubscriptionId String?          @unique
+  tierId              String
+  status              String           @default("unstarted")
+  currentPeriodEnd    DateTime?
+  canceledAt          DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  tier                SubscriptionTier @relation(fields: [tierId], references: [id])
+  @@index([userId])
+  @@index([status])
+  @@map("user_subscriptions")
+}

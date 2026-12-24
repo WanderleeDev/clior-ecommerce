@@ -3,7 +3,12 @@
 # the store on every run (jest and friends disappear).
 packages:
   - 'apps/backend'
-
+  - 'apps/auth-service'
+  - 'apps/api-gateway'
+  - 'apps/user-service'
+  - 'apps/notification-service'
+  - 'apps/payment-service'
+  - 'apps/subscription-service'
 overrides:
   '@angular-devkit/architect': 0.2202.8
 
@@ -41,3 +46,5 @@ minimumReleaseAgeExclude:
   - '@angular/ssr@22.3.0'
   - '@ngtools/webpack@22.3.0'
   - '@schematics/angular@22.3.0'
+  - '@nestjs/authentication@1.1.0'
+  - '@nestjs/mail@1.0.1'

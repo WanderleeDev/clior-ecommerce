@@ -1,0 +1,606 @@
+{
+  "partition": 2,
+  "count": 100,
+  "images": [
+    {
+      "sku": "paseo-nexgard-0025",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Arnés Antitirones M — perro', fondo neutro claro"
+    },
+    {
+      "sku": "paseo-nexgard-0025",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Arnés Antitirones M — perro'"
+    },
+    {
+      "sku": "paseo-nexgard-0025",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Arnés Antitirones M — perro'"
+    },
+    {
+      "sku": "paseo-nexgard-0025",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Arnés Antitirones M — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-nutrican-0026",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Peine Antinudos — gato', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-nutrican-0026",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Peine Antinudos — gato'"
+    },
+    {
+      "sku": "higiene-nutrican-0026",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Peine Antinudos — gato'"
+    },
+    {
+      "sku": "higiene-nutrican-0026",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Peine Antinudos — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-pedigree-0027",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Cortaúñas Profesional — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-pedigree-0027",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Cortaúñas Profesional — perro'"
+    },
+    {
+      "sku": "higiene-pedigree-0027",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Cortaúñas Profesional — perro'"
+    },
+    {
+      "sku": "higiene-pedigree-0027",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Cortaúñas Profesional — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-clior-0028",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Cachorro Conejo 5 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-clior-0028",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Cachorro Conejo 5 kg — gato'"
+    },
+    {
+      "sku": "alimento-clior-0028",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Cachorro Conejo 5 kg — gato'"
+    },
+    {
+      "sku": "alimento-clior-0028",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Cachorro Conejo 5 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "paseo-pro-plan-0029",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Transportadora Mediana — perro', fondo neutro claro"
+    },
+    {
+      "sku": "paseo-pro-plan-0029",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Transportadora Mediana — perro'"
+    },
+    {
+      "sku": "paseo-pro-plan-0029",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Transportadora Mediana — perro'"
+    },
+    {
+      "sku": "paseo-pro-plan-0029",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Transportadora Mediana — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "descanso-purina-one-0030",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Hamaca Gato — perro y gato', fondo neutro claro"
+    },
+    {
+      "sku": "descanso-purina-one-0030",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Hamaca Gato — perro y gato'"
+    },
+    {
+      "sku": "descanso-purina-one-0030",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Hamaca Gato — perro y gato'"
+    },
+    {
+      "sku": "descanso-purina-one-0030",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Hamaca Gato — perro y gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "juguetes-ricocat-0031",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Rascador Poste — perro', fondo neutro claro"
+    },
+    {
+      "sku": "juguetes-ricocat-0031",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Rascador Poste — perro'"
+    },
+    {
+      "sku": "juguetes-ricocat-0031",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Rascador Poste — perro'"
+    },
+    {
+      "sku": "juguetes-ricocat-0031",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Rascador Poste — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-clior-0032",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Galletas de Avena 21 uds — perro', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-clior-0032",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Galletas de Avena 21 uds — perro'"
+    },
+    {
+      "sku": "snacks-clior-0032",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Galletas de Avena 21 uds — perro'"
+    },
+    {
+      "sku": "snacks-clior-0032",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Galletas de Avena 21 uds — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-royal-canin-0033",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Shampoo Perro 500 ml — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-royal-canin-0033",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Shampoo Perro 500 ml — perro'"
+    },
+    {
+      "sku": "higiene-royal-canin-0033",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Shampoo Perro 500 ml — perro'"
+    },
+    {
+      "sku": "higiene-royal-canin-0033",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Shampoo Perro 500 ml — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-simparica-0034",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Senior Pavo 12 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-simparica-0034",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Senior Pavo 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-simparica-0034",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Senior Pavo 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-simparica-0034",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Senior Pavo 12 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-super-can-0035",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Res 21 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-super-can-0035",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Res 21 kg — perro'"
+    },
+    {
+      "sku": "alimento-super-can-0035",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Res 21 kg — perro'"
+    },
+    {
+      "sku": "alimento-super-can-0035",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Res 21 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "paseo-clior-0036",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Correa 1.5 m — perro', fondo neutro claro"
+    },
+    {
+      "sku": "paseo-clior-0036",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Correa 1.5 m — perro'"
+    },
+    {
+      "sku": "paseo-clior-0036",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Correa 1.5 m — perro'"
+    },
+    {
+      "sku": "paseo-clior-0036",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Correa 1.5 m — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-thor-0037",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Gatito Cordero 15 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-thor-0037",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Gatito Cordero 15 kg — gato'"
+    },
+    {
+      "sku": "alimento-thor-0037",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Gatito Cordero 15 kg — gato'"
+    },
+    {
+      "sku": "alimento-thor-0037",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Gatito Cordero 15 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "paseo-tidy-cats-0038",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Correa 1.5 m — perro', fondo neutro claro"
+    },
+    {
+      "sku": "paseo-tidy-cats-0038",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Correa 1.5 m — perro'"
+    },
+    {
+      "sku": "paseo-tidy-cats-0038",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Correa 1.5 m — perro'"
+    },
+    {
+      "sku": "paseo-tidy-cats-0038",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Correa 1.5 m — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-trixie-0039",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Collar Antipulgas — gato', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-trixie-0039",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Collar Antipulgas — gato'"
+    },
+    {
+      "sku": "higiene-trixie-0039",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Collar Antipulgas — gato'"
+    },
+    {
+      "sku": "higiene-trixie-0039",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Collar Antipulgas — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "snacks-clior-0040",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Temptations Pollo 6 uds — perro', fondo neutro claro"
+    },
+    {
+      "sku": "snacks-clior-0040",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Temptations Pollo 6 uds — perro'"
+    },
+    {
+      "sku": "snacks-clior-0040",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Temptations Pollo 6 uds — perro'"
+    },
+    {
+      "sku": "snacks-clior-0040",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Temptations Pollo 6 uds — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-zeedog-0041",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Cerdo 5 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-zeedog-0041",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Cerdo 5 kg — perro'"
+    },
+    {
+      "sku": "alimento-zeedog-0041",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Cerdo 5 kg — perro'"
+    },
+    {
+      "sku": "alimento-zeedog-0041",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Cerdo 5 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-bark-0042",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Arena Aglomerante 10 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-bark-0042",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-bark-0042",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-bark-0042",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Arena Aglomerante 10 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "higiene-bravecto-0043",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Arena Aglomerante 10 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "higiene-bravecto-0043",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-bravecto-0043",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Arena Aglomerante 10 kg — perro'"
+    },
+    {
+      "sku": "higiene-bravecto-0043",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Arena Aglomerante 10 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-clior-0044",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Adulto Cerdo 8 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-clior-0044",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Adulto Cerdo 8 kg — perro'"
+    },
+    {
+      "sku": "alimento-clior-0044",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Adulto Cerdo 8 kg — perro'"
+    },
+    {
+      "sku": "alimento-clior-0044",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Adulto Cerdo 8 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-canbo-0045",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Gatito Salmón 10 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-canbo-0045",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Gatito Salmón 10 kg — gato'"
+    },
+    {
+      "sku": "alimento-canbo-0045",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Gatito Salmón 10 kg — gato'"
+    },
+    {
+      "sku": "alimento-canbo-0045",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Gatito Salmón 10 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-catit-0046",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Gatito Pescado 12 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-catit-0046",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Gatito Pescado 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-catit-0046",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Gatito Pescado 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-catit-0046",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Gatito Pescado 12 kg — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-churu-0047",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Gatito Cerdo 20 kg — gato', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-churu-0047",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Gatito Cerdo 20 kg — gato'"
+    },
+    {
+      "sku": "alimento-churu-0047",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Gatito Cerdo 20 kg — gato'"
+    },
+    {
+      "sku": "alimento-churu-0047",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Gatito Cerdo 20 kg — gato' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "juguetes-clior-0048",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Pelota Dental M — perro', fondo neutro claro"
+    },
+    {
+      "sku": "juguetes-clior-0048",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Pelota Dental M — perro'"
+    },
+    {
+      "sku": "juguetes-clior-0048",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Pelota Dental M — perro'"
+    },
+    {
+      "sku": "juguetes-clior-0048",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Pelota Dental M — perro' en uso con perro o gato en ambiente hogareño"
+    },
+    {
+      "sku": "alimento-dog-chow-0049",
+      "slot": "front",
+      "file": "01-front.webp",
+      "description": "Packshot frontal del empaque de 'Senior Res 12 kg — perro', fondo neutro claro"
+    },
+    {
+      "sku": "alimento-dog-chow-0049",
+      "slot": "angle",
+      "file": "02-angle.webp",
+      "description": "Ángulo de tres cuartos de 'Senior Res 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-dog-chow-0049",
+      "slot": "detail",
+      "file": "03-detail.webp",
+      "description": "Macro de material/textura de 'Senior Res 12 kg — perro'"
+    },
+    {
+      "sku": "alimento-dog-chow-0049",
+      "slot": "lifestyle",
+      "file": "04-lifestyle.webp",
+      "description": "'Senior Res 12 kg — perro' en uso con perro o gato en ambiente hogareño"
+    }
+  ]
+}

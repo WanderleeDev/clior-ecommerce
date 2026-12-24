@@ -1,0 +1,21 @@
+{
+  "name": "subscription-service",
+  "root": "apps/subscription-service",
+  "sourceRoot": "apps/subscription-service/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/subscription-service",
+        "main": "apps/subscription-service/src/main.ts",
+        "tsConfig": "apps/subscription-service/tsconfig.json"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": { "jestConfig": "apps/subscription-service/jest.config.js" }
+    }
+  }
+}

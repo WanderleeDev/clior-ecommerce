@@ -1,0 +1,16 @@
+model User {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  passwordHash     String
+  name            String?
+  role            String   @default("customer")
+  emailVerifiedAt DateTime?
+  failedLoginAttempts Int  @default(0)
+  lockedUntil     DateTime?
+  createdAt       DateTime @default(now())
+
+  refreshSessions RefreshSession[]
+  authTokens      AuthToken[]
+
+  @@map("users")
+}
