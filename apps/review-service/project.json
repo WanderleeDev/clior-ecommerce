@@ -1,0 +1,10 @@
+{
+  "name": "review-service",
+  "root": "apps/review-service",
+  "sourceRoot": "apps/review-service/src",
+  "projectType": "application",
+  "targets": {
+    "build": { "executor": "@nx/js:tsc", "outputs": ["{options.outputPath}"], "options": { "outputPath": "dist/apps/review-service", "main": "apps/review-service/src/main.ts", "tsConfig": "apps/review-service/tsconfig.json" } },
+    "test": { "executor": "@nx/jest:jest", "options": { "jestConfig": "apps/review-service/jest.config.js" } }
+  }
+}
