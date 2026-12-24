@@ -8,6 +8,7 @@ packages:
   - 'apps/payment-service'
   - 'apps/subscription-service'
   - 'apps/catalog-service'
+  - 'apps/order-service'
 overrides:
   '@angular-devkit/architect': 0.2202.8
 

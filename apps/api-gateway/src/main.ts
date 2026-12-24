@@ -20,6 +20,7 @@ async function bootstrap() {
   const paymentUrl = config.getOrThrow<string>('PAYMENT_SERVICE_URL');
   const subscriptionUrl = config.getOrThrow<string>('SUBSCRIPTION_SERVICE_URL');
   const catalogUrl = config.getOrThrow<string>('CATALOG_SERVICE_URL');
+  const orderUrl = config.getOrThrow<string>('ORDER_SERVICE_URL');
   const appUrl = config.getOrThrow<string>('APP_URL');
   const port = config.getOrThrow<number>('PORT');
 
@@ -89,6 +90,17 @@ async function bootstrap() {
     on: { error: (_err: any, _req: any, res: any) => res.status(502).json({ statusCode: 502, message: 'catalog-service unavailable' }) },
   });
   express.use(catalogProxy);
+
+  // Proxy order-service routes (cart + checkout orders)
+  const orderFilter = (pathname: string) =>
+    pathname.startsWith('/cart') || pathname.startsWith('/orders');
+  const orderProxy = createProxyMiddleware({
+    target: orderUrl,
+    changeOrigin: true,
+    pathFilter: orderFilter,
+    on: { error: (_err: any, _req: any, res: any) => res.status(502).json({ statusCode: 502, message: 'order-service unavailable' }) },
+  });
+  express.use(orderProxy);
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.enableCors({ origin: appUrl, credentials: true });

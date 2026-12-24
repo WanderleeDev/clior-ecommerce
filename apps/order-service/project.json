@@ -1,0 +1,10 @@
+{
+  "name": "order-service",
+  "root": "apps/order-service",
+  "sourceRoot": "apps/order-service/src",
+  "projectType": "application",
+  "targets": {
+    "build": { "executor": "@nx/js:tsc", "outputs": ["{options.outputPath}"], "options": { "outputPath": "dist/apps/order-service", "main": "apps/order-service/src/main.ts", "tsConfig": "apps/order-service/tsconfig.json" } },
+    "test": { "executor": "@nx/jest:jest", "options": { "jestConfig": "apps/order-service/jest.config.js" } }
+  }
+}
