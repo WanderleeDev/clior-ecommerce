@@ -30,7 +30,7 @@ describe('HttpRegistrationAdapter', () => {
       .register({ name: 'Maria', email: 'maria@example.com', password: 'Secure-password1!', petType: 'cat' })
       .subscribe((value) => (result = value));
 
-    const request = http.expectOne('/api/auth/register');
+    const request = http.expectOne('/api/auth/sign-up');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       name: 'Maria',
@@ -48,7 +48,7 @@ describe('HttpRegistrationAdapter', () => {
       .register({ name: 'Maria', email: 'maria@example.com', password: 'Secure-password1!' })
       .subscribe();
 
-    const request = http.expectOne('/api/auth/register');
+    const request = http.expectOne('/api/auth/sign-up');
     expect(request.request.body).not.toHaveProperty('petType');
     request.flush({ message: 'Cuenta creada.' });
   });
@@ -57,7 +57,7 @@ describe('HttpRegistrationAdapter', () => {
     let completed = false;
     adapter.verifyEmail('one-time-token').subscribe(() => (completed = true));
 
-    const request = http.expectOne('/api/auth/verify-email');
+    const request = http.expectOne('/api/auth/email/verify');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ token: 'one-time-token' });
 
@@ -68,7 +68,7 @@ describe('HttpRegistrationAdapter', () => {
   it('requests a new verification email for an address', () => {
     adapter.resendVerification('maria@example.com').subscribe();
 
-    const request = http.expectOne('/api/auth/resend-verification');
+    const request = http.expectOne('/api/auth/email/verification');
     expect(request.request.body).toEqual({ email: 'maria@example.com' });
     request.flush(null);
   });
@@ -80,7 +80,7 @@ describe('HttpRegistrationAdapter', () => {
       .subscribe({ error: (error: unknown) => (caught = error) });
 
     http
-      .expectOne('/api/auth/register')
+      .expectOne('/api/auth/sign-up')
       .flush({ message: 'Email is already registered' }, { status: 409, statusText: 'Conflict' });
 
     expect(caught).toBeInstanceOf(AuthError);

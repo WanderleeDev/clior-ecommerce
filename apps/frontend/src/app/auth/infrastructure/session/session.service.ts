@@ -48,7 +48,10 @@ export class SessionService {
       })
       .pipe(
         switchMap((response) => {
-          if (!response?.accessToken) return of(null);
+          if (!response?.accessToken) {
+            this.clear();
+            return of(null);
+          }
           this.accessToken = response.accessToken;
           return this.http.get<ApiUser>(`${this.baseUrl}/me`).pipe(
             map((apiUser) => toUser(apiUser)),

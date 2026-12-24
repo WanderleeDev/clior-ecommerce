@@ -20,7 +20,7 @@ describe('appConfig session bootstrap', () => {
 
     const initStatus = TestBed.inject(ApplicationInitStatus);
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne((request) => request.url.includes('/auth/refresh')).flush(
+    http.expectOne((request) => request.url.includes('/auth/token/refresh')).flush(
       null,
       { status: 204, statusText: 'No Content' },
     );

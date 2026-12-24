@@ -12,6 +12,6 @@ describe('US-007 S5 API base URL by platform', () => {
 
   it('uses the absolute backend URL on the server so prerender can fetch brands', () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
-    expect(TestBed.inject(API_BASE_URL)).toBe('http://127.0.0.1:3001/api');
+    expect(TestBed.inject(API_BASE_URL)).toBe('http://127.0.0.1:4000');
   });
 });

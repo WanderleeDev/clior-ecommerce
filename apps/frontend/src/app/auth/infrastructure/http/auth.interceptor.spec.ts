@@ -14,6 +14,19 @@ const apiUser = {
   createdAt: '2024-01-15T12:00:00.000Z',
 };
 
+const REFRESH_URL = '/api/auth/token/refresh';
+const ME_URL = '/api/me';
+
+/**
+ * Flush a successful token-only refresh response, then the follow-up GET /me
+ * that SessionService performs to hydrate the user. The interceptor only retries
+ * the original request after the whole refresh() observable emits.
+ */
+function flushRefreshAndMe(http: HttpTestingController, token = 'access-2') {
+  http.expectOne(REFRESH_URL).flush({ accessToken: token, expiresIn: 900 });
+  http.expectOne(ME_URL).flush(apiUser);
+}
+
 function setup(platform: 'browser' | 'server' = 'browser'): {
   client: HttpClient;
   session: SessionService;
@@ -79,9 +92,10 @@ describe('authInterceptor (browser)', () => {
       .expectOne('/api/products')
       .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
-    const refresh = http.expectOne('/api/auth/refresh');
+    const refresh = http.expectOne(REFRESH_URL);
     expect(refresh.request.withCredentials).toBe(true);
-    refresh.flush({ accessToken: 'access-2', user: apiUser });
+    refresh.flush({ accessToken: 'access-2', expiresIn: 900 });
+    http.expectOne(ME_URL).flush(apiUser);
 
     const retried = http.expectOne('/api/products');
     expect(retried.request.headers.get('Authorization')).toBe('Bearer access-2');
@@ -97,13 +111,13 @@ describe('authInterceptor (browser)', () => {
     http
       .expectOne('/api/products')
       .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne('/api/auth/refresh').flush({ accessToken: 'access-2', user: apiUser });
+    flushRefreshAndMe(http);
     http
       .expectOne('/api/products')
       .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(caught).toMatchObject({ status: 401 });
-    http.expectNone('/api/auth/refresh');
+    http.expectNone(REFRESH_URL);
   });
 
   it('shares one refresh between concurrent 401s (single-flight)', () => {
@@ -118,8 +132,9 @@ describe('authInterceptor (browser)', () => {
     first[0].flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
     second[0].flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
-    const refresh = http.expectOne('/api/auth/refresh');
-    refresh.flush({ accessToken: 'access-2', user: apiUser });
+    const refresh = http.expectOne(REFRESH_URL);
+    refresh.flush({ accessToken: 'access-2', expiresIn: 900 });
+    http.expectOne(ME_URL).flush(apiUser);
 
     for (const request of [...http.match('/api/products'), ...http.match('/api/orders')]) {
       expect(request.request.headers.get('Authorization')).toBe('Bearer access-2');
@@ -136,12 +151,13 @@ describe('authInterceptor (browser)', () => {
       .expectOne('/api/products')
       .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
     http
-      .expectOne('/api/auth/refresh')
+      .expectOne(REFRESH_URL)
       .flush({ message: 'Invalid refresh token' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(caught).toMatchObject({ status: 401 });
     expect(session.token()).toBeNull();
     http.expectNone('/api/products');
+    http.expectNone(ME_URL);
   });
 
   it('does not retry when refresh reports no session with 204', () => {
@@ -152,31 +168,33 @@ describe('authInterceptor (browser)', () => {
     http
       .expectOne('/api/products')
       .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne('/api/auth/refresh').flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne(REFRESH_URL).flush(null, { status: 204, statusText: 'No Content' });
 
     expect(caught).toMatchObject({ status: 401 });
+    expect(session.token()).toBeNull();
     http.expectNone('/api/products');
+    http.expectNone(ME_URL);
   });
 
   it('never refreshes for the auth endpoints themselves', () => {
     let caught: unknown;
     client
-      .post('/api/auth/login', { email: 'maria@example.com', password: 'wrong' })
+      .post('/api/auth/sign-in', { email: 'maria@example.com', password: 'wrong' })
       .subscribe({ error: (error: unknown) => (caught = error) });
 
     http
-      .expectOne('/api/auth/login')
+      .expectOne('/api/auth/sign-in')
       .flush({ message: 'Invalid credentials' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(caught).toMatchObject({ status: 401 });
-    http.expectNone('/api/auth/refresh');
+    http.expectNone(REFRESH_URL);
+    http.expectNone(ME_URL);
   });
 });
 
 describe('authInterceptor (server/prerender)', () => {
   it('passes requests through without auth side effects', () => {
-    const { client, session, http } = setup('server');
-    session.setToken('access-1');
+    const { client, http } = setup('server');
     let caught: unknown;
     client.get('/api/products').subscribe({ error: (error: unknown) => (caught = error) });
 
@@ -185,7 +203,8 @@ describe('authInterceptor (server/prerender)', () => {
     request.flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(caught).toMatchObject({ status: 401 });
-    http.expectNone('/api/auth/refresh');
+    http.expectNone(REFRESH_URL);
+    http.expectNone(ME_URL);
     http.verify();
   });
 });

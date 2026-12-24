@@ -14,6 +14,24 @@ const apiUser = {
   createdAt: '2024-01-15T12:00:00.000Z',
 };
 
+const REFRESH_URL = '/api/auth/token/refresh';
+const ME_URL = '/api/me';
+
+/** Flush the token-only refresh response, then the follow-up GET /me hydration. */
+function flushRefreshWithUser(
+  http: HttpTestingController,
+  token = 'access-2',
+  user: typeof apiUser | null = apiUser,
+) {
+  http.expectOne(REFRESH_URL).flush({ accessToken: token, expiresIn: 900 });
+  const me = http.expectOne(ME_URL);
+  if (user) {
+    me.flush(user);
+  } else {
+    me.flush(null);
+  }
+}
+
 describe('SessionService', () => {
   let session: SessionService;
   let http: HttpTestingController;
@@ -41,21 +59,27 @@ describe('SessionService', () => {
     let user: User | null | undefined;
     session.refresh().subscribe((value) => (user = value));
 
-    http.expectOne('/api/auth/refresh').flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne(REFRESH_URL).flush(null, { status: 204, statusText: 'No Content' });
 
     expect(user).toBeNull();
     expect(session.token()).toBeNull();
+    http.expectNone(ME_URL);
   });
 
-  it('refreshes through the cookie endpoint and stores the rotated token', () => {
+  it('refreshes through the cookie endpoint, hydrates via /me and stores the rotated token', () => {
     let user: User | null | undefined;
     session.refresh().subscribe((value) => (user = value));
 
-    const request = http.expectOne('/api/auth/refresh');
+    const request = http.expectOne(REFRESH_URL);
     expect(request.request.method).toBe('POST');
     expect(request.request.withCredentials).toBe(true);
 
-    request.flush({ accessToken: 'access-2', user: apiUser });
+    request.flush({ accessToken: 'access-2', expiresIn: 900 });
+
+    const me = http.expectOne(ME_URL);
+    expect(me.request.method).toBe('GET');
+    me.flush(apiUser);
+
     expect(session.token()).toBe('access-2');
     expect(user?.id).toBe('user-1');
   });
@@ -65,19 +89,24 @@ describe('SessionService', () => {
     session.refresh().subscribe((value) => users.push(value));
     session.refresh().subscribe((value) => users.push(value));
 
-    const request = http.expectOne('/api/auth/refresh');
-    request.flush({ accessToken: 'access-2', user: apiUser });
+    const refresh = http.expectOne(REFRESH_URL);
+    refresh.flush({ accessToken: 'access-2', expiresIn: 900 });
+
+    const me = http.expectOne(ME_URL);
+    me.flush(apiUser);
 
     expect(users).toHaveLength(2);
-    http.expectNone('/api/auth/refresh');
+    expect(users[0]?.id).toBe('user-1');
+    expect(users[1]?.id).toBe('user-1');
+    http.expectNone(REFRESH_URL);
   });
 
   it('issues a new request once the previous refresh completed (rotation)', () => {
     session.refresh().subscribe();
-    http.expectOne('/api/auth/refresh').flush({ accessToken: 'access-2', user: apiUser });
+    flushRefreshWithUser(http, 'access-2');
 
     session.refresh().subscribe();
-    http.expectOne('/api/auth/refresh').flush({ accessToken: 'access-3', user: apiUser });
+    flushRefreshWithUser(http, 'access-3');
 
     expect(session.token()).toBe('access-3');
   });
@@ -88,10 +117,11 @@ describe('SessionService', () => {
     session.refresh().subscribe({ error: (error: unknown) => (caught = error) });
 
     http
-      .expectOne('/api/auth/refresh')
+      .expectOne(REFRESH_URL)
       .flush({ message: 'Invalid refresh token' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(caught).toBeInstanceOf(AuthError);
     expect(session.token()).toBeNull();
+    http.expectNone(ME_URL);
   });
 });
