@@ -150,11 +150,18 @@ services:
         else
           npx --no-install prisma db push --accept-data-loss
         fi
+        if [ "${SEED_CATALOG:-true}" = "true" ]; then
+          echo "==> seeding catalog (idempotent upsert)"
+          npx --no-install ts-node --transpile-only prisma/seed.ts || echo "==> catalog seed failed (continuing)"
+        fi
         exec node dist/src/main.js
     environment:
       <<: *node-env
       PORT: 3009
       DATABASE_URL: postgresql://${POSTGRES_USER:-clior}:${POSTGRES_PASSWORD:-clior}@postgres:5432/catalog_db
+      SEED_CATALOG: ${SEED_CATALOG:-true}
+    volumes:
+      - ./data/image-index:/repo/data/image-index:ro
     <<: *service-base
 
   order-service:
